@@ -147,39 +147,39 @@ TDLib, a biblioteca oficial do Telegram na qual o app é construído.
 - Android 8.0 (API 26) ou mais recente, Windows 10+ de 64 bits, Linux x86_64, ou
   macOS em Apple Silicon
 - Uma conta do Telegram
-- Suas próprias credenciais da API do Telegram, gratuitas em
-  [my.telegram.org](https://my.telegram.org) em *API development tools*
+- Nothing extra: the app ships with its own Telegram API credentials. Your own
+  keys from [my.telegram.org](https://my.telegram.org) are optional via
+  **Use My API** on the login screen
 
-Para obter as credenciais: entre em [my.telegram.org](https://my.telegram.org),
-abra *API development tools* e preencha um nome de app e um nome curto. Qualquer
-coisa razoável serve, e a plataforma e a descrição não importam. A página então
-mostra um **api_id** e um **api_hash**, que é o que o SABBIR-Cloud pede na primeira
-execução.
+Sign-in works out of the box: SABBIR-Cloud configures its built-in API
+credentials automatically and takes you straight to the login screen. Prefer
+your own keys? Choose **Use My API** under the login form and enter the
+**api_id** and **api_hash** from [my.telegram.org](https://my.telegram.org)
+(open *API development tools* and fill in any app name) — they replace the
+built-in ones.
 
-Você digita o ID e o hash da API na hora e eles ficam armazenados criptografados
-no dispositivo. Nunca são embutidos no app, gravados em logs ou enviados a lugar
-nenhum além do Telegram. Como são seus e não compartilhados, seu uso nunca é
-agrupado com o de mais ninguém, e um limite de requisições aplicado a outra
-pessoa não afeta você.
+Keys you enter are stored encrypted on device. They are never written to logs
+or sent anywhere except Telegram. Because they are yours rather than shared,
+your usage is never pooled with anyone else's, and a rate limit on someone
+else cannot affect you.
 
 ## Primeiros passos
 
 ```bash
 git clone https://github.com/Gamersabbir/TeleCloud.git
-cd SABBIR-Cloud
+cd TeleCloud
 ./gradlew :android:installDebug  # Android
 ./gradlew :desktop:run           # Windows, Linux and macOS desktop
 ```
 
 Depois, no app:
 
-1. Digite seu ID e hash da API.
-2. Entre, pelo número de telefone e código de login, ou escolhendo **Entrar com
+1. Entre, pelo número de telefone e código de login, ou escolhendo **Entrar com
    código QR**. Se o Telegram estiver instalado no mesmo dispositivo, a etapa do
    QR oferece o botão **Confirmar no Telegram**, então não é preciso escanear
    nada.
-3. Escolha as pastas para backup.
-4. Se quiser, ative **Criptografar envios** e defina uma frase de recuperação.
+2. Escolha as pastas para backup.
+3. Se quiser, ative **Criptografar envios** e defina uma frase de recuperação.
 
 As bibliotecas nativas do TDLib vêm pré-compiladas em todas as plataformas: o
 AAR de [`tdlibx/td`](https://github.com/tdlibx/td) via JitPack no Android e o

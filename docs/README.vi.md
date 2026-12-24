@@ -143,37 +143,38 @@ thức mà ứng dụng được xây dựng trên đó.
 - Android 8.0 (API 26) trở lên, Windows 10+ 64-bit, Linux x86_64, hoặc macOS trên
   Apple Silicon
 - Một tài khoản Telegram
-- Thông tin API Telegram của riêng bạn, miễn phí tại
-  [my.telegram.org](https://my.telegram.org) trong mục *API development tools*
+- Nothing extra: the app ships with its own Telegram API credentials. Your own
+  keys from [my.telegram.org](https://my.telegram.org) are optional via
+  **Use My API** on the login screen
 
-Cách lấy thông tin: đăng nhập tại [my.telegram.org](https://my.telegram.org), mở
-*API development tools*, rồi điền tên ứng dụng và tên ngắn. Tên hợp lý nào cũng
-được, nền tảng và mô tả không quan trọng. Trang sẽ hiển thị **api_id** và
-**api_hash**, đó là những gì SABBIR-Cloud hỏi ở lần mở đầu tiên.
+Sign-in works out of the box: SABBIR-Cloud configures its built-in API
+credentials automatically and takes you straight to the login screen. Prefer
+your own keys? Choose **Use My API** under the login form and enter the
+**api_id** and **api_hash** from [my.telegram.org](https://my.telegram.org)
+(open *API development tools* and fill in any app name) — they replace the
+built-in ones.
 
-Bạn nhập ID và mã hash API khi chạy ứng dụng, và chúng được lưu mã hóa trên thiết
-bị. Chúng không bao giờ được đóng gói vào ứng dụng, ghi vào nhật ký, hay gửi đi
-đâu ngoài Telegram. Vì chúng là của riêng bạn chứ không dùng chung, mức sử dụng
-của bạn không bao giờ bị gộp với người khác, và giới hạn tần suất của người khác
-không thể ảnh hưởng đến bạn.
+Keys you enter are stored encrypted on device. They are never written to logs
+or sent anywhere except Telegram. Because they are yours rather than shared,
+your usage is never pooled with anyone else's, and a rate limit on someone
+else cannot affect you.
 
 ## Bắt đầu
 
 ```bash
 git clone https://github.com/Gamersabbir/TeleCloud.git
-cd SABBIR-Cloud
+cd TeleCloud
 ./gradlew :android:installDebug  # Android
 ./gradlew :desktop:run           # Windows, Linux and macOS desktop
 ```
 
 Sau đó trong ứng dụng:
 
-1. Nhập ID và mã hash API.
-2. Đăng nhập bằng số điện thoại và mã đăng nhập, hoặc chọn **Đăng nhập bằng mã
+1. Đăng nhập bằng số điện thoại và mã đăng nhập, hoặc chọn **Đăng nhập bằng mã
    QR**. Nếu Telegram được cài trên cùng thiết bị, bước QR sẽ có nút **Xác nhận
    trong Telegram** thay thế, nên không cần quét gì.
-3. Chọn các thư mục cần sao lưu.
-4. Tùy chọn bật **Mã hóa tệp tải lên** và đặt cụm mật khẩu khôi phục.
+2. Chọn các thư mục cần sao lưu.
+3. Tùy chọn bật **Mã hóa tệp tải lên** và đặt cụm mật khẩu khôi phục.
 
 Thư viện gốc TDLib được dựng sẵn cho mọi nền tảng: AAR
 [`tdlibx/td`](https://github.com/tdlibx/td) qua JitPack trên Android và

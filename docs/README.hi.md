@@ -144,37 +144,38 @@ xattr -dr com.apple.quarantine /Applications/SABBIR-Cloud.app
 - Android 8.0 (API 26) या नया, 64-बिट Windows 10+, Linux x86_64, या Apple Silicon
   वाला macOS
 - एक Telegram अकाउंट
-- आपके अपने Telegram API क्रेडेंशियल, जो [my.telegram.org](https://my.telegram.org)
-  पर *API development tools* में मुफ़्त मिलते हैं
+- Nothing extra: the app ships with its own Telegram API credentials. Your own
+  keys from [my.telegram.org](https://my.telegram.org) are optional via
+  **Use My API** on the login screen
 
-क्रेडेंशियल पाने के लिए: [my.telegram.org](https://my.telegram.org) पर साइन इन करें,
-*API development tools* खोलें, और ऐप का नाम और छोटा नाम भरें। कुछ भी समझदार नाम
-चलेगा, और प्लेटफ़ॉर्म और विवरण से फ़र्क नहीं पड़ता। फिर पेज पर एक **api_id** और एक
-**api_hash** दिखता है, और पहली बार खोलने पर SABBIR-Cloud यही मांगता है।
+Sign-in works out of the box: SABBIR-Cloud configures its built-in API
+credentials automatically and takes you straight to the login screen. Prefer
+your own keys? Choose **Use My API** under the login form and enter the
+**api_id** and **api_hash** from [my.telegram.org](https://my.telegram.org)
+(open *API development tools* and fill in any app name) — they replace the
+built-in ones.
 
-API ID और hash आप ऐप चलाते समय डालते हैं, और ये डिवाइस पर एन्क्रिप्ट होकर सेव
-होते हैं। इन्हें कभी ऐप में शामिल नहीं किया जाता, लॉग में नहीं लिखा जाता, और Telegram
-के अलावा कहीं नहीं भेजा जाता। ये साझा नहीं बल्कि आपके अपने हैं, इसलिए आपका इस्तेमाल
-कभी किसी और के साथ नहीं जुड़ता, और किसी और पर लगी रेट लिमिट आप पर असर नहीं डाल
-सकती।
+Keys you enter are stored encrypted on device. They are never written to logs
+or sent anywhere except Telegram. Because they are yours rather than shared,
+your usage is never pooled with anyone else's, and a rate limit on someone
+else cannot affect you.
 
 ## शुरुआत करें
 
 ```bash
 git clone https://github.com/Gamersabbir/TeleCloud.git
-cd SABBIR-Cloud
+cd TeleCloud
 ./gradlew :android:installDebug  # Android
 ./gradlew :desktop:run           # Windows, Linux and macOS desktop
 ```
 
 फिर ऐप में:
 
-1. अपना API ID और hash डालें।
-2. साइन इन करें, या तो फ़ोन नंबर और लॉगिन कोड से, या **QR कोड से साइन इन करें**
+1. साइन इन करें, या तो फ़ोन नंबर और लॉगिन कोड से, या **QR कोड से साइन इन करें**
    चुनकर। अगर उसी डिवाइस पर Telegram इंस्टॉल है, तो QR चरण में इसकी जगह **Telegram
    में पुष्टि करें** बटन मिलता है, इसलिए कुछ स्कैन करने की ज़रूरत नहीं होती।
-3. बैकअप के लिए फ़ोल्डर चुनें।
-4. चाहें तो **अपलोड एन्क्रिप्ट करें** चालू करें और रिकवरी पासफ़्रेज़ सेट करें।
+2. बैकअप के लिए फ़ोल्डर चुनें।
+3. चाहें तो **अपलोड एन्क्रिप्ट करें** चालू करें और रिकवरी पासफ़्रेज़ सेट करें।
 
 TDLib नेटिव लाइब्रेरी हर प्लेटफ़ॉर्म के लिए पहले से बनी आती हैं: Android पर JitPack
 के ज़रिए [`tdlibx/td`](https://github.com/tdlibx/td) AAR और डेस्कटॉप (Windows,

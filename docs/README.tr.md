@@ -145,37 +145,38 @@ uygulamanın üzerine kurulduğu resmi Telegram kitaplığı TDLib'dir.
 - Android 8.0 (API 26) veya daha yenisi, 64 bit Windows 10+, Linux x86_64 ya da
   Apple Silicon üzerinde macOS
 - Bir Telegram hesabı
-- Kendi Telegram API bilgileriniz; [my.telegram.org](https://my.telegram.org)
-  adresinde *API development tools* altında ücretsiz alınır
+- Nothing extra: the app ships with its own Telegram API credentials. Your own
+  keys from [my.telegram.org](https://my.telegram.org) are optional via
+  **Use My API** on the login screen
 
-Bilgileri almak için [my.telegram.org](https://my.telegram.org) adresinde giriş
-yapın, *API development tools* bölümünü açın ve bir uygulama adı ile kısa ad
-girin. Mantıklı herhangi bir şey olur, platform ve açıklama önemli değildir.
-Sayfa ardından bir **api_id** ve bir **api_hash** gösterir; SABBIR-Cloud ilk
-açılışta bunları ister.
+Sign-in works out of the box: SABBIR-Cloud configures its built-in API
+credentials automatically and takes you straight to the login screen. Prefer
+your own keys? Choose **Use My API** under the login form and enter the
+**api_id** and **api_hash** from [my.telegram.org](https://my.telegram.org)
+(open *API development tools* and fill in any app name) — they replace the
+built-in ones.
 
-API ID ve hash'i uygulama çalışırken girersiniz ve cihazda şifreli saklanır.
-Uygulamaya asla gömülmez, günlüklere yazılmaz ve Telegram dışında hiçbir yere
-gönderilmez. Paylaşılan değil size ait olduğu için kullanımınız başkalarınınkiyle
-birleştirilmez ve başkasına uygulanan bir hız sınırı sizi etkilemez.
+Keys you enter are stored encrypted on device. They are never written to logs
+or sent anywhere except Telegram. Because they are yours rather than shared,
+your usage is never pooled with anyone else's, and a rate limit on someone
+else cannot affect you.
 
 ## Başlarken
 
 ```bash
 git clone https://github.com/Gamersabbir/TeleCloud.git
-cd SABBIR-Cloud
+cd TeleCloud
 ./gradlew :android:installDebug  # Android
 ./gradlew :desktop:run           # Windows, Linux and macOS desktop
 ```
 
 Ardından uygulamada:
 
-1. API ID ve hash'inizi girin.
-2. Telefon numarası ve giriş koduyla ya da **QR koduyla giriş yap** seçeneğiyle
+1. Telefon numarası ve giriş koduyla ya da **QR koduyla giriş yap** seçeneğiyle
    giriş yapın. Telegram aynı cihazda yüklüyse QR adımı bunun yerine
    **Telegram'da onayla** düğmesini sunar, böylece tarama gerekmez.
-3. Yedeklenecek klasörleri seçin.
-4. İsterseniz **Yüklemeleri şifrele** seçeneğini açın ve bir kurtarma parolası belirleyin.
+2. Yedeklenecek klasörleri seçin.
+3. İsterseniz **Yüklemeleri şifrele** seçeneğini açın ve bir kurtarma parolası belirleyin.
 
 TDLib yerel kitaplıkları her platformda önceden derlenmiş gelir: Android'de
 JitPack üzerinden [`tdlibx/td`](https://github.com/tdlibx/td) AAR'ı, masaüstünde

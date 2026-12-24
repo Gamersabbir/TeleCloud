@@ -147,38 +147,38 @@ TDLib, официальная библиотека Telegram, на которой
 - Android 8.0 (API 26) или новее, 64-битная Windows 10+, Linux x86_64 или macOS
   на Apple Silicon
 - Аккаунт Telegram
-- Собственные ключи Telegram API, бесплатно на
-  [my.telegram.org](https://my.telegram.org) в разделе *API development tools*
+- Nothing extra: the app ships with its own Telegram API credentials. Your own
+  keys from [my.telegram.org](https://my.telegram.org) are optional via
+  **Use My API** on the login screen
 
-Чтобы получить ключи, войдите на [my.telegram.org](https://my.telegram.org),
-откройте *API development tools* и укажите название приложения и короткое имя.
-Подойдёт любое разумное значение, а платформа и описание не важны. Затем
-страница покажет **api_id** и **api_hash**, их SABBIR-Cloud запрашивает при
-первом запуске.
+Sign-in works out of the box: SABBIR-Cloud configures its built-in API
+credentials automatically and takes you straight to the login screen. Prefer
+your own keys? Choose **Use My API** under the login form and enter the
+**api_id** and **api_hash** from [my.telegram.org](https://my.telegram.org)
+(open *API development tools* and fill in any app name) — they replace the
+built-in ones.
 
-API ID и hash вводятся во время работы и хранятся на устройстве в зашифрованном
-виде. Они никогда не вшиваются в приложение, не пишутся в логи и не отправляются
-никуда, кроме Telegram. Раз они ваши, а не общие, ваше использование никогда не
-смешивается с чужим, и ограничение скорости у другого человека на вас не
-влияет.
+Keys you enter are stored encrypted on device. They are never written to logs
+or sent anywhere except Telegram. Because they are yours rather than shared,
+your usage is never pooled with anyone else's, and a rate limit on someone
+else cannot affect you.
 
 ## Быстрый старт
 
 ```bash
 git clone https://github.com/Gamersabbir/TeleCloud.git
-cd SABBIR-Cloud
+cd TeleCloud
 ./gradlew :android:installDebug  # Android
 ./gradlew :desktop:run           # Windows, Linux and macOS desktop
 ```
 
 Затем в приложении:
 
-1. Введите ваши API ID и hash.
-2. Войдите по номеру телефона и коду либо выбрав **Вход по QR-коду**. Если
+1. Войдите по номеру телефона и коду либо выбрав **Вход по QR-коду**. Если
    Telegram установлен на этом же устройстве, на шаге с QR вместо кода будет
    кнопка **Подтвердить в Telegram**, так что сканировать ничего не нужно.
-3. Выберите папки для резервного копирования.
-4. При желании включите **Шифровать загружаемое** и задайте кодовую фразу
+2. Выберите папки для резервного копирования.
+3. При желании включите **Шифровать загружаемое** и задайте кодовую фразу
    восстановления.
 
 Нативные библиотеки TDLib на всех платформах идут предсобранными: AAR

@@ -149,40 +149,39 @@ der die App aufbaut.
 - Android 8.0 (API 26) oder neuer, 64-Bit-Windows 10+, Linux x86_64 oder macOS auf
   Apple Silicon
 - Ein Telegram-Konto
-- Eigene Telegram-API-Zugangsdaten, kostenlos unter
-  [my.telegram.org](https://my.telegram.org) bei *API development tools*
+- Nothing extra: the app ships with its own Telegram API credentials. Your own
+  keys from [my.telegram.org](https://my.telegram.org) are optional via
+  **Use My API** on the login screen
 
-So erhalten Sie die Zugangsdaten: Melden Sie sich bei
-[my.telegram.org](https://my.telegram.org) an, öffnen Sie *API development tools*
-und geben Sie einen App-Namen und einen Kurznamen ein. Alles Sinnvolle
-funktioniert, Plattform und Beschreibung spielen keine Rolle. Die Seite zeigt dann
-eine **api_id** und einen **api_hash** an. Genau danach fragt SABBIR-Cloud beim
-ersten Start.
+Sign-in works out of the box: SABBIR-Cloud configures its built-in API
+credentials automatically and takes you straight to the login screen. Prefer
+your own keys? Choose **Use My API** under the login form and enter the
+**api_id** and **api_hash** from [my.telegram.org](https://my.telegram.org)
+(open *API development tools* and fill in any app name) — they replace the
+built-in ones.
 
-Sie geben API-ID und Hash zur Laufzeit ein, und sie werden verschlüsselt auf dem
-Gerät gespeichert. Sie werden nie in die App eingebaut, nie protokolliert und nur
-an Telegram gesendet. Weil es Ihre eigenen und keine geteilten Daten sind, wird
-Ihre Nutzung nie mit der anderer gebündelt, und ein Ratenlimit bei jemand anderem
-betrifft Sie nicht.
+Keys you enter are stored encrypted on device. They are never written to logs
+or sent anywhere except Telegram. Because they are yours rather than shared,
+your usage is never pooled with anyone else's, and a rate limit on someone
+else cannot affect you.
 
 ## Erste Schritte
 
 ```bash
 git clone https://github.com/Gamersabbir/TeleCloud.git
-cd SABBIR-Cloud
+cd TeleCloud
 ./gradlew :android:installDebug  # Android
 ./gradlew :desktop:run           # Windows, Linux and macOS desktop
 ```
 
 Dann in der App:
 
-1. Geben Sie API-ID und Hash ein.
-2. Melden Sie sich mit Telefonnummer und Anmeldecode an oder wählen Sie **Per
+1. Melden Sie sich mit Telefonnummer und Anmeldecode an oder wählen Sie **Per
    QR-Code anmelden**. Ist Telegram auf demselben Gerät installiert, bietet der
    QR-Schritt stattdessen die Schaltfläche **In Telegram bestätigen** an, sodass
    nichts gescannt werden muss.
-3. Wählen Sie die Ordner aus, die gesichert werden sollen.
-4. Schalten Sie optional **Uploads verschlüsseln** ein und legen Sie eine
+2. Wählen Sie die Ordner aus, die gesichert werden sollen.
+3. Schalten Sie optional **Uploads verschlüsseln** ein und legen Sie eine
    Wiederherstellungs-Passphrase fest.
 
 Die nativen TDLib-Bibliotheken kommen auf jeder Plattform vorkompiliert: das

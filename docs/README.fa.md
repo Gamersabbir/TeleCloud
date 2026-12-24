@@ -145,36 +145,38 @@ xattr -dr com.apple.quarantine /Applications/SABBIR-Cloud.app
 - Android 8.0 (API 26) یا جدیدتر، Windows 10+ نسخه ۶۴ بیتی، Linux x86_64، یا macOS روی
   Apple Silicon
 - یک حساب Telegram
-- اطلاعات Telegram API مخصوص خودتان، به‌رایگان از
-  [my.telegram.org](https://my.telegram.org) در بخش *API development tools*
+- Nothing extra: the app ships with its own Telegram API credentials. Your own
+  keys from [my.telegram.org](https://my.telegram.org) are optional via
+  **Use My API** on the login screen
 
-برای گرفتن این اطلاعات: در [my.telegram.org](https://my.telegram.org) وارد شوید،
-*API development tools* را باز کنید و نام برنامه و نام کوتاه را پر کنید. هر نام معقولی
-کار می‌کند و پلتفرم و توضیحات اهمیتی ندارند. سپس صفحه یک **api_id** و یک **api_hash**
-نشان می‌دهد، که همان چیزی است که SABBIR-Cloud در اولین اجرا می‌خواهد.
+Sign-in works out of the box: SABBIR-Cloud configures its built-in API
+credentials automatically and takes you straight to the login screen. Prefer
+your own keys? Choose **Use My API** under the login form and enter the
+**api_id** and **api_hash** from [my.telegram.org](https://my.telegram.org)
+(open *API development tools* and fill in any app name) — they replace the
+built-in ones.
 
-API ID و hash را هنگام اجرا وارد می‌کنید و رمزگذاری‌شده روی دستگاه
-ذخیره می‌شوند. هرگز درون برنامه قرار نمی‌گیرند، در گزارش‌ها نوشته نمی‌شوند و به جایی
-جز Telegram فرستاده نمی‌شوند. چون مال خودتان هستند و مشترک نیستند، مصرف شما هرگز
-با دیگران یکی نمی‌شود و محدودیت درخواستِ شخص دیگری روی شما اثری ندارد.
+Keys you enter are stored encrypted on device. They are never written to logs
+or sent anywhere except Telegram. Because they are yours rather than shared,
+your usage is never pooled with anyone else's, and a rate limit on someone
+else cannot affect you.
 
 ## شروع کار
 
 ```bash
 git clone https://github.com/Gamersabbir/TeleCloud.git
-cd SABBIR-Cloud
+cd TeleCloud
 ./gradlew :android:installDebug  # Android
 ./gradlew :desktop:run           # Windows, Linux and macOS desktop
 ```
 
 سپس در برنامه:
 
-1. API ID و hash را وارد کنید.
-2. وارد شوید، یا با شماره تلفن و کد ورود، یا با انتخاب **ورود با کد
+1. وارد شوید، یا با شماره تلفن و کد ورود، یا با انتخاب **ورود با کد
    QR**. اگر Telegram روی همان دستگاه نصب باشد، مرحله QR به‌جای آن دکمه
    **تأیید در Telegram** را نشان می‌دهد و نیازی به اسکن نیست.
-3. پوشه‌هایی را که می‌خواهید پشتیبان بگیرید انتخاب کنید.
-4. در صورت تمایل **رمزگذاری بارگذاری‌ها** را روشن کنید و عبارت عبور بازیابی بگذارید.
+2. پوشه‌هایی را که می‌خواهید پشتیبان بگیرید انتخاب کنید.
+3. در صورت تمایل **رمزگذاری بارگذاری‌ها** را روشن کنید و عبارت عبور بازیابی بگذارید.
 
 کتابخانه‌های بومی TDLib روی همه پلتفرم‌ها آماده ارائه می‌شوند:
 AAR از [`tdlibx/td`](https://github.com/tdlibx/td) از طریق JitPack در Android و

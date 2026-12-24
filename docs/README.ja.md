@@ -143,36 +143,38 @@ xattr -dr com.apple.quarantine /Applications/SABBIR-Cloud.app
 - Android 8.0 (API 26) 以降、64 ビット版 Windows 10 以降、Linux x86_64、または
   Apple Silicon の macOS
 - Telegram アカウント
-- 自分の Telegram API 認証情報 ([my.telegram.org](https://my.telegram.org) の
-  *API development tools* で無料で取得できます)
+- Nothing extra: the app ships with its own Telegram API credentials. Your own
+  keys from [my.telegram.org](https://my.telegram.org) are optional via
+  **Use My API** on the login screen
 
-認証情報の取得方法: [my.telegram.org](https://my.telegram.org) にログインし、
-*API development tools* を開いて、アプリ名と短い名前を入力します。妥当な名前なら
-何でもよく、プラットフォームと説明は関係ありません。すると **api_id** と
-**api_hash** が表示されます。SABBIR-Cloud の初回起動時に求められるのはこの 2 つです。
+Sign-in works out of the box: SABBIR-Cloud configures its built-in API
+credentials automatically and takes you straight to the login screen. Prefer
+your own keys? Choose **Use My API** under the login form and enter the
+**api_id** and **api_hash** from [my.telegram.org](https://my.telegram.org)
+(open *API development tools* and fill in any app name) — they replace the
+built-in ones.
 
-API ID とハッシュは実行時に入力し、デバイス上に暗号化して保存されます。アプリに
-同梱されたり、ログに書き込まれたり、Telegram 以外に送信されたりすることはありません。
-共有ではなくあなた専用の認証情報なので、利用状況がほかの人と合算されることはなく、
-ほかの人の利用制限があなたに影響することもありません。
+Keys you enter are stored encrypted on device. They are never written to logs
+or sent anywhere except Telegram. Because they are yours rather than shared,
+your usage is never pooled with anyone else's, and a rate limit on someone
+else cannot affect you.
 
 ## はじめに
 
 ```bash
 git clone https://github.com/Gamersabbir/TeleCloud.git
-cd SABBIR-Cloud
+cd TeleCloud
 ./gradlew :android:installDebug  # Android
 ./gradlew :desktop:run           # Windows, Linux and macOS desktop
 ```
 
 その後、アプリで次の操作を行います:
 
-1. API ID とハッシュを入力します。
-2. 電話番号とログインコードでログインするか、**QR コードでログイン** を選びます。
+1. 電話番号とログインコードでログインするか、**QR コードでログイン** を選びます。
    同じデバイスに Telegram がインストールされている場合は、QR の代わりに
    **Telegram で確認** ボタンが表示されるため、スキャンは不要です。
-3. バックアップするフォルダを選びます。
-4. 必要に応じて **アップロードを暗号化** をオンにし、復元用パスフレーズを設定します。
+2. バックアップするフォルダを選びます。
+3. 必要に応じて **アップロードを暗号化** をオンにし、復元用パスフレーズを設定します。
 
 TDLib のネイティブライブラリはすべてのプラットフォームでビルド済みのものを使います:
 Android では JitPack 経由の [`tdlibx/td`](https://github.com/tdlibx/td) AAR、

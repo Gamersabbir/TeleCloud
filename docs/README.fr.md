@@ -149,40 +149,39 @@ sur laquelle repose l'application.
 - Android 8.0 (API 26) ou plus récent, Windows 10+ 64 bits, Linux x86_64, ou macOS
   sur Apple Silicon
 - Un compte Telegram
-- Vos propres identifiants API Telegram, gratuits sur
-  [my.telegram.org](https://my.telegram.org) dans *API development tools*
+- Nothing extra: the app ships with its own Telegram API credentials. Your own
+  keys from [my.telegram.org](https://my.telegram.org) are optional via
+  **Use My API** on the login screen
 
-Pour obtenir les identifiants : connectez-vous sur [my.telegram.org](https://my.telegram.org),
-ouvrez *API development tools* et renseignez un nom d'application et un nom court.
-N'importe quelle valeur raisonnable convient, et la plateforme et la description
-n'ont pas d'importance. La page affiche ensuite un **api_id** et un **api_hash**,
-que SABBIR-Cloud demande au premier lancement.
+Sign-in works out of the box: SABBIR-Cloud configures its built-in API
+credentials automatically and takes you straight to the login screen. Prefer
+your own keys? Choose **Use My API** under the login form and enter the
+**api_id** and **api_hash** from [my.telegram.org](https://my.telegram.org)
+(open *API development tools* and fill in any app name) — they replace the
+built-in ones.
 
-Vous saisissez l'API ID et le hash dans l'application, et ils sont stockés chiffrés
-sur l'appareil. Ils ne sont jamais intégrés à l'application, écrits dans les
-journaux ni envoyés ailleurs qu'à Telegram. Comme ils vous appartiennent au lieu
-d'être partagés, votre utilisation n'est jamais mutualisée avec celle d'autres
-personnes, et une limite de débit imposée à quelqu'un d'autre ne peut pas vous
-affecter.
+Keys you enter are stored encrypted on device. They are never written to logs
+or sent anywhere except Telegram. Because they are yours rather than shared,
+your usage is never pooled with anyone else's, and a rate limit on someone
+else cannot affect you.
 
 ## Premiers pas
 
 ```bash
 git clone https://github.com/Gamersabbir/TeleCloud.git
-cd SABBIR-Cloud
+cd TeleCloud
 ./gradlew :android:installDebug  # Android
 ./gradlew :desktop:run           # Windows, Linux and macOS desktop
 ```
 
 Ensuite, dans l'application :
 
-1. Saisissez votre API ID et votre hash.
-2. Connectez-vous, soit avec votre numéro de téléphone et le code de connexion,
+1. Connectez-vous, soit avec votre numéro de téléphone et le code de connexion,
    soit en choisissant **Se connecter par QR code**. Si Telegram est installé sur
    le même appareil, l'étape QR propose à la place un bouton **Confirmer dans
    Telegram**, sans rien à scanner.
-3. Choisissez les dossiers à sauvegarder.
-4. Si vous le souhaitez, activez **Chiffrer les importations** et définissez une phrase
+2. Choisissez les dossiers à sauvegarder.
+3. Si vous le souhaitez, activez **Chiffrer les importations** et définissez une phrase
    secrète de récupération.
 
 Les bibliothèques natives TDLib sont fournies précompilées sur toutes les

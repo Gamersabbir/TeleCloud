@@ -146,36 +146,38 @@ xattr -dr com.apple.quarantine /Applications/SABBIR-Cloud.app
 - Android 8.0 (API 26) ואילך, Windows 10+ בגרסת 64 ביט, Linux x86_64, או macOS על
   Apple Silicon
 - חשבון Telegram
-- פרטי Telegram API משלך, בחינם מ-[my.telegram.org](https://my.telegram.org)
-  תחת *API development tools*
+- Nothing extra: the app ships with its own Telegram API credentials. Your own
+  keys from [my.telegram.org](https://my.telegram.org) are optional via
+  **Use My API** on the login screen
 
-כדי לקבל את הפרטים: התחבר ב-[my.telegram.org](https://my.telegram.org), פתח את
-*API development tools*, ומלא שם אפליקציה ושם קצר. כל שם סביר מתאים, והפלטפורמה
-והתיאור לא משנים. הדף יציג **api_id** ו-**api_hash**, ואלה הפרטים ש-SABBIR-Cloud
-מבקש בהפעלה הראשונה.
+Sign-in works out of the box: SABBIR-Cloud configures its built-in API
+credentials automatically and takes you straight to the login screen. Prefer
+your own keys? Choose **Use My API** under the login form and enter the
+**api_id** and **api_hash** from [my.telegram.org](https://my.telegram.org)
+(open *API development tools* and fill in any app name) — they replace the
+built-in ones.
 
-את ה-API ID ואת ה-hash מזינים בזמן ההפעלה, והם נשמרים מוצפנים במכשיר. הם אף פעם
-לא נכללים באפליקציה, לא נכתבים ליומנים ולא נשלחים לשום מקום מלבד Telegram. מכיוון
-שהם שלך ולא משותפים, השימוש שלך לא מתערבב עם זה של אחרים, והגבלת קצב של מישהו
-אחר לא יכולה להשפיע עליך.
+Keys you enter are stored encrypted on device. They are never written to logs
+or sent anywhere except Telegram. Because they are yours rather than shared,
+your usage is never pooled with anyone else's, and a rate limit on someone
+else cannot affect you.
 
 ## תחילת עבודה
 
 ```bash
 git clone https://github.com/Gamersabbir/TeleCloud.git
-cd SABBIR-Cloud
+cd TeleCloud
 ./gradlew :android:installDebug  # Android
 ./gradlew :desktop:run           # Windows, Linux and macOS desktop
 ```
 
 ואז באפליקציה:
 
-1. הזן את ה-API ID ואת ה-hash.
-2. התחבר עם מספר טלפון וקוד התחברות, או בחר **התחברות עם קוד QR**. אם Telegram
+1. התחבר עם מספר טלפון וקוד התחברות, או בחר **התחברות עם קוד QR**. אם Telegram
    מותקן באותו מכשיר, בשלב ה-QR מופיע במקום זאת הכפתור **אשר ב־Telegram**,
    כך שאין צורך לסרוק.
-3. בחר את התיקיות לגיבוי.
-4. אם רוצים, הפעל **הצפנת העלאות** והגדר סיסמת שחזור.
+2. בחר את התיקיות לגיבוי.
+3. אם רוצים, הפעל **הצפנת העלאות** והגדר סיסמת שחזור.
 
 הספריות המקוריות של TDLib מגיעות מוכנות לכל פלטפורמה: ה-AAR של
 [`tdlibx/td`](https://github.com/tdlibx/td) דרך JitPack ב-Android,

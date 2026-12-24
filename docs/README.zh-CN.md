@@ -122,27 +122,36 @@ xattr -dr com.apple.quarantine /Applications/SABBIR-Cloud.app
 
 - Android 8.0（API 26）或更高版本，64 位 Windows 10+，Linux x86_64，或 Apple Silicon 上的 macOS
 - 一个 Telegram 账号
-- 你自己的 Telegram API 凭据，可在 [my.telegram.org](https://my.telegram.org) 的 *API development tools* 下免费获取
+- Nothing extra: the app ships with its own Telegram API credentials. Your own
+  keys from [my.telegram.org](https://my.telegram.org) are optional via
+  **Use My API** on the login screen
 
-获取凭据的方法：登录 [my.telegram.org](https://my.telegram.org)，打开 *API development tools*，填写应用名称和简称。任何合理的内容都可以，平台和描述无关紧要。页面随后会显示 **api_id** 和 **api_hash**，也就是 SABBIR-Cloud 首次启动时要求输入的内容。
+Sign-in works out of the box: SABBIR-Cloud configures its built-in API
+credentials automatically and takes you straight to the login screen. Prefer
+your own keys? Choose **Use My API** under the login form and enter the
+**api_id** and **api_hash** from [my.telegram.org](https://my.telegram.org)
+(open *API development tools* and fill in any app name) — they replace the
+built-in ones.
 
-API ID 和 hash 在运行时输入，并加密保存在设备上。它们不会被打包进应用、写入日志，也不会发送到 Telegram 以外的任何地方。由于它们属于你自己而非共享，你的用量不会与其他人合并，别人触发的频率限制也不会影响你。
+Keys you enter are stored encrypted on device. They are never written to logs
+or sent anywhere except Telegram. Because they are yours rather than shared,
+your usage is never pooled with anyone else's, and a rate limit on someone
+else cannot affect you.
 
 ## 快速开始
 
 ```bash
 git clone https://github.com/Gamersabbir/TeleCloud.git
-cd SABBIR-Cloud
+cd TeleCloud
 ./gradlew :android:installDebug  # Android
 ./gradlew :desktop:run           # Windows, Linux and macOS desktop
 ```
 
 然后在应用中：
 
-1. 输入你的 API ID 和 hash。
-2. 登录，可以使用手机号和登录验证码，也可以选择**通过二维码登录**。如果同一设备上装有 Telegram，二维码这一步会改为提供**在 Telegram 中确认**按钮，无需扫描。
-3. 选择要备份的文件夹。
-4. 可选：启用**加密上传**并设置恢复口令。
+1. 登录，可以使用手机号和登录验证码，也可以选择**通过二维码登录**。如果同一设备上装有 Telegram，二维码这一步会改为提供**在 Telegram 中确认**按钮，无需扫描。
+2. 选择要备份的文件夹。
+3. 可选：启用**加密上传**并设置恢复口令。
 
 TDLib 原生库在所有平台上都是预编译的：Android 上通过 JitPack 使用 [`tdlibx/td`](https://github.com/tdlibx/td) AAR，桌面端（Windows、Linux 和 Apple Silicon macOS）使用 [tdlight](https://github.com/tdlight-team/tdlight-java)，因此不需要原生工具链。构建会选取与主机匹配的原生库，所以安装包不会带上用不到的那一套。
 

@@ -141,36 +141,38 @@ universal 빌드는 모든 아키텍처를 한꺼번에 담고 있으므로, 대
 - Android 8.0 (API 26) 이상, 64비트 Windows 10+, Linux x86_64, 또는 Apple
   Silicon의 macOS
 - Telegram 계정
-- 본인의 Telegram API 자격 증명 ([my.telegram.org](https://my.telegram.org)의
-  *API development tools*에서 무료로 발급)
+- Nothing extra: the app ships with its own Telegram API credentials. Your own
+  keys from [my.telegram.org](https://my.telegram.org) are optional via
+  **Use My API** on the login screen
 
-자격 증명 받는 방법: [my.telegram.org](https://my.telegram.org)에 로그인하고
-*API development tools*를 연 뒤 앱 이름과 짧은 이름을 입력하세요. 적당한 이름이면
-무엇이든 되고, 플랫폼과 설명은 상관없습니다. 그러면 페이지에 **api_id**와
-**api_hash**가 표시되며, SABBIR-Cloud가 처음 실행할 때 이 값을 요청합니다.
+Sign-in works out of the box: SABBIR-Cloud configures its built-in API
+credentials automatically and takes you straight to the login screen. Prefer
+your own keys? Choose **Use My API** under the login form and enter the
+**api_id** and **api_hash** from [my.telegram.org](https://my.telegram.org)
+(open *API development tools* and fill in any app name) — they replace the
+built-in ones.
 
-API ID와 해시는 실행 중에 입력하며 기기에 암호화되어 저장됩니다. 앱에 포함되거나
-로그에 기록되지 않으며, Telegram 외에는 어디로도 전송되지 않습니다. 공유된 값이
-아니라 본인의 값이므로 다른 사람의 사용량과 합쳐지지 않고, 다른 사람에게 걸린
-요청 한도가 영향을 주지 않습니다.
+Keys you enter are stored encrypted on device. They are never written to logs
+or sent anywhere except Telegram. Because they are yours rather than shared,
+your usage is never pooled with anyone else's, and a rate limit on someone
+else cannot affect you.
 
 ## 시작하기
 
 ```bash
 git clone https://github.com/Gamersabbir/TeleCloud.git
-cd SABBIR-Cloud
+cd TeleCloud
 ./gradlew :android:installDebug  # Android
 ./gradlew :desktop:run           # Windows, Linux and macOS desktop
 ```
 
 그다음 앱에서:
 
-1. API ID와 해시를 입력합니다.
-2. 전화번호와 로그인 코드로 로그인하거나 **QR 코드로 로그인**을 선택합니다.
+1. 전화번호와 로그인 코드로 로그인하거나 **QR 코드로 로그인**을 선택합니다.
    같은 기기에 Telegram이 설치되어 있으면 QR 단계에서 **Telegram에서 확인**
    버튼이 대신 표시되어 스캔할 필요가 없습니다.
-3. 백업할 폴더를 선택합니다.
-4. 필요하면 **업로드 암호화**를 켜고 복구 암호 문구를 설정합니다.
+2. 백업할 폴더를 선택합니다.
+3. 필요하면 **업로드 암호화**를 켜고 복구 암호 문구를 설정합니다.
 
 TDLib 네이티브 라이브러리는 모든 플랫폼에서 미리 빌드되어 제공됩니다. Android는
 JitPack을 통한 [`tdlibx/td`](https://github.com/tdlibx/td) AAR을, 데스크톱

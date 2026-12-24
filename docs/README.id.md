@@ -147,39 +147,39 @@ library resmi Telegram yang menjadi dasar aplikasi.
 - Android 8.0 (API 26) atau lebih baru, Windows 10+ 64-bit, Linux x86_64, atau
   macOS pada Apple Silicon
 - Akun Telegram
-- Kredensial API Telegram milik Anda sendiri, gratis dari
-  [my.telegram.org](https://my.telegram.org) di bawah *API development tools*
+- Nothing extra: the app ships with its own Telegram API credentials. Your own
+  keys from [my.telegram.org](https://my.telegram.org) are optional via
+  **Use My API** on the login screen
 
-Untuk mendapatkan kredensial: masuk di [my.telegram.org](https://my.telegram.org),
-buka *API development tools*, lalu isi nama aplikasi dan nama pendek. Apa pun
-yang masuk akal boleh, dan platform serta deskripsi tidak berpengaruh. Halaman
-tersebut kemudian menampilkan **api_id** dan **api_hash**, yang diminta
-SABBIR-Cloud saat pertama dibuka.
+Sign-in works out of the box: SABBIR-Cloud configures its built-in API
+credentials automatically and takes you straight to the login screen. Prefer
+your own keys? Choose **Use My API** under the login form and enter the
+**api_id** and **api_hash** from [my.telegram.org](https://my.telegram.org)
+(open *API development tools* and fill in any app name) — they replace the
+built-in ones.
 
-Anda memasukkan API ID dan hash saat aplikasi berjalan dan keduanya disimpan
-terenkripsi di perangkat. Keduanya tidak pernah disertakan dalam aplikasi,
-ditulis ke log, atau dikirim ke mana pun selain Telegram. Karena milik Anda
-sendiri dan tidak dibagikan, penggunaan Anda tidak pernah digabung dengan milik
-orang lain, dan pembatasan laju pada orang lain tidak akan memengaruhi Anda.
+Keys you enter are stored encrypted on device. They are never written to logs
+or sent anywhere except Telegram. Because they are yours rather than shared,
+your usage is never pooled with anyone else's, and a rate limit on someone
+else cannot affect you.
 
 ## Memulai
 
 ```bash
 git clone https://github.com/Gamersabbir/TeleCloud.git
-cd SABBIR-Cloud
+cd TeleCloud
 ./gradlew :android:installDebug  # Android
 ./gradlew :desktop:run           # Windows, Linux and macOS desktop
 ```
 
 Lalu di aplikasi:
 
-1. Masukkan API ID dan hash Anda.
-2. Masuk, baik dengan nomor telepon dan kode login, maupun dengan memilih
+1. Masuk, baik dengan nomor telepon dan kode login, maupun dengan memilih
    **Masuk dengan kode QR**. Jika Telegram terinstal di perangkat yang sama,
    langkah QR menawarkan tombol **Konfirmasi di Telegram**, jadi tidak perlu
    memindai apa pun.
-3. Pilih folder yang akan dicadangkan.
-4. Jika mau, aktifkan **Enkripsi unggahan** dan atur frasa sandi pemulihan.
+2. Pilih folder yang akan dicadangkan.
+3. Jika mau, aktifkan **Enkripsi unggahan** dan atur frasa sandi pemulihan.
 
 Library native TDLib sudah tersedia dalam bentuk jadi di semua platform:
 AAR [`tdlibx/td`](https://github.com/tdlibx/td) lewat JitPack di Android dan

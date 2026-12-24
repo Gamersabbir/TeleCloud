@@ -144,36 +144,38 @@ xattr -dr com.apple.quarantine /Applications/SABBIR-Cloud.app
 - Android 8.0 (API 26) أو أحدث، أو Windows 10+ بنظام 64 بت، أو Linux x86_64، أو macOS على
   Apple Silicon
 - حساب Telegram
-- بيانات اعتماد Telegram API الخاصة بك، مجانًا من
-  [my.telegram.org](https://my.telegram.org) ضمن *API development tools*
+- Nothing extra: the app ships with its own Telegram API credentials. Your own
+  keys from [my.telegram.org](https://my.telegram.org) are optional via
+  **Use My API** on the login screen
 
-للحصول على بيانات الاعتماد: سجّل الدخول في [my.telegram.org](https://my.telegram.org)، وافتح
-*API development tools*، واملأ اسم التطبيق والاسم المختصر. أي اسم معقول يفي
-بالغرض، ولا تهم المنصة ولا الوصف. تعرض الصفحة بعدها **api_id** و**api_hash**،
-وهما ما يطلبه SABBIR-Cloud عند التشغيل الأول.
+Sign-in works out of the box: SABBIR-Cloud configures its built-in API
+credentials automatically and takes you straight to the login screen. Prefer
+your own keys? Choose **Use My API** under the login form and enter the
+**api_id** and **api_hash** from [my.telegram.org](https://my.telegram.org)
+(open *API development tools* and fill in any app name) — they replace the
+built-in ones.
 
-تُدخل API ID وhash أثناء التشغيل، ويُحفظان مشفرين على
-الجهاز. لا يُضمَّنان في التطبيق أبدًا، ولا يُكتبان في السجلات، ولا يُرسلان إلى أي مكان
-سوى Telegram. ولأنهما لك وحدك وغير مشتركين، لا يُجمع استخدامك أبدًا
-مع استخدام غيرك، ولا يمكن أن يؤثر عليك حد الطلبات المفروض على شخص آخر.
+Keys you enter are stored encrypted on device. They are never written to logs
+or sent anywhere except Telegram. Because they are yours rather than shared,
+your usage is never pooled with anyone else's, and a rate limit on someone
+else cannot affect you.
 
 ## البدء
 
 ```bash
 git clone https://github.com/Gamersabbir/TeleCloud.git
-cd SABBIR-Cloud
+cd TeleCloud
 ./gradlew :android:installDebug  # Android
 ./gradlew :desktop:run           # Windows, Linux and macOS desktop
 ```
 
 ثم في التطبيق:
 
-1. أدخل API ID وhash.
-2. سجّل الدخول، إما برقم الهاتف ورمز الدخول، أو باختيار **تسجيل الدخول برمز
+1. سجّل الدخول، إما برقم الهاتف ورمز الدخول، أو باختيار **تسجيل الدخول برمز
    QR**. إذا كان Telegram مثبتًا على الجهاز نفسه، تعرض خطوة QR زر
    **التأكيد في Telegram** بدلًا من ذلك، فلا حاجة لمسح أي شيء.
-3. اختر المجلدات التي تريد نسخها احتياطيًا.
-4. يمكنك تفعيل **تشفير الملفات المرفوعة** وتعيين عبارة مرور للاسترداد.
+2. اختر المجلدات التي تريد نسخها احتياطيًا.
+3. يمكنك تفعيل **تشفير الملفات المرفوعة** وتعيين عبارة مرور للاسترداد.
 
 تأتي مكتبات TDLib الأصلية جاهزة على كل المنصات:
 AAR من [`tdlibx/td`](https://github.com/tdlibx/td) عبر JitPack على Android و
