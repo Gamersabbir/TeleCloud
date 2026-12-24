@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -27,6 +28,7 @@ import com.sabbirtop111.sabbircloud.resources.onboarding_phone_number
 import com.sabbirtop111.sabbircloud.resources.onboarding_phone_number_telegram_account
 import com.sabbirtop111.sabbircloud.resources.onboarding_qr_sign_in
 import com.sabbirtop111.sabbircloud.resources.onboarding_send_code
+import com.sabbirtop111.sabbircloud.resources.onboarding_use_my_api
 import org.jetbrains.compose.resources.stringResource
 import com.sabbirtop111.sabbircloud.presentation.onboarding.CountryLoadState
 import com.sabbirtop111.sabbircloud.presentation.onboarding.components.OnboardingPage
@@ -49,6 +51,7 @@ internal fun PhoneStep(
     onLoadCountries: () -> Unit,
     onSelectCountry: (Country) -> Unit,
     onUseQrCode: () -> Unit,
+    onUseMyApi: () -> Unit,
     onOpenProxy: () -> Unit,
     onSubmit: (String) -> Unit
 ) {
@@ -112,6 +115,18 @@ internal fun PhoneStep(
             )
             Spacer(Modifier.width(8.dp))
             Text(stringResource(Res.string.onboarding_qr_sign_in))
+        }
+
+        TextButton(
+            onClick = onUseMyApi,
+            enabled = !working,
+            modifier = Modifier.align(Alignment.CenterHorizontally)
+        ) {
+            Text(
+                text = stringResource(Res.string.onboarding_use_my_api),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
         }
 
         Spacer(Modifier.height(12.dp))

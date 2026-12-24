@@ -8,17 +8,21 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.sabbirtop111.sabbircloud.presentation.common.UiText
 import com.sabbirtop111.sabbircloud.resources.Res
+import com.sabbirtop111.sabbircloud.resources.common_back
 import com.sabbirtop111.sabbircloud.resources.onboarding_action_continue
 import com.sabbirtop111.sabbircloud.resources.onboarding_api_access
 import com.sabbirtop111.sabbircloud.resources.onboarding_api_hash
@@ -38,10 +42,13 @@ import androidx.compose.material.icons.filled.Key
 internal fun CredentialsStep(
     working: Boolean,
     error: UiText?,
+    initialApiId: String = "",
+    initialApiHash: String = "",
+    onBack: (() -> Unit)? = null,
     onSubmit: (String, String) -> Unit
 ) {
-    var apiId by rememberSaveable { mutableStateOf("") }
-    var apiHash by rememberSaveable { mutableStateOf("") }
+    var apiId by rememberSaveable(initialApiId) { mutableStateOf(initialApiId) }
+    var apiHash by rememberSaveable(initialApiHash) { mutableStateOf(initialApiHash) }
     var showGuide by rememberSaveable { mutableStateOf(false) }
 
     OnboardingPage(
@@ -85,6 +92,21 @@ internal fun CredentialsStep(
             enabled = apiId.isNotBlank() && apiHash.isNotBlank(),
             onAction = { onSubmit(apiId, apiHash) }
         )
+
+        if (onBack != null) {
+            Spacer(Modifier.height(4.dp))
+            TextButton(
+                onClick = onBack,
+                enabled = !working,
+                modifier = Modifier.align(Alignment.CenterHorizontally)
+            ) {
+                Text(
+                    text = stringResource(Res.string.common_back),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
     }
 
     if (showGuide) {

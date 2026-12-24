@@ -210,6 +210,7 @@
     <string name="onboarding_set_up_proxy">Set up a proxy</string>
     <string name="onboarding_telegram_blocked">Telegram blocked on this network?</string>
     <string name="onboarding_where_i_get_these">Where do I get these?</string>
+    <string name="onboarding_use_my_api">Use My API</string>
 
     <!-- Onboarding: phone and code -->
     <string name="onboarding_choose_country">Choose country</string>

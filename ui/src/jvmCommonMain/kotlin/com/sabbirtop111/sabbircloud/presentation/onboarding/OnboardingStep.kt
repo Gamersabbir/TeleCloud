@@ -13,8 +13,12 @@ enum class OnboardingStep {
     BACKUP_SETUP,
     DONE;
 
-    fun displayNumber(counted: List<OnboardingStep>): Int =
-        counted.indexOfLast { it.ordinal <= ordinal }.coerceAtLeast(0) + 1
+    fun displayNumber(counted: List<OnboardingStep>): Int {
+        // The credentials step is optional (reached via "Use My API"), so it
+        // counts as part of the login step instead of its own numbered step.
+        val shown = if (this == API_CREDENTIALS) PHONE else this
+        return counted.indexOfLast { it.ordinal <= shown.ordinal }.coerceAtLeast(0) + 1
+    }
 
     companion object {
         fun counted(
@@ -22,7 +26,6 @@ enum class OnboardingStep {
             includeBackup: Boolean
         ): List<OnboardingStep> = buildList {
             add(WELCOME)
-            add(API_CREDENTIALS)
             add(PHONE)
             add(CODE)
             if (includePermissions) add(PERMISSIONS)

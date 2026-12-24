@@ -116,6 +116,9 @@ fun OnboardingScreen(
                                 OnboardingStep.API_CREDENTIALS -> CredentialsStep(
                                     working = state.working,
                                     error = state.error,
+                                    initialApiId = state.credentialsApiId,
+                                    initialApiHash = state.credentialsApiHash,
+                                    onBack = viewModel::backFromCredentials,
                                     onSubmit = viewModel::submitCredentials
                                 )
 
@@ -147,6 +150,7 @@ fun OnboardingScreen(
                                     onLoadCountries = viewModel::loadCountries,
                                     onSelectCountry = viewModel::selectCountry,
                                     onUseQrCode = viewModel::startQrLogin,
+                                    onUseMyApi = viewModel::useMyApi,
                                     onOpenProxy = onOpenProxy,
                                     working = state.working,
                                     error = state.error,

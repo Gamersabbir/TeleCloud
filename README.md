@@ -143,37 +143,39 @@ library the app is built on.
 - Android 8.0 (API 26) or newer, 64-bit Windows 10+, Linux x86_64, or macOS on
   Apple Silicon
 - A Telegram account
-- Your own Telegram API credentials, free from
-  [my.telegram.org](https://my.telegram.org) under *API development tools*
+- Nothing extra: the app ships with its own Telegram API credentials. Your own
+  keys from [my.telegram.org](https://my.telegram.org) are optional via
+  **Use My API** on the login screen
 
-To get credentials: sign in at [my.telegram.org](https://my.telegram.org), open
-*API development tools*, and fill in an app name and short name. Anything
-sensible works, and the platform and description do not matter. The page then
-shows an **api_id** and an **api_hash**, which is what SABBIR-Cloud asks for on
-first launch.
+Sign-in works out of the box: SABBIR-Cloud configures its built-in API
+credentials automatically and takes you straight to the login screen. Prefer
+your own keys? Choose **Use My API** under the login form and enter the
+**api_id** and **api_hash** from [my.telegram.org](https://my.telegram.org)
+(open *API development tools* and fill in any app name) — they replace the
+built-in ones.
 
-You enter the API ID and hash at runtime and they are stored encrypted on
-device. They are never bundled into the app, written to logs, or sent anywhere
-except Telegram. Because they are yours rather than shared, your usage is never
-pooled with anyone else's, and a rate limit on someone else cannot affect you.
+Keys you enter are stored encrypted on device. They are never written to logs
+or sent anywhere except Telegram. Because they are yours rather than shared,
+your usage is never pooled with anyone else's, and a rate limit on someone
+else cannot affect you.
 
 ## Getting started
 
 ```bash
 git clone https://github.com/Gamersabbir/TeleCloud.git
-cd SABBIR-Cloud
+cd TeleCloud
 ./gradlew :android:installDebug  # Android
 ./gradlew :desktop:run           # Windows, Linux and macOS desktop
 ```
 
 Then in the app:
 
-1. Enter your API ID and hash.
-2. Sign in, either by phone number and login code, or by choosing **Sign in by
+1. Sign in, either by phone number and login code, or by choosing **Sign in by
    QR code**. If Telegram is installed on the same device, the QR step offers a
-   **Confirm in Telegram** button instead, so nothing needs scanning.
-3. Choose the folders to back up.
-4. Optionally enable **Encrypt uploads** and set a recovery passphrase.
+   **Confirm in Telegram** button instead, so nothing needs scanning. (Need
+   your own API keys? Tap **Use My API** under the form first.)
+2. Choose the folders to back up.
+3. Optionally enable **Encrypt uploads** and set a recovery passphrase.
 
 TDLib native libraries come prebuilt on every platform: the
 [`tdlibx/td`](https://github.com/tdlibx/td) AAR via JitPack on Android and

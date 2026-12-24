@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.sabbirtop111.sabbircloud.core.common.AppError
 import com.sabbirtop111.sabbircloud.core.common.AppResult
+import com.sabbirtop111.sabbircloud.core.telegram.BundledApiCredentials
 import com.sabbirtop111.sabbircloud.core.telegram.CodeDeliveryChannel
 import com.sabbirtop111.sabbircloud.core.telegram.TelegramAuthState
 import com.sabbirtop111.sabbircloud.core.telegram.TelegramCredentials
@@ -143,7 +144,67 @@ class OnboardingViewModel(
     }
 
     fun start() {
-        _uiState.update { it.copy(step = OnboardingStep.API_CREDENTIALS, error = null) }
+        _uiState.update { it.copy(working = true, error = null) }
+        viewModelScope.launch {
+            // Sign-in works out of the box: the user's own keys win when they
+            // set them, otherwise the bundled credentials are configured.
+            val credentials = settingsRepository.getTelegramCredentials()
+                ?: TelegramCredentials(
+                    apiId = BundledApiCredentials.API_ID,
+                    apiHash = BundledApiCredentials.API_HASH
+                )
+
+            when (val result = telegramAuthRepository.configure(credentials)) {
+                is AppResult.Success -> {
+                    _uiState.update {
+                        it.copy(
+                            step = OnboardingStep.PHONE,
+                            working = false,
+                            error = null,
+                            credentialsFromLogin = false
+                        )
+                    }
+                    onAuthStateChanged(telegramAuthRepository.authState.value)
+                }
+
+                is AppResult.Failure -> _uiState.update {
+                    it.copy(
+                        step = OnboardingStep.API_CREDENTIALS,
+                        working = false,
+                        credentialsFromLogin = false,
+                        credentialsApiId = "",
+                        credentialsApiHash = "",
+                        error = result.error.toUiText()
+                    )
+                }
+            }
+        }
+    }
+
+    /** Opens the API form from the login screen so a user can bring their own keys. */
+    fun useMyApi() {
+        viewModelScope.launch {
+            val stored = settingsRepository.getTelegramCredentials()
+            _uiState.update {
+                it.copy(
+                    step = OnboardingStep.API_CREDENTIALS,
+                    working = false,
+                    error = null,
+                    credentialsFromLogin = true,
+                    credentialsApiId = stored?.apiId?.toString().orEmpty(),
+                    credentialsApiHash = stored?.apiHash.orEmpty()
+                )
+            }
+        }
+    }
+
+    fun backFromCredentials() {
+        _uiState.update {
+            it.copy(
+                step = if (it.credentialsFromLogin) OnboardingStep.PHONE else OnboardingStep.WELCOME,
+                error = null
+            )
+        }
     }
 
     fun submitCredentials(apiIdText: String, apiHash: String) {
