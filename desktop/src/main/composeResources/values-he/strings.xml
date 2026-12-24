@@ -1,7 +1,7 @@
 <resources>
     <!-- App-wide -->
-    <string name="app_name">TeleDrive</string>
-    <string name="app_already_running">TeleDrive כבר פועל.</string>
+    <string name="app_name">SABBIR-Cloud</string>
+    <string name="app_already_running">SABBIR-Cloud כבר פועל.</string>
 
     <!-- Navigation -->
     <string name="nav_files">קבצים</string>
@@ -76,11 +76,11 @@
     <string name="transfer_error_verify_failed">הקובץ שהורד לא תואם למקור. נסו להוריד אותו שוב.</string>
     <string name="transfer_error_unexpected">ההעברה נעצרה בגלל שגיאה לא צפויה. נסו שוב.</string>
     <string name="transfer_error_destination_full">אין מספיק מקום פנוי במקום שבו נשמרות ההורדות. נדרש %1$s.</string>
-    <string name="transfer_error_cache_full">אין מספיק מקום פנוי לקבצים הזמניים של TeleDrive. נדרש %1$s.</string>
-    <string name="tray_open">פתיחת TeleDrive</string>
+    <string name="transfer_error_cache_full">אין מספיק מקום פנוי לקבצים הזמניים של SABBIR-Cloud. נדרש %1$s.</string>
+    <string name="tray_open">פתיחת SABBIR-Cloud</string>
     <string name="tray_back_up_now">גיבוי עכשיו</string>
     <string name="tray_quit">יציאה</string>
-    <string name="tray_running_title">TeleDrive עדיין פועל</string>
+    <string name="tray_running_title">SABBIR-Cloud עדיין פועל</string>
     <string name="tray_running_message">גיבויים והעברות ממשיכים ברקע. השתמשו בסמל מגש המערכת כדי לפתוח או לצאת.</string>
     <string name="tray_update_message">%1$s %2$s מוכן להורדה</string>
     <string name="tray_update_title">עדכון זמין</string>

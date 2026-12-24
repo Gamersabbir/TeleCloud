@@ -1,0 +1,10 @@
+package com.sabbirtop111.sabbircloud.desktop.media.player
+
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.input.key.KeyEvent
+
+class PlayerKeys {
+    var handler: ((KeyEvent) -> Boolean)? = null
+}
+
+val LocalPlayerKeys = staticCompositionLocalOf<PlayerKeys?> { null }

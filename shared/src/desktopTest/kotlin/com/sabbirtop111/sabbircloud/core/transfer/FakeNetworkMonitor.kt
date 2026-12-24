@@ -1,0 +1,13 @@
+package com.sabbirtop111.sabbircloud.core.transfer
+
+import com.sabbirtop111.sabbircloud.core.network.NetworkMonitor
+import com.sabbirtop111.sabbircloud.core.network.NetworkStatus
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+
+internal class FakeNetworkMonitor(initial: NetworkStatus) : NetworkMonitor {
+    private val state = MutableStateFlow(initial)
+    override val status: Flow<NetworkStatus> = state
+
+    override fun currentStatus(): NetworkStatus = state.value
+}

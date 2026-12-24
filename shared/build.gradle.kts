@@ -14,7 +14,7 @@ kotlin {
     }
 
     android {
-        namespace = "com.drdisagree.teledrive.shared"
+        namespace = "com.sabbirtop111.sabbircloud.shared"
         compileSdk {
             version = release(37) { minorApiLevel = 2 }
         }
