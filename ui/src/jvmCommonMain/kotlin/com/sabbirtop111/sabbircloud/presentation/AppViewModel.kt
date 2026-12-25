@@ -72,6 +72,10 @@ class AppViewModel(
     private val _pendingUpdate = MutableStateFlow<AppRelease?>(null)
     val pendingUpdate: StateFlow<AppRelease?> = _pendingUpdate.asStateFlow()
 
+    private val _forcedUpdate = MutableStateFlow<AppRelease?>(null)
+    val forcedUpdate: StateFlow<AppRelease?> = _forcedUpdate.asStateFlow()
+    private var updateCheckedThisSession = false
+
     private val _switchingDrive = MutableStateFlow(false)
     val switchingDrive: StateFlow<Boolean> = _switchingDrive.asStateFlow()
 
@@ -116,7 +120,10 @@ class AppViewModel(
         checkForUpdate()
 
         updateNotices.found
-            .onEach { release -> _pendingUpdate.value = release }
+            .onEach { release ->
+                _forcedUpdate.value = release
+                _pendingUpdate.value = release
+            }
             .launchIn(viewModelScope)
 
         telegramAuthRepository.sessionRevoked
@@ -190,19 +197,23 @@ class AppViewModel(
     }
 
     /**
-     * Runs at most once a day whatever the notification setting says;
-     * [force] is for the notification tap, which asks for the answer now.
+     * Runs once per session at startup ([force] is for the notification tap, which asks
+     * again right away). A newer release is always exposed as [forcedUpdate] so the app
+     * blocks the old build until it is updated; [pendingUpdate] additionally drives the
+     * dismissible dialog, honouring the skipped version like before. A failed check
+     * (offline, GitHub unreachable) leaves the app usable until the next cold start.
      */
     fun checkForUpdate(force: Boolean = false) {
         viewModelScope.launch {
             val prefs = settingsRepository.preferences.first()
             if (!prefs.onboardingComplete) return@launch
-            val elapsed = System.currentTimeMillis() - prefs.lastUpdateCheckAt
-            if (!force && elapsed < UPDATE_CHECK_INTERVAL_MS) return@launch
+            if (!force && updateCheckedThisSession) return@launch
+            updateCheckedThisSession = true
 
             val release = updateChecker.newerRelease().getOrElse { return@launch }
             settingsRepository.update { it.copy(lastUpdateCheckAt = System.currentTimeMillis()) }
-            if (!force && release?.version == prefs.skippedUpdateVersion) return@launch
+            _forcedUpdate.value = release
+            if (release?.version == prefs.skippedUpdateVersion) return@launch
             _pendingUpdate.value = release
         }
     }
@@ -224,6 +235,9 @@ class AppViewModel(
 
             _sessionBroken.value = false
             _sessionRevoked.value = false
+            _forcedUpdate.value = null
+            _pendingUpdate.value = null
+            updateCheckedThisSession = false
         }
     }
 

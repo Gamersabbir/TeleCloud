@@ -1003,6 +1003,9 @@
     <string name="about_update_later">Later</string>
     <string name="about_update_ready">Version %1$s is ready to download</string>
     <string name="about_update_title">Update to %1$s</string>
+    <string name="update_required_button">Update now</string>
+    <string name="update_required_message">Installed %1$s is no longer supported. Please update to %2$s to keep using the app.</string>
+    <string name="update_required_title">Update to %1$s required</string>
     <string name="about_version">Version %1$s</string>
 
     <!-- Snackbar messages -->

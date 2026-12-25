@@ -78,6 +78,8 @@ fun SabbirCloudApp(
     }
 
     val pendingUpdate by viewModel.pendingUpdate.collectAsStateWithLifecycle()
+    val forcedUpdate by viewModel.forcedUpdate.collectAsStateWithLifecycle()
+    val forcedRelease = forcedUpdate?.takeIf { state.onboardingComplete }
     val sessionBroken by viewModel.sessionBroken.collectAsStateWithLifecycle()
     val sessionRevoked by viewModel.sessionRevoked.collectAsStateWithLifecycle()
     val damagedUploadNames by viewModel.damagedUploadNames.collectAsStateWithLifecycle()
@@ -146,6 +148,12 @@ fun SabbirCloudApp(
 
                     state.locked -> LockScreen(onUnlocked = viewModel::unlock)
 
+                    forcedRelease != null -> ForceUpdateScreen(
+                        release = forcedRelease,
+                        currentVersion = LocalAppVersion.current,
+                        onUpdate = { urlOpener.open(forcedRelease.pageUrl) }
+                    )
+
                     else -> MainScaffold(
                         pendingShare = pendingShare,
                         onboardingComplete = state.onboardingComplete,
@@ -165,18 +173,18 @@ fun SabbirCloudApp(
                 )
             }
 
-            if (switchingDrive && !state.locked) {
+            if (switchingDrive && forcedRelease == null && !state.locked) {
                 BlockingProgressDialog(message = stringResource(Res.string.channels_opening_drive))
             }
 
-            if (damagedUploadNames.isNotEmpty() && !state.loading && !state.locked) {
+            if (damagedUploadNames.isNotEmpty() && forcedRelease == null && !state.loading && !state.locked) {
                 DamagedUploadsDialog(
                     fileNames = damagedUploadNames,
                     onDismiss = viewModel::dismissDamagedUploads
                 )
             }
 
-            pendingUpdate?.takeIf { !state.loading && !state.locked }?.let { release ->
+            pendingUpdate?.takeIf { forcedRelease == null && !state.loading && !state.locked }?.let { release ->
                 UpdateDialog(
                     currentVersion = LocalAppVersion.current,
                     onOpenUrl = urlOpener::open,
