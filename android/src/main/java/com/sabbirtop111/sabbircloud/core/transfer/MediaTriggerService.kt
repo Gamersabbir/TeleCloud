@@ -3,6 +3,7 @@ package com.sabbirtop111.sabbircloud.core.transfer
 import android.app.job.JobParameters
 import android.app.job.JobService
 import androidx.work.ExistingWorkPolicy
+import androidx.work.OutOfQuotaPolicy
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
 import com.sabbirtop111.sabbircloud.core.common.SafeLog
@@ -23,7 +24,9 @@ class MediaTriggerService : JobService() {
         WorkManager.getInstance(applicationContext).enqueueUniqueWork(
             MediaWatchWorker.UNIQUE_NAME,
             ExistingWorkPolicy.REPLACE,
-            OneTimeWorkRequestBuilder<MediaWatchWorker>().build()
+            OneTimeWorkRequestBuilder<MediaWatchWorker>()
+                .setExpedited(OutOfQuotaPolicy.RUN_AS_NON_EXPEDITED_WORK_REQUEST)
+                .build()
         )
 
         return false

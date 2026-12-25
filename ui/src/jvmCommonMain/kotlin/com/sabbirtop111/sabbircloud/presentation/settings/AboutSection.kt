@@ -1,5 +1,8 @@
 package com.sabbirtop111.sabbircloud.presentation.settings
 
+import androidx.compose.material.icons.filled.Forum
+import androidx.compose.material.icons.filled.Language
+
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
@@ -14,7 +17,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Send
-import androidx.compose.material.icons.filled.Autorenew
 import androidx.compose.material.icons.filled.Code
 import androidx.compose.material.icons.filled.Update
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -31,8 +33,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.sabbirtop111.sabbircloud.resources.Res
-import com.sabbirtop111.sabbircloud.resources.about_auto_check
-import com.sabbirtop111.sabbircloud.resources.about_auto_check_summary
 import com.sabbirtop111.sabbircloud.resources.about_check_updates
 import com.sabbirtop111.sabbircloud.resources.about_check_updates_summary
 import com.sabbirtop111.sabbircloud.resources.about_checking
@@ -44,6 +44,10 @@ import com.sabbirtop111.sabbircloud.resources.about_tagline
 import com.sabbirtop111.sabbircloud.resources.about_telegram
 import com.sabbirtop111.sabbircloud.resources.about_telegram_summary
 import com.sabbirtop111.sabbircloud.resources.about_update_ready
+import com.sabbirtop111.sabbircloud.resources.about_discord
+import com.sabbirtop111.sabbircloud.resources.about_discord_summary
+import com.sabbirtop111.sabbircloud.resources.about_website
+import com.sabbirtop111.sabbircloud.resources.about_website_summary
 import com.sabbirtop111.sabbircloud.resources.about_version
 import com.sabbirtop111.sabbircloud.resources.app_name
 import com.sabbirtop111.sabbircloud.core.update.AppLinks
@@ -124,17 +128,6 @@ fun AboutSection(state: SettingsUiState, viewModel: SettingsViewModel) {
             )
         }
 
-        add {
-            SettingsSwitchRow(
-                title = stringResource(Res.string.about_auto_check),
-                icon = Icons.Filled.Autorenew,
-                subtitle = stringResource(Res.string.about_auto_check_summary),
-                checked = state.preferences.updateCheckEnabled,
-                onChange = { value ->
-                    viewModel.update { it.copy(updateCheckEnabled = value) }
-                }
-            )
-        }
     }
 
     SettingsSectionTitle(stringResource(Res.string.about_section_project))
@@ -154,6 +147,24 @@ fun AboutSection(state: SettingsUiState, viewModel: SettingsViewModel) {
                 icon = Icons.AutoMirrored.Filled.Send,
                 subtitle = stringResource(Res.string.about_telegram_summary),
                 onClick = { urlOpener.open(AppLinks.TELEGRAM) }
+            )
+        }
+
+        add {
+            SettingsClickRow(
+                title = stringResource(Res.string.about_website),
+                icon = Icons.Filled.Language,
+                subtitle = stringResource(Res.string.about_website_summary),
+                onClick = { urlOpener.open(AppLinks.WEBSITE) }
+            )
+        }
+
+        add {
+            SettingsClickRow(
+                title = stringResource(Res.string.about_discord),
+                icon = Icons.Filled.Forum,
+                subtitle = stringResource(Res.string.about_discord_summary),
+                onClick = { urlOpener.open(AppLinks.DISCORD) }
             )
         }
     }

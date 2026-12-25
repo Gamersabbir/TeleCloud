@@ -30,7 +30,6 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material.icons.outlined.FolderOff
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -68,7 +67,6 @@ import com.sabbirtop111.sabbircloud.presentation.components.BottomBarSnackbarHos
 import com.sabbirtop111.sabbircloud.presentation.components.ConfirmDialog
 import com.sabbirtop111.sabbircloud.presentation.components.ConnectionDot
 import com.sabbirtop111.sabbircloud.presentation.components.DriveAvatarSwitcher
-import com.sabbirtop111.sabbircloud.presentation.components.EmptyState
 import com.sabbirtop111.sabbircloud.presentation.components.FileThumbnail
 import com.sabbirtop111.sabbircloud.presentation.components.FolderGlyph
 import com.sabbirtop111.sabbircloud.presentation.components.HorizontalScrollbar
@@ -88,6 +86,9 @@ import com.sabbirtop111.sabbircloud.presentation.home.components.CollectionLinks
 import com.sabbirtop111.sabbircloud.presentation.home.components.PendingSyncCard
 import com.sabbirtop111.sabbircloud.presentation.home.components.SectionHeader
 import com.sabbirtop111.sabbircloud.presentation.home.components.StorageCard
+import com.sabbirtop111.sabbircloud.presentation.home.components.QuickActionsRow
+import com.sabbirtop111.sabbircloud.presentation.home.components.StatsStrip
+import com.sabbirtop111.sabbircloud.presentation.home.components.WelcomeHero
 import com.sabbirtop111.sabbircloud.presentation.navigation.LocalBottomBarInset
 import com.sabbirtop111.sabbircloud.presentation.platform.LocalPermissionRequester
 import com.sabbirtop111.sabbircloud.presentation.platform.LocalPlatformCapabilities
@@ -95,8 +96,6 @@ import com.sabbirtop111.sabbircloud.presentation.preview.PreviewSequence
 import com.sabbirtop111.sabbircloud.resources.Res
 import com.sabbirtop111.sabbircloud.resources.app_name
 import com.sabbirtop111.sabbircloud.resources.files_add_files
-import com.sabbirtop111.sabbircloud.resources.files_back_import_appear
-import com.sabbirtop111.sabbircloud.resources.files_nothing_here_yet
 import com.sabbirtop111.sabbircloud.resources.home_cancel_backup_action
 import com.sabbirtop111.sabbircloud.resources.home_cancel_backup_title
 import com.sabbirtop111.sabbircloud.resources.home_lock_app
@@ -297,6 +296,45 @@ fun HomeScreen(
                     }
                 }
 
+                val showWelcome = state.totalFiles == 0 && !state.rebuilding && state.favoriteFolders.isEmpty()
+
+                if (showWelcome) {
+                    item(key = "welcome") {
+                        Column(Modifier.animateItem()) {
+                            WelcomeHero(onAddFiles = onOpenAllFiles)
+                        }
+                    }
+                }
+
+                if (capabilities.supportsAutoBackup) {
+                    item(key = "quick-actions") {
+                        Column(Modifier.animateItem()) {
+                            QuickActionsRow(
+                                scanning = scanning,
+                                activeTransferCount = state.activeTransferCount,
+                                onUpload = onOpenAllFiles,
+                                onBackupNow = {
+                                    if (state.pendingCount > 0) viewModel.backUpPending() else viewModel.scanNow()
+                                },
+                                onOpenTransfers = onOpenTransfers,
+                                onOpenTrash = onOpenTrash
+                            )
+                        }
+                    }
+                }
+
+                if (state.totalFiles > 0) {
+                    item(key = "stats") {
+                        Column(Modifier.animateItem()) {
+                            StatsStrip(
+                                totalFiles = state.totalFiles,
+                                backedUpCount = state.backedUpCount,
+                                cloudBytes = state.storage.sumOf { it.totalBytes }
+                            )
+                        }
+                    }
+                }
+
                 if (capabilities.supportsAutoBackup) {
                     item(key = "backup") {
                         Column(Modifier.animateItem()) {
@@ -438,20 +476,6 @@ fun HomeScreen(
                                 modifier = Modifier.focusable(
                                     enabled = LocalPlatformCapabilities.current.usesRemoteControl
                                 )
-                            )
-                        }
-                    }
-                }
-
-                if (state.totalFiles == 0 && !state.rebuilding && state.favoriteFolders.isEmpty()) {
-                    item(key = "empty") {
-                        Column(Modifier.animateItem()) {
-                            EmptyState(
-                                icon = Icons.Outlined.FolderOff,
-                                title = stringResource(Res.string.files_nothing_here_yet),
-                                description = stringResource(Res.string.files_back_import_appear),
-                                actionLabel = stringResource(Res.string.files_add_files),
-                                onAction = onOpenAllFiles
                             )
                         }
                     }
