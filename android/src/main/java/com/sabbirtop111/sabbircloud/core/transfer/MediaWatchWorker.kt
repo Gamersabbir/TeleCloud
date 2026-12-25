@@ -39,7 +39,7 @@ class MediaWatchWorker(
         }
 
         val started = telegramAuthRepository.startFromStoredCredentials()
-        if (started is AppResult.Failure || started.getOrNull() != true) return Result.success()
+        if (started is AppResult.Failure || started.getOrNull() != true) return Result.retry()
 
         val ready = withTimeoutOrNull(AUTH_TIMEOUT_MS.milliseconds) {
             telegramAuthRepository.authState.first { it == TelegramAuthState.Ready }

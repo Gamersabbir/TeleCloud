@@ -197,8 +197,9 @@ class AppViewModel(
     }
 
     /**
-     * Runs once per session at startup ([force] is for the notification tap, which asks
-     * again right away). A newer release is always exposed as [forcedUpdate] so the app
+     * Runs at startup at most once an hour ([force] is for the notification tap, which
+     * asks again right away); the anonymous GitHub API quota is shared per IP, so opening
+     * the app must not spend it every time. A newer release is always exposed as [forcedUpdate] so the app
      * blocks the old build until it is updated; [pendingUpdate] additionally drives the
      * dismissible dialog, honouring the skipped version like before. A failed check
      * (offline, GitHub unreachable) leaves the app usable until the next cold start.
@@ -208,6 +209,10 @@ class AppViewModel(
             val prefs = settingsRepository.preferences.first()
             if (!prefs.onboardingComplete) return@launch
             if (!force && updateCheckedThisSession) return@launch
+            val elapsed = System.currentTimeMillis() - prefs.lastUpdateCheckAt
+            if (!force && prefs.lastUpdateCheckAt > 0 && elapsed < UPDATE_CHECK_INTERVAL_MS) {
+                return@launch
+            }
             updateCheckedThisSession = true
 
             val release = updateChecker.newerRelease().getOrElse { return@launch }
@@ -271,7 +276,7 @@ class AppViewModel(
     fun unlock() = appLockManager.unlock()
 
     private companion object {
-        const val UPDATE_CHECK_INTERVAL_MS = 24L * 60 * 60 * 1000
+        const val UPDATE_CHECK_INTERVAL_MS = 60L * 60 * 1000
         const val SWITCH_INDICATOR_DELAY_MS = 300L
         const val SWITCH_TIMEOUT_MS = 10_000L
     }
