@@ -164,8 +164,10 @@ class HomeViewModel(
 
     val uiState: StateFlow<HomeUiState> = combine(
         countsAndStorage,
-        fileRepository.observeRecent(12),
-        observeOnThisDay(),
+        combine(
+            fileRepository.observeRecent(12),
+            observeOnThisDay()
+        ) { recents, onThisDay -> recents to onThisDay },
         fileRepository.observeFavoriteFolders(),
         transfers,
         combine(
@@ -201,7 +203,8 @@ class HomeViewModel(
                 })
             )
         }
-    ) { countsWithStorage, recents, onThisDay, favorites, transferState, misc ->
+    ) { countsWithStorage, recentsPair, favorites, transferState, misc ->
+        val (recents, onThisDay) = recentsPair
         val (progress, failedTransfers) = transferState
         val (counts, storage, lastBackupAt) = countsWithStorage
         val (syncing, session, connection, network, missing, drive) = misc

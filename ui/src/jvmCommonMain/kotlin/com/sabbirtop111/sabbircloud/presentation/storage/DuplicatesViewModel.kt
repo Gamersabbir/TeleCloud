@@ -25,7 +25,7 @@ internal data class DuplicateGroup(
     val totalBytes: Long
 )
 
-internal class DuplicatesViewModel(
+class DuplicatesViewModel(
     private val fileDao: FileDao,
     private val activeChannel: ActiveChannel
 ) : ViewModel() {

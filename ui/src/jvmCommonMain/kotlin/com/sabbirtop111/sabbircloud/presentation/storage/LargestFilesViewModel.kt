@@ -13,7 +13,7 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 
-internal class LargestFilesViewModel(
+class LargestFilesViewModel(
     private val fileDao: FileDao,
     private val activeChannel: ActiveChannel
 ) : ViewModel() {

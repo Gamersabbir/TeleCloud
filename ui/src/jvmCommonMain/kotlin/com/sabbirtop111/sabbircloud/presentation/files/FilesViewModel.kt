@@ -124,7 +124,7 @@ class FilesViewModel(
     private val clipboard: FileClipboard,
     private val notices: UserNotices,
     private val mergedFolders: MergedFolders,
-    private val folderZipper: FolderZipper
+    private val folderZipper: FolderZipper,
     private val channelRepository: ChannelRepository
 ) : ViewModel() {
 
