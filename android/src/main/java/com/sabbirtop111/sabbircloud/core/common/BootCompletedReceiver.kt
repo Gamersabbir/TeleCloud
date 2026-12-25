@@ -4,14 +4,15 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import com.sabbirtop111.sabbircloud.core.transfer.MediaTriggerScheduler
-import org.koin.android.ext.android.inject
+import org.koin.core.component.KoinComponent
+import org.koin.core.component.inject
 
 /**
  * Re-arms the media trigger at boot. Persisted JobScheduler jobs survive reboot on their own, but
  * OEM battery savers (ColorOS/FuntouchOS) drop them; scheduling again is cheap insurance. The
  * worker the trigger wakes checks the user's backup preferences before doing anything.
  */
-class BootCompletedReceiver : BroadcastReceiver() {
+class BootCompletedReceiver : BroadcastReceiver(), KoinComponent {
 
     private val mediaTriggerScheduler: MediaTriggerScheduler by inject()
 

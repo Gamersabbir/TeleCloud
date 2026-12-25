@@ -39,15 +39,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v6
 
       - name: Run tests
-        run: |
-          set +e
-          ./gradlew :shared:desktopTest :ui:desktopTest :desktop:test testDebugUnitTest > /tmp/diag.log 2>&1
-          code=$?
-          grep -m 40 "^e:" /tmp/diag.log | while IFS= read -r line; do echo "::error::$line"; done
-          grep -m 30 "FAILED" /tmp/diag.log | while IFS= read -r line; do echo "::error::$line"; done
-          grep -m 3 -A 15 "What went wrong" /tmp/diag.log | head -50 | while IFS= read -r line; do echo "::error::WW $line"; done
-          grep -rh -m 20 -o 'message="[^"]*"' --include="*.xml" shared/build ui/build desktop/build android/build 2>/dev/null | head -20 | while IFS= read -r line; do echo "::error::TESTFAIL $line"; done
-          exit $code
+        run: ./gradlew :shared:desktopTest :ui:desktopTest :desktop:test testDebugUnitTest
 
       - uses: actions/upload-artifact@v7
         if: failure()
