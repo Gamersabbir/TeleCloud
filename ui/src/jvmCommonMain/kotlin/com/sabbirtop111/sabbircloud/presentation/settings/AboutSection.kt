@@ -3,7 +3,7 @@ package com.sabbirtop111.sabbircloud.presentation.settings
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
-import com.sabbirtop111.sabbircloud.presentation.theme.BrandFontFamily
+import com.sabbirtop111.sabbircloud.presentation.theme.brandFontFamily
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -76,7 +76,7 @@ fun AboutSection(state: SettingsUiState, viewModel: SettingsViewModel) {
         Text(
             text = stringResource(Res.string.app_name),
             style = MaterialTheme.typography.headlineSmall.copy(
-                fontFamily = BrandFontFamily,
+                fontFamily = brandFontFamily(),
                 fontWeight = FontWeight.Black,
                 letterSpacing = (-0.4).sp,
                 brush = Brush.horizontalGradient(

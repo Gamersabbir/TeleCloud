@@ -4,7 +4,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.sp
-import com.sabbirtop111.sabbircloud.presentation.theme.BrandFontFamily
+import com.sabbirtop111.sabbircloud.presentation.theme.brandFontFamily
 
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Column
@@ -31,7 +31,7 @@ internal fun StepTitle(title: String, description: String, brand: Boolean = fals
         Text(
             text = title,
             style = MaterialTheme.typography.displaySmallEmphasized.copy(
-                fontFamily = if (brand) BrandFontFamily else FontFamily.Default,
+                fontFamily = if (brand) brandFontFamily() else FontFamily.Default,
                 fontWeight = if (brand) FontWeight.Black else null,
                 letterSpacing = if (brand) (-0.5).sp else TextUnit.Unspecified
             ),

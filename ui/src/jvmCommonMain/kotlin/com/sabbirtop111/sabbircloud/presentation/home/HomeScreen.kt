@@ -2,7 +2,7 @@ package com.sabbirtop111.sabbircloud.presentation.home
 
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
-import com.sabbirtop111.sabbircloud.presentation.theme.BrandFontFamily
+import com.sabbirtop111.sabbircloud.presentation.theme.brandFontFamily
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
@@ -192,7 +192,7 @@ fun HomeScreen(
                 title = {
                     Text(
                         text = stringResource(Res.string.app_name),
-                        fontFamily = BrandFontFamily,
+                        fontFamily = brandFontFamily(),
                         fontWeight = FontWeight.ExtraBold,
                         letterSpacing = (-0.3).sp
                     )
