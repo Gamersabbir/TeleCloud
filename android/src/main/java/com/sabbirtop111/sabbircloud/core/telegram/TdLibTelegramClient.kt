@@ -6,6 +6,7 @@ import android.net.NetworkCapabilities
 import android.os.Build
 import android.util.Base64
 import com.sabbirtop111.sabbircloud.BuildConfig
+import com.sabbirtop111.sabbircloud.R
 import com.sabbirtop111.sabbircloud.core.common.SafeLog
 import com.sabbirtop111.sabbircloud.domain.model.Country
 import com.sabbirtop111.sabbircloud.domain.model.LinkMetadata
@@ -540,6 +541,7 @@ class TdLibTelegramClient(
             )
 
             SafeLog.d(TAG, "Created a new storage channel")
+            scope.launch { applyDefaultChannelPhoto(chat.id) }
             chat.id
         }
 
@@ -559,6 +561,7 @@ class TdLibTelegramClient(
         )
 
         SafeLog.d(TAG, "Created an additional storage channel")
+        scope.launch { applyDefaultChannelPhoto(chat.id) }
         return StorageChannel(chatId = chat.id, title = title, documentCount = 0)
     }
 
@@ -626,6 +629,23 @@ class TdLibTelegramClient(
         val title = driveTitle(label)
         send<TdApi.Ok>(TdApi.SetChatTitle(chatId, title))
         return title
+    }
+
+    /**
+     * A freshly created drive gets the app logo as its photo, once, so the channel is
+     * recognisable in Telegram before anything is stored in it. Best effort: a failure
+     * here must never fail channel creation.
+     */
+    private suspend fun applyDefaultChannelPhoto(chatId: Long) {
+        runCatching {
+            val logo = File(context.cacheDir, "app_logo.png")
+            if (!logo.exists()) {
+                context.resources.openRawResource(R.drawable.app_logo).use { input ->
+                    logo.outputStream().use { output -> input.copyTo(output) }
+                }
+            }
+            setChannelPhoto(chatId, logo.absolutePath)
+        }.onFailure { SafeLog.w(TAG, "Could not set default channel photo", it) }
     }
 
     override suspend fun setChannelPhoto(chatId: Long, path: String?): String? {

@@ -1,5 +1,10 @@
 package com.sabbirtop111.sabbircloud.presentation.settings
 
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
+import com.sabbirtop111.sabbircloud.presentation.theme.BrandFontFamily
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -70,8 +75,17 @@ fun AboutSection(state: SettingsUiState, viewModel: SettingsViewModel) {
         Spacer(Modifier.height(4.dp))
         Text(
             text = stringResource(Res.string.app_name),
-            style = MaterialTheme.typography.headlineSmall,
-            color = MaterialTheme.colorScheme.onSurface
+            style = MaterialTheme.typography.headlineSmall.copy(
+                fontFamily = BrandFontFamily,
+                fontWeight = FontWeight.Black,
+                letterSpacing = (-0.4).sp,
+                brush = Brush.horizontalGradient(
+                    colors = listOf(
+                        MaterialTheme.colorScheme.primary,
+                        MaterialTheme.colorScheme.tertiary
+                    )
+                )
+            )
         )
 
         Text(

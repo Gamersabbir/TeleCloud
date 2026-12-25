@@ -1,5 +1,9 @@
 package com.sabbirtop111.sabbircloud.presentation.home
 
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
+import com.sabbirtop111.sabbircloud.presentation.theme.BrandFontFamily
+
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -185,7 +189,14 @@ fun HomeScreen(
         snackbarHost = { BottomBarSnackbarHost(snackbarHostState) },
         topBar = {
             LargeFlexibleTopAppBar(
-                title = { Text(stringResource(Res.string.app_name)) },
+                title = {
+                    Text(
+                        text = stringResource(Res.string.app_name),
+                        fontFamily = BrandFontFamily,
+                        fontWeight = FontWeight.ExtraBold,
+                        letterSpacing = (-0.3).sp
+                    )
+                },
                 subtitle = {
                     AnimatedVisibility(
                         visible = status != null,
