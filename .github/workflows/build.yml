@@ -39,14 +39,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v6
 
       - name: Run tests
-        run: |
-          set +e
-          ./gradlew :shared:desktopTest :ui:desktopTest :desktop:test testDebugUnitTest > gradle.log 2>&1
-          CODE=$?
-          echo "gradle exit: $CODE"
-          grep -E "^e: |error:|FAILURE|What went wrong" gradle.log | head -25 | while IFS= read -r line; do echo "::error::$line"; done
-          grep -E "> Task .*FAILED|Execution failed|FAILED$" gradle.log | head -10 | while IFS= read -r line; do echo "::error::$line"; done
-          exit $CODE
+        run: ./gradlew :shared:desktopTest :ui:desktopTest :desktop:test testDebugUnitTest
 
       - uses: actions/upload-artifact@v7
         if: failure()

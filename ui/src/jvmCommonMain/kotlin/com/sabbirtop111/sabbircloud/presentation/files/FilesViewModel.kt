@@ -618,17 +618,18 @@ class FilesViewModel(
             }
             _working.value = null
 
+            val savedAs = outcome.savedAs
             when {
-                outcome.savedAs == null ->
+                savedAs == null ->
                     _messages.tryEmit(UiText.Resource(Res.string.files_zip_empty))
 
                 outcome.skipped > 0 ->
                     _messages.tryEmit(
-                        UiText.Resource(Res.string.files_zip_done_skipped, outcome.savedAs, outcome.skipped)
+                        UiText.Resource(Res.string.files_zip_done_skipped, savedAs, outcome.skipped)
                     )
 
                 else ->
-                    _messages.tryEmit(UiText.Resource(Res.string.files_zip_done, outcome.savedAs))
+                    _messages.tryEmit(UiText.Resource(Res.string.files_zip_done, savedAs))
             }
         }
     }
