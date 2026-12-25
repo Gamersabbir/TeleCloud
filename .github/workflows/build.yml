@@ -75,12 +75,12 @@ jobs:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-        run: ./gradlew :android:assembleDebug -PwithFfmpegDecoder -PsplitAbis=false
+        run: ./gradlew :android:assembleDebug -PwithFfmpegDecoder
 
       - uses: actions/upload-artifact@v7
         with:
           name: SABBIR-Cloud-android
-          path: android/build/outputs/apk/debug/*-universal-debug.apk
+          path: android/build/outputs/apk/debug/*.apk
           if-no-files-found: error
 
   windows:
