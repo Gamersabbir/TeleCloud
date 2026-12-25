@@ -71,9 +71,12 @@ class SabbirCloudApplication : Application(), SingletonImageLoader.Factory {
             modules(appModules)
         }
 
-        appNotifications.createChannels()
-        mediaStoreWatcher.start()
-        proxyFailover.start(applicationScope)
+        runCatching { appNotifications.createChannels() }
+            .onFailure { SafeLog.w(TAG, "Notification channels failed", it) }
+        runCatching { mediaStoreWatcher.start() }
+            .onFailure { SafeLog.w(TAG, "Media watcher failed to start", it) }
+        runCatching { proxyFailover.start(applicationScope) }
+            .onFailure { SafeLog.w(TAG, "Proxy failover failed to start", it) }
 
         ForegroundReconnector(
             scope = applicationScope,
@@ -81,25 +84,39 @@ class SabbirCloudApplication : Application(), SingletonImageLoader.Factory {
             reconnect = telegramClient::reconnect
         ).register(this)
 
-        debugLogController.start(applicationScope, alwaysVerbose = BuildConfig.DEBUG)
+        runCatching { debugLogController.start(applicationScope, alwaysVerbose = BuildConfig.DEBUG) }
+            .onFailure { SafeLog.w(TAG, "Debug log failed to start", it) }
 
         applicationScope.launch {
-            transferRepository.recoverOrphanedTransfers()
-            fileRepository.sweepImportOrphans()
-            folderOwnershipRepair.runOnce()
-            folderOwnershipRepair.refileStrayFiles()
-            publishScheduler.kick()
-            trashRepository.repairTrashTree()
+            // Each recovery step is isolated: one failing must never crash every cold start.
+            runCatching { transferRepository.recoverOrphanedTransfers() }
+                .onFailure { SafeLog.w(TAG, "Transfer recovery failed", it) }
+            runCatching { fileRepository.sweepImportOrphans() }
+                .onFailure { SafeLog.w(TAG, "Import sweep failed", it) }
+            runCatching { folderOwnershipRepair.runOnce() }
+                .onFailure { SafeLog.w(TAG, "Folder ownership repair failed", it) }
+            runCatching { folderOwnershipRepair.refileStrayFiles() }
+                .onFailure { SafeLog.w(TAG, "Stray file refill failed", it) }
+            runCatching { publishScheduler.kick() }
+                .onFailure { SafeLog.w(TAG, "Publish kick failed", it) }
+            runCatching { trashRepository.repairTrashTree() }
+                .onFailure { SafeLog.w(TAG, "Trash repair failed", it) }
 
-            val prefs = settingsRepository.preferences.first()
-            maintenanceScheduler.scheduleAll(
-                backupEnabled = prefs.autoBackupEnabled && prefs.backupIntervalHours > 0,
-                backupIntervalHours = prefs.backupIntervalHours,
-                wifiOnly = prefs.backupWifiOnly,
-                chargingOnly = prefs.backupChargingOnly,
-                instantBackup = prefs.instantBackupEnabled,
-                updateChecks = prefs.updateCheckEnabled
-            )
+            runCatching {
+                val prefs = settingsRepository.preferences.first()
+                maintenanceScheduler.scheduleAll(
+                    backupEnabled = prefs.autoBackupEnabled && prefs.backupIntervalHours > 0,
+                    backupIntervalHours = prefs.backupIntervalHours,
+                    wifiOnly = prefs.backupWifiOnly,
+                    chargingOnly = prefs.backupChargingOnly,
+                    instantBackup = prefs.instantBackupEnabled,
+                    updateChecks = prefs.updateCheckEnabled
+                )
+            }.onFailure { SafeLog.w(TAG, "Maintenance scheduling failed", it) }
         }
+    }
+
+    private companion object {
+        const val TAG = "SabbirCloudApplication"
     }
 }

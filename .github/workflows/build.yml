@@ -225,30 +225,3 @@ jobs:
           name: SABBIR-Cloud-linux-appimage
           path: desktop/build/appimage/*.AppImage
           if-no-files-found: error
-
-  macos:
-    name: macOS
-    needs: tests
-    if: ${{ github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'build') }}
-    runs-on: macos-latest
-    steps:
-      - uses: actions/checkout@v7
-
-      - uses: actions/setup-java@v6
-        with:
-          distribution: zulu
-          java-version: 21
-
-      - uses: gradle/actions/setup-gradle@v6
-
-      - name: Desktop tests
-        run: ./gradlew :desktop:test
-
-      - name: Package .dmg
-        run: ./gradlew :desktop:packageDmg
-
-      - uses: actions/upload-artifact@v7
-        with:
-          name: SABBIR-Cloud-macos
-          path: desktop/build/compose/binaries/main/dmg/*.dmg
-          if-no-files-found: error

@@ -52,6 +52,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
@@ -257,7 +258,9 @@ class HomeViewModel(
                     flowOf(emptyList())
                 } else {
                     val now = java.util.Calendar.getInstance()
-                    val monthDay = "%02d-%02d".format(
+                    val monthDay = String.format(
+                        java.util.Locale.ROOT,
+                        "%02d-%02d",
                         now.get(java.util.Calendar.MONTH) + 1,
                         now.get(java.util.Calendar.DAY_OF_MONTH)
                     )
@@ -271,6 +274,7 @@ class HomeViewModel(
                         .map { entities -> entities.map { it.toDomain() } }
                 }
             }
+            .catch { emit(emptyList()) }
 
     /** A folder scan never reaches files added by hand, or canceled or failed on their way up. */
     fun backUpPending() {
