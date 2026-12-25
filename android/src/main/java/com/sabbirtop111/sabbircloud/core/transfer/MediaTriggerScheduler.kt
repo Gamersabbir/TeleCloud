@@ -34,6 +34,7 @@ class MediaTriggerScheduler(
                 )
             )
             .setTriggerContentUpdateDelay(UPDATE_DELAY_MS)
+            .setPersisted(true)
             .setTriggerContentMaxDelay(MAX_DELAY_MS)
             .build()
 

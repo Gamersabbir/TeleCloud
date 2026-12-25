@@ -180,6 +180,8 @@ fun ProvideDesktopPlatformActions(content: @Composable () -> Unit) {
             override fun openAllFilesAccess() = Unit
 
             override fun openBatteryOptimization() = Unit
+
+            override fun openAutoStartSettings() = Unit
         }
     }
 

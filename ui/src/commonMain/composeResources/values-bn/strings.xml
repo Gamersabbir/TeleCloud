@@ -1152,4 +1152,7 @@
     <string name="settings_index_photo_text">ছবির লেখা ইনডেক্স করুন</string>
     <string name="settings_index_photo_text_summary">ছবির লেখা চিনে রাখে যাতে search-এ পাওয়া যায়</string>
     <string name="photo_text_indexed">%1$dটি ছবি ইনডেক্স হয়েছে</string>
+
+    <string name="permission_auto_start_title">Auto-start ও background running</string>
+    <string name="permission_auto_start_rationale">অ্যাপ বন্ধ করার পরেও auto backup চালু রাখে (Oppo, Vivo ও Xiaomi ফোনে দরকার)</string>
 </resources>
