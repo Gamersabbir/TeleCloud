@@ -1,0 +1,1111 @@
+<resources>
+    <string name="app_name">SABBIR CLOUD</string>
+    <string name="app_backed_up">ব্যাকআপ হয়েছে</string>
+    <string name="app_drive_recreated">Telegram-এ আপনার ড্রাইভ মুছে ফেলা হয়েছিল, তাই নতুন খালি একটা তৈরি করা হয়েছে</string>
+    <string name="app_no_results">কোনো ফলাফল নেই</string>
+    <string name="app_not_backed_up">ব্যাকআপ হয়নি</string>
+    <string name="app_nothing_matches_search">আপনার অনুসন্ধানের সাথে কিছুই মিলছে না।</string>
+    <string name="app_search_drive">আপনার ড্রাইভ অনুসন্ধান করুন</string>
+    <string name="app_search_files">ফাইল অনুসন্ধান করুন</string>
+    <string name="app_search_name_filter_type">নাম দিয়ে অনুসন্ধান করুন, অথবা ধরন ও ব্যাকআপ অবস্থা দিয়ে ফিল্টার করুন।</string>
+    <plurals name="file_count">
+        <item quantity="one">%1$dটি ফাইল</item>
+        <item quantity="other">%1$dটি ফাইল</item>
+    </plurals>
+    <plurals name="folder_count">
+        <item quantity="one">%1$dটি ফোল্ডার</item>
+        <item quantity="other">%1$dটি ফোল্ডার</item>
+    </plurals>
+    <plurals name="backup_age_minutes">
+        <item quantity="one">%1$d মিনিট আগে</item>
+        <item quantity="other">%1$d মিনিট আগে</item>
+    </plurals>
+    <plurals name="backup_age_hours">
+        <item quantity="one">%1$d ঘণ্টা আগে</item>
+        <item quantity="other">%1$d ঘণ্টা আগে</item>
+    </plurals>
+    <plurals name="backup_age_days">
+        <item quantity="one">%1$d দিন আগে</item>
+        <item quantity="other">%1$d দিন আগে</item>
+    </plurals>
+    <plurals name="item_count">
+        <item quantity="one">%1$dটি আইটেম</item>
+        <item quantity="other">%1$dটি আইটেম</item>
+    </plurals>
+    <plurals name="rebuild_indexed_files">
+        <item quantity="one">%1$dটি ফাইল ইনডেক্স করা হয়েছে</item>
+        <item quantity="other">%1$dটি ফাইল ইনডেক্স করা হয়েছে</item>
+    </plurals>
+    <plurals name="rebuild_locked_files">
+        <item quantity="one">%1$dটি এনক্রিপ্ট করা ফাইল এড়ানো হয়েছে। ইনডেক্স করতে আপনার কী ব্যাকআপ পুনরুদ্ধার করুন।</item>
+        <item quantity="other">%1$dটি এনক্রিপ্ট করা ফাইল এড়ানো হয়েছে। ইনডেক্স করতে আপনার কী ব্যাকআপ পুনরুদ্ধার করুন।</item>
+    </plurals>
+    <plurals name="files_removed_local_copies">
+        <item quantity="one">%1$dটি স্থানীয় কপি সরানো হয়েছে</item>
+        <item quantity="other">%1$dটি স্থানীয় কপি সরানো হয়েছে</item>
+    </plurals>
+    <plurals name="files_kept_offline_copies">
+        <item quantity="one">অফলাইনে ব্যবহারযোগ্য %1$dটি ফাইল রাখা হয়েছে</item>
+        <item quantity="other">অফলাইনে ব্যবহারযোগ্য %1$dটি ফাইল রাখা হয়েছে</item>
+    </plurals>
+    <plurals name="home_encrypted_message">
+        <item quantity="one">এই ড্রাইভের %1$dটি ফাইল এনক্রিপ্ট করা আছে। দেখতে আপনার এনক্রিপশন কী পুনরুদ্ধার করুন।</item>
+        <item quantity="other">এই ড্রাইভের %1$dটি ফাইল এনক্রিপ্ট করা আছে। দেখতে আপনার এনক্রিপশন কী পুনরুদ্ধার করুন।</item>
+    </plurals>
+    <plurals name="channels_encrypted_files">
+        <item quantity="one">%1$dটি এনক্রিপ্ট করা ফাইল</item>
+        <item quantity="other">%1$dটি এনক্রিপ্ট করা ফাইল</item>
+    </plurals>
+    <string name="home_encrypted_title">এনক্রিপ্ট করা ফাইল পাওয়া গেছে</string>
+    <string name="home_encrypted_open_settings">Settings খুলুন</string>
+    <string name="home_encrypted_later">পরে</string>
+    <plurals name="home_saving_changes_left">
+        <item quantity="one">%1$dটি ফাইল বাকি</item>
+        <item quantity="other">%1$dটি ফাইল বাকি</item>
+    </plurals>
+    <plurals name="home_back_up_pending">
+        <item quantity="one">%1$dটি ফাইল ব্যাকআপ করুন</item>
+        <item quantity="other">%1$dটি ফাইল ব্যাকআপ করুন</item>
+    </plurals>
+    <plurals name="home_queued_files">
+        <item quantity="one">%1$dটি ফাইল অপেক্ষায় আছে</item>
+        <item quantity="other">%1$dটি ফাইল অপেক্ষায় আছে</item>
+    </plurals>
+    <plurals name="home_removed_files">
+        <item quantity="one">ব্যাকআপ তালিকা থেকে %1$dটি অনুপস্থিত বা খালি ফাইল সরানো হয়েছে</item>
+        <item quantity="other">ব্যাকআপ তালিকা থেকে %1$dটি অনুপস্থিত বা খালি ফাইল সরানো হয়েছে</item>
+    </plurals>
+    <plurals name="home_unavailable_files">
+        <item quantity="one">%1$dটি ফাইল অনুপস্থিত ফোল্ডার বা সংযোগবিচ্ছিন্ন ড্রাইভে আছে</item>
+        <item quantity="other">%1$dটি ফাইল অনুপস্থিত ফোল্ডার বা সংযোগবিচ্ছিন্ন ড্রাইভে আছে</item>
+    </plurals>
+    <plurals name="home_transfers_in_progress">
+        <item quantity="one">%1$dটি ট্রান্সফার চলছে</item>
+        <item quantity="other">%1$dটি ট্রান্সফার চলছে</item>
+    </plurals>
+    <string name="home_transfers_done">%1$s সম্পন্ন · %2$s / %3$s</string>
+    <string name="home_session_detail">%1$s · %2$s / %3$s</string>
+    <plurals name="home_transfers_failed">
+        <item quantity="one">%1$dটি ট্রান্সফার ব্যর্থ হয়েছে</item>
+        <item quantity="other">%1$dটি ট্রান্সফার ব্যর্থ হয়েছে</item>
+    </plurals>
+    <plurals name="transfers_more_queued">
+        <item quantity="one">আরও %1$dটি দেখানো হয়নি</item>
+        <item quantity="other">আরও %1$dটি দেখানো হয়নি</item>
+    </plurals>
+    <string name="nav_files">ফাইল</string>
+    <string name="nav_gallery">গ্যালারি</string>
+    <string name="nav_home">হোম</string>
+    <string name="nav_settings">সেটিংস</string>
+    <string name="common_loading">লোড হচ্ছে</string>
+    <string name="common_actions">আরও কাজ</string>
+    <string name="common_add">যোগ করুন</string>
+    <string name="common_add_favorites">পছন্দে যোগ করুন</string>
+    <string name="common_back">পেছনে</string>
+    <string name="common_backup_failed">ব্যাকআপ ব্যর্থ</string>
+    <string name="common_backup_not_backed_up">ব্যাকআপ হয়নি</string>
+    <string name="common_backup_queued">অপেক্ষায় আছে</string>
+    <string name="common_backup_uploading">আপলোড হচ্ছে</string>
+    <string name="common_cancel">বাতিল</string>
+    <string name="common_category_apps">অ্যাপস</string>
+    <string name="common_category_archives">আর্কাইভ</string>
+    <string name="common_category_audio">অডিও</string>
+    <string name="common_category_books">বই</string>
+    <string name="common_category_documents">ডকুমেন্টস</string>
+    <string name="common_category_other">অন্যান্য</string>
+    <string name="common_category_photos">ছবি</string>
+    <string name="common_category_videos">ভিডিও</string>
+    <string name="common_clear">মুছুন</string>
+    <string name="common_clear_selection">নির্বাচন মুছুন</string>
+    <string name="common_collapse">সংকুচিত করুন</string>
+    <string name="common_confirm_trash_count_title">%1$dটি ট্র্যাশে সরাবেন?</string>
+    <string name="common_content_description_favorite">পছন্দ</string>
+    <string name="common_make_available_offline">অফলাইনে ব্যবহারযোগ্য করুন</string>
+    <string name="common_organize">সাজান</string>
+    <string name="common_storage_actions">স্টোরেজ</string>
+    <string name="common_remove_from_offline">অফলাইন থেকে সরান</string>
+    <string name="common_content_description_available_offline">অফলাইনে ব্যবহারযোগ্য</string>
+    <string name="common_content_description_selected">নির্বাচিত</string>
+    <string name="common_create">তৈরি করুন</string>
+    <string name="common_delete_forever">চিরতরে মুছুন</string>
+    <string name="common_deselect_all">সব নির্বাচন বাতিল</string>
+    <string name="common_dismiss">বাদ দিন</string>
+    <string name="common_download">ডাউনলোড</string>
+    <string name="common_drive_root">ড্রাইভ মূল</string>
+    <string name="common_empty">খালি</string>
+    <string name="common_expand">প্রসারিত করুন</string>
+    <string name="common_file_size_and_date">%1$s · %2$s</string>
+    <string name="common_folder_name">ফোল্ডারের নাম</string>
+    <string name="common_free_space">জায়গা খালি করুন</string>
+    <string name="common_grant_permissions">অনুমতি দিন</string>
+    <string name="common_move_trash">ট্র্যাশে সরান</string>
+    <string name="common_name">নাম</string>
+    <string name="common_no_subfolders">এখানে কোনো সাবফোল্ডার নেই</string>
+    <string name="common_one_level">এক ধাপ উপরে</string>
+    <string name="common_pause">বিরতি</string>
+    <string name="common_refresh">রিফ্রেশ</string>
+    <string name="common_rename">নাম বদলান</string>
+    <string name="common_rename_file">ফাইলের নাম বদলান</string>
+    <string name="common_restore">পুনরুদ্ধার</string>
+    <string name="common_restore_trash_emptied">ট্র্যাশ খালি না করা পর্যন্ত আপনি এগুলো ট্র্যাশ থেকে পুনরুদ্ধার করতে পারবেন।</string>
+    <string name="common_resume">চালিয়ে যান</string>
+    <string name="common_retry">আবার চেষ্টা করুন</string>
+    <string name="common_save">সংরক্ষণ করুন</string>
+    <string name="common_select_all">সব নির্বাচন করুন</string>
+    <string name="common_open">খুলুন</string>
+    <string name="common_select">নির্বাচন করুন</string>
+    <string name="common_selection_count">%1$dটি নির্বাচিত</string>
+    <string name="common_share">শেয়ার</string>
+    <string name="common_storage_channels">স্টোরেজ চ্যানেল</string>
+    <string name="common_try_again">আবার চেষ্টা করুন</string>
+    <string name="common_upload">আপলোড</string>
+    <string name="date_days_ago">%1$d দিন আগে</string>
+    <string name="date_today">আজ</string>
+    <string name="date_yesterday">গতকাল</string>
+    <string name="lock_no_screen_lock">এই ডিভাইসে স্ক্রিন লক নেই। আনলক করা হচ্ছে।</string>
+    <string name="lock_prompt_title">SABBIR CLOUD আনলক করুন</string>
+    <string name="lock_screen_title">SABBIR CLOUD লক করা আছে</string>
+    <string name="lock_too_many_attempts">অনেকবার চেষ্টা করা হয়েছে। পরে আবার চেষ্টা করুন।</string>
+    <string name="lock_unlock">আনলক</string>
+    <string name="session_broken_action">আবার সাইন ইন করুন</string>
+    <string name="session_broken_message">এই ডিভাইস আর তার সংরক্ষিত Telegram সেশন পড়তে পারছে না। সাধারণত অন্য ডিভাইসে ব্যাকআপ পুনরুদ্ধার করলে বা স্ক্রিন লক বদলালে এটা হয়। আপনার ফাইল চ্যানেলে নিরাপদে আছে। সেগুলোতে পৌঁছাতে আবার সাইন ইন করুন।</string>
+    <string name="session_broken_title">সেশন পড়া যাচ্ছে না</string>
+    <string name="session_revoked_message">Telegram এই সেশন শেষ করে দিয়েছে, যেমন অন্য Telegram অ্যাপের Devices থেকে। আপনার ফাইল চ্যানেলে নিরাপদে আছে। সেগুলোতে পৌঁছাতে আবার সাইন ইন করুন।</string>
+    <string name="session_revoked_title">Telegram থেকে সাইন আউট করা হয়েছে</string>
+    <string name="onboarding_action_continue">চালিয়ে যান</string>
+    <string name="onboarding_continue">চালিয়ে যান</string>
+    <string name="onboarding_continue_without">এটি ছাড়া চালিয়ে যান</string>
+    <string name="onboarding_files_live_own_private">আপনার ফাইল থাকে আপনার নিজের ব্যক্তিগত Telegram চ্যানেলে। আপনার অ্যাকাউন্ট, আপনার স্টোরেজ, আপনার নিয়ন্ত্রণ।</string>
+    <string name="onboarding_get_started">শুরু করুন</string>
+    <string name="onboarding_got">বুঝেছি</string>
+    <string name="onboarding_opening">খুলছে</string>
+    <string name="onboarding_sign">সাইন ইন</string>
+    <string name="onboarding_step">onboarding-step</string>
+    <string name="onboarding_step_counter">ধাপ %1$d / %2$d</string>
+    <string name="onboarding_verify">যাচাই করুন</string>
+    <string name="onboarding_api_access">API অ্যাক্সেস</string>
+    <string name="onboarding_api_hash">API হ্যাশ</string>
+    <string name="onboarding_api_hash_short">API হ্যাশটা খুব ছোট মনে হচ্ছে</string>
+    <string name="onboarding_api_id">API ID</string>
+    <string name="onboarding_api_id_number">API ID সংখ্যা হতে হবে</string>
+    <string name="onboarding_choose_api_dev_tools">“API development tools” বেছে নিন এবং একটি অ্যাপ তৈরি করুন। যেকোনো নাম চলবে।</string>
+    <string name="onboarding_copy_api_keys">api_id আর api_hash কপি করে SABBIR CLOUD-এ বসান।</string>
+    <string name="onboarding_get_api_keys">আপনার API কী নিন</string>
+    <string name="onboarding_my_telegram_org">my.telegram.org</string>
+    <string name="onboarding_one_time_setup_keys">একবারের সেটআপ। আপনার কী এই ডিভাইসেই থাকে, এনক্রিপ্ট করা।</string>
+    <string name="onboarding_open_dev_page">Telegram-এর ডেভেলপার পেজ খুলুন এবং সাইন ইন করুন</string>
+    <string name="onboarding_set_up_proxy">একটি প্রক্সি সেট করুন</string>
+    <string name="onboarding_telegram_blocked">এই নেটওয়ার্কে Telegram ব্লক করা?</string>
+    <string name="onboarding_where_i_get_these">এগুলো কোথা থেকে পাবো?</string>
+    <string name="onboarding_use_my_api">আমার API ব্যবহার করুন</string>
+    <string name="onboarding_choose_country">দেশ বেছে নিন</string>
+    <string name="onboarding_code">কোড</string>
+    <string name="onboarding_code_sent">একটি যাচাইকরণ কোড পাঠানো হয়েছে।</string>
+    <string name="onboarding_code_via_call">%1$s নম্বরে কল করে কোডটি শুনিয়ে দেওয়া হবে।</string>
+    <string name="onboarding_code_via_email">%1$s-এ একটি কোড পাঠানো হয়েছে।</string>
+    <string name="onboarding_code_via_flash_call">Telegram %1$s-এ কল করবে এবং কল কেটে দেবে। যে নম্বর থেকে কল আসবে সেটাই কোড।</string>
+    <string name="onboarding_code_via_fragment">%1$s-এর জন্য আপনার কোড Fragment-এ অপেক্ষা করছে। পড়তে fragment.com খুলুন।</string>
+    <string name="onboarding_code_via_missed_call">Telegram %1$s-এ কল করবে এবং কল কেটে দেবে। কল করা নম্বরের শেষ সংখ্যাগুলোই কোড।</string>
+    <string name="onboarding_code_via_sms">SMS দিয়ে %1$s-এ একটি কোড পাঠানো হয়েছে।</string>
+    <string name="onboarding_code_via_sms_phrase">Telegram SMS-এ %1$s-এ একটি বাক্যাংশ পাঠিয়েছে। বাক্যাংশটি লিখুন।</string>
+    <string name="onboarding_code_via_sms_word">Telegram SMS-এ %1$s-এ একটি শব্দ পাঠিয়েছে। শব্দটি লিখুন।</string>
+    <string name="onboarding_code_via_telegram">Telegram আপনার অন্যান্য ডিভাইসে একটি কোড পাঠিয়েছে।</string>
+    <string name="onboarding_country">দেশ</string>
+    <string name="onboarding_email_code_title">ইমেইল কোড লিখুন</string>
+    <string name="onboarding_email_continue">কোড পাঠান</string>
+    <string name="onboarding_email_description">এই অ্যাকাউন্ট ইমেইল দিয়ে সাইন ইন করে। কোড পেতে ইমেইল লিখুন।</string>
+    <string name="onboarding_email_label">ইমেইল ঠিকানা</string>
+    <string name="onboarding_email_title">লগইন ইমেইল</string>
+    <string name="onboarding_enter_code">কোডটি লিখুন</string>
+    <string name="onboarding_enter_password">আপনার Telegram পাসওয়ার্ড লিখুন।</string>
+    <string name="onboarding_enter_phone">আপনার ফোন নম্বর লিখুন</string>
+    <string name="onboarding_include_country_code_like">দেশের কোডসহ লিখুন, যেমন +1 অথবা +49</string>
+    <string name="onboarding_no_account">এই নম্বরে কোনো Telegram অ্যাকাউন্ট নেই। আগে অফিসিয়াল Telegram অ্যাপে একটি তৈরি করুন।</string>
+    <string name="onboarding_no_country_match">ওই অনুসন্ধানে কোনো দেশ মিলছে না।</string>
+    <string name="onboarding_number">আপনার নম্বর</string>
+    <string name="onboarding_password">পাসওয়ার্ড</string>
+    <string name="onboarding_phone_number">ফোন নম্বর</string>
+    <string name="onboarding_phone_number_telegram_account">আপনার Telegram অ্যাকাউন্টের ফোন নম্বর, দেশের কোডসহ।</string>
+    <string name="onboarding_resend_code">কোড আবার পাঠান</string>
+    <string name="onboarding_search_country">দেশ অনুসন্ধান করুন</string>
+    <string name="onboarding_send_code">কোড পাঠান</string>
+    <string name="onboarding_two_step_verification">দুই ধাপের যাচাইকরণ</string>
+    <string name="onboarding_qr_code_description">লগইন QR কোড</string>
+    <string name="onboarding_qr_confirm_instead">এর বদলে এই ফোনেই নিশ্চিত করুন</string>
+    <string name="onboarding_qr_description">যে ডিভাইসে আপনি ইতিমধ্যে সাইন ইন আছেন সেখানে Telegram খুলুন, তারপর এই কোডটি স্ক্যান করুন।</string>
+    <string name="onboarding_qr_open_failed">এই ডিভাইসে Telegram খোলা যায়নি।</string>
+    <string name="onboarding_qr_open_telegram">Telegram-এ নিশ্চিত করুন</string>
+    <string name="onboarding_qr_same_device_description">এখানে Telegram ইনস্টল করা আছে। লগইন নিশ্চিত করুন, কাজ শেষ।</string>
+    <string name="onboarding_qr_scan_instead">এর বদলে অন্য ডিভাইস থেকে স্ক্যান করুন</string>
+    <string name="onboarding_qr_sign_in">QR কোড দিয়ে সাইন ইন</string>
+    <string name="onboarding_qr_step_1">আপনার অন্য ডিভাইসে Telegram খুলুন</string>
+    <string name="onboarding_qr_step_2">Settings-এ যান, তারপর Devices</string>
+    <string name="onboarding_qr_step_3">Link Desktop Device-এ ট্যাপ করে এই কোডটি স্ক্যান করুন</string>
+    <string name="onboarding_qr_title">সাইন ইন করতে স্ক্যান করুন</string>
+    <string name="onboarding_qr_use_phone">এর বদলে ফোন নম্বর ব্যবহার করুন</string>
+    <string name="onboarding_qr_waiting">স্ক্যানের জন্য অপেক্ষা করছে</string>
+    <string name="onboarding_allow_all_files">সব ফাইলের অ্যাক্সেস দিন</string>
+    <string name="onboarding_allow_media">মিডিয়া অ্যাক্সেস দিন</string>
+    <string name="onboarding_files_access_covers_documents">সব ফাইলের অ্যাক্সেস ডকুমেন্টস, ডাউনলোডস আর SD কার্ড ফোল্ডার কভার করে। এটি ছাড়া ওই ফোল্ডারগুলো ব্যাকআপ করা যাবে না।</string>
+    <string name="onboarding_storage_access">স্টোরেজ অ্যাক্সেস</string>
+    <string name="onboarding_sabbircloud_needs_media_files">SABBIR CLOUD-এর ব্যাকআপ করতে আপনার মিডিয়া আর ফাইল দরকার, আর ট্রান্সফার অগ্রগতি দেখাতে নোটিফিকেশন দরকার।</string>
+    <string name="onboarding_channel_files_in_channel">এই চ্যানেলে %1$dটি ফাইল</string>
+    <string name="onboarding_choose_drive">একটি ড্রাইভ বেছে নিন</string>
+    <string name="onboarding_drive_created_desc">আপনার অ্যাকাউন্টে একটি ব্যক্তিগত চ্যানেল তৈরি করা হয়েছে। আপনি যা ব্যাকআপ করবেন সব সেখানে যাবে, আর শুধু আপনিই পড়তে পারবেন।</string>
+    <string name="onboarding_drive_ready">আপনার ড্রাইভ প্রস্তুত</string>
+    <string name="onboarding_looking_for_drives">আপনার ড্রাইভগুলো খোঁজা হচ্ছে</string>
+    <string name="onboarding_no_drive_yet">কোনো ড্রাইভ তৈরি করা যায়নি</string>
+    <string name="onboarding_pick_drive_desc">আপনার অ্যাকাউন্টে ইতিমধ্যে SABBIR CLOUD চ্যানেল আছে। এই ডিভাইসে খুলতে কোনটি বেছে নিন; পরে Settings থেকে বদলাতে বা যোগ করতে পারবেন।</string>
+    <string name="onboarding_single_drive_desc">ফাইল আপনার অ্যাকাউন্টের এই ব্যক্তিগত চ্যানেলে ব্যাকআপ হয়। পরে Settings-এ আরও ড্রাইভ যোগ করতে পারবেন।</string>
+    <string name="onboarding_choose_what_back_change">কী ব্যাকআপ করবেন বেছে নিন। পরে Settings-এ যেকোনো সময় বদলাতে পারবেন।</string>
+    <string name="onboarding_section_behavior">আচরণ</string>
+    <string name="onboarding_section_folders">ফোল্ডার</string>
+    <string name="onboarding_toggle_auto_backup">স্বয়ংক্রিয় ব্যাকআপ</string>
+    <string name="onboarding_toggle_camera">ক্যামেরা (DCIM)</string>
+    <string name="onboarding_toggle_movies">মুভি</string>
+    <string name="onboarding_toggle_pictures">ছবি</string>
+    <string name="onboarding_toggle_wifi_only">শুধু Wi-Fi</string>
+    <plurals name="home_active_transfers">
+        <item quantity="one">%1$dটি সক্রিয় ট্রান্সফার</item>
+        <item quantity="other">%1$dটি সক্রিয় ট্রান্সফার</item>
+    </plurals>
+    <string name="home_backing_up">ব্যাকআপ হচ্ছে…</string>
+    <string name="home_backup_waiting_charger">চার্জারের জন্য অপেক্ষা করছে</string>
+    <string name="home_backup_waiting_wifi">Wi-Fi-এর জন্য অপেক্ষা করছে</string>
+    <string name="home_backing_up_new_files">নতুন ফাইল ব্যাকআপ হচ্ছে</string>
+    <string name="home_backup_all_in_telegram">সব ফাইল Telegram-এ আছে</string>
+    <string name="home_backup_at">সর্বশেষ ব্যাকআপ %1$s</string>
+    <string name="home_backup_auto_off">স্বয়ংক্রিয় ব্যাকআপ বন্ধ আছে</string>
+    <string name="home_backup_just_now">সর্বশেষ ব্যাকআপ ঠিকমাত্র হয়েছে</string>
+    <string name="home_backup_never">এখনো কোনো ব্যাকআপ হয়নি</string>
+    <string name="home_backup_nothing_to_back_up">ব্যাকআপ করার কিছু নেই</string>
+    <string name="home_backup_paused">ব্যাকআপ থামানো আছে</string>
+    <string name="home_cancel_backup_action">ব্যাকআপ বাতিল করুন</string>
+    <string name="home_cancel_backup_title">ব্যাকআপ বাতিল করবেন?</string>
+    <string name="home_choose_folders">ফোল্ডার বেছে নিন</string>
+    <string name="home_deleted_files_kept_removal">সরানোর আগে মুছে ফেলা ফাইল রাখা হয়েছে</string>
+    <string name="home_failed_count">%1$dটি ব্যর্থ</string>
+    <string name="home_lock_app">অ্যাপ লক করুন</string>
+    <string name="home_not_backed_up_count">%1$dটি ব্যাকআপ হয়নি</string>
+    <string name="home_nothing_new_to_back_up">ব্যাকআপ করার নতুন কিছু নেই</string>
+    <string name="home_open_drives">ড্রাইভ বদলান</string>
+    <string name="home_queued_uploads_discarded_files">অপেক্ষায় থাকা আপলোড বাতিল হয়ে যাবে। ইতিমধ্যে আপলোড হওয়া ফাইল Telegram-এই থাকবে, আর আপনি পরে আবার ব্যাকআপ শুরু করতে পারবেন।</string>
+    <string name="home_saving_changes">পরিবর্তন Telegram-এ সংরক্ষণ হচ্ছে</string>
+    <string name="home_saving_folder_changes">ফোল্ডারের পরিবর্তন অপেক্ষায় আছে</string>
+    <string name="home_scan_now">এখনই স্ক্যান করুন</string>
+    <string name="home_scanning">স্ক্যান হচ্ছে…</string>
+    <string name="home_sync_now">এখনই সিঙ্ক করুন</string>
+    <string name="home_section_favorites">পছন্দ</string>
+    <string name="home_see_all">সব দেখুন</string>
+    <string name="home_section_recent">সাম্প্রতিক</string>
+    <string name="home_section_storage">স্টোরেজ</string>
+    <plurals name="home_session_progress">
+        <item quantity="one">%1$d / %2$dটি ফাইল</item>
+        <item quantity="other">%1$d / %2$dটি ফাইল</item>
+    </plurals>
+    <string name="home_status_connected">সংযুক্ত</string>
+    <string name="home_status_connecting">সংযোগ হচ্ছে…</string>
+    <string name="home_status_offline">অফলাইন</string>
+    <string name="home_status_rebuilding">ইনডেক্স আবার তৈরি হচ্ছে…</string>
+    <string name="home_status_syncing">সিঙ্ক হচ্ছে…</string>
+    <string name="home_switched_drive">%1$s-এ বদলানো হয়েছে</string>
+    <string name="home_transfer_history">ট্রান্সফারের ইতিহাস</string>
+    <string name="home_transfer_history_subtitle">আপলোড ও ডাউনলোড</string>
+    <string name="home_waiting_count">%1$dটি অপেক্ষায়</string>
+    <string name="search_section_files">ফাইল</string>
+    <string name="search_open_folder">ধারণকারী ফোল্ডার খুলুন</string>
+    <string name="search_section_folders">ফোল্ডার</string>
+    <string name="files">ফাইল</string>
+    <string name="files_add_files">ফাইল আপলোড করুন</string>
+    <string name="files_add_folder">ফোল্ডার আপলোড করুন</string>
+    <string name="files_archive">আর্কাইভ</string>
+    <string name="files_back_import_appear">আপনি যে ফাইল ব্যাকআপ বা ইমপোর্ট করবেন সেগুলো এখানে দেখাবে।</string>
+    <string name="files_copy">এখানে কপি করুন…</string>
+    <string name="files_change_icon">আইকন বদলান</string>
+    <string name="files_default_icon">ডিফল্ট</string>
+    <string name="files_copy_here">এখানে কপি করুন</string>
+    <string name="files_copy_to">এখানে কপি করুন</string>
+    <string name="files_delete_local">স্থানীয় মুছুন</string>
+    <string name="files_delete_local_copies">স্থানীয় কপি মুছে ফেলবেন?</string>
+    <string name="files_drop_folders_unsupported">ফোল্ডার আপলোড করা যায় না</string>
+    <string name="files_drop_to_upload">আপলোড করতে ফাইল ফেলুন</string>
+    <string name="files_hide">লুকান</string>
+    <string name="files_import_copied">%1$dটি ইতিমধ্যে Telegram-এ কপি করা হয়েছে</string>
+    <string name="files_import_duplicates">%1$dটি ইতিমধ্যে আপনার ড্রাইভে আছে</string>
+    <string name="files_import_failed">নির্বাচিত ফাইল ইমপোর্ট করা যায়নি</string>
+    <string name="files_folder_exists_title">“%1$s” ইতিমধ্যে আছে</string>
+    <string name="files_folders_exist_title">এই ফোল্ডারগুলো ইতিমধ্যে আছে</string>
+    <string name="files_folder_exists_message">মার্জ নতুন ফাইলগুলো বিদ্যমান ফোল্ডারে যোগ করে। দুটোই রাখলে “%1$s” নামে আলাদা ফোল্ডার তৈরি হবে।</string>
+    <string name="files_folders_exist_message">মার্জ নতুন ফাইলগুলো বিদ্যমান ফোল্ডারগুলোতে যোগ করে। দুটোই রাখলে প্রতিটি নামের শেষে নম্বর যুক্ত করে আলাদা ফোল্ডার তৈরি হবে।</string>
+    <string name="files_folder_merge">মার্জ করুন</string>
+    <string name="files_folder_keep_both">দুটোই রাখুন</string>
+    <string name="files_files_exist_title">এই ফাইলগুলো ইতিমধ্যে আছে</string>
+    <string name="files_file_exists_message">প্রতিস্থাপন বিদ্যমান ফাইলটি ট্র্যাশে সরায়। দুটোই রাখলে নতুন ফাইলটি নামের শেষে নম্বর যুক্ত করে আপলোড হবে।</string>
+    <string name="files_files_exist_message">প্রতিস্থাপন বিদ্যমান ফাইলগুলো ট্র্যাশে সরায়। দুটোই রাখলে নতুন ফাইলগুলো প্রতিটি নামের শেষে নম্বর যুক্ত করে আপলোড হবে।</string>
+    <string name="files_file_replace">প্রতিস্থাপন করুন</string>
+    <string name="files_file_keep_both">দুটোই রাখুন</string>
+    <string name="files_file_skip">এড়িয়ে যান</string>
+    <string name="files_import_preparing">আপলোডের জন্য ফাইল প্রস্তুত হচ্ছে…</string>
+    <string name="files_import_restored">ট্র্যাশ থেকে %1$dটি পুনরুদ্ধার হয়েছে</string>
+    <string name="files_import_uploading">%1$dটি আপলোড হচ্ছে</string>
+    <string name="files_import_uploading_copied">%1$dটি আপলোড হচ্ছে, %2$dটি ইতিমধ্যে Telegram-এ কপি করা</string>
+    <string name="files_import_uploading_duplicates">%1$dটি আপলোড হচ্ছে, %2$dটি ইতিমধ্যে আপনার ড্রাইভে আছে</string>
+    <string name="files_import_uploading_failed">%1$dটি আপলোড হচ্ছে, %2$dটি ব্যর্থ</string>
+    <string name="files_import_uploading_restored">%1$dটি আপলোড হচ্ছে, %2$dটি পুনরুদ্ধার হয়েছে</string>
+    <string name="files_move">সরান</string>
+    <string name="files_move_here">এখানে সরান</string>
+    <string name="files_move_to">এখানে সরান</string>
+    <string name="files_new_folder">নতুন ফোল্ডার</string>
+    <string name="files_nothing_here_yet">এখানে এখনো কিছু নেই</string>
+    <string name="files_only_files_verified_telegram">শুধু যাচাইকৃত Telegram ব্যাকআপ আছে এমন ফাইল এই ডিভাইস থেকে সরানো হবে।</string>
+    <string name="files_rename_file">ফাইলের নাম বদলান</string>
+    <string name="files_rename_folder">ফোল্ডারের নাম বদলান</string>
+    <string name="files_root_name">ফাইল</string>
+    <string name="files_search">অনুসন্ধান</string>
+    <string name="files_share_destination_confirm">এখানে সংরক্ষণ করুন</string>
+    <string name="files_share_destination_title">শেয়ার করা ফাইল কোথায় সংরক্ষণ করবেন</string>
+    <string name="files_share_needs_local">শেয়ার করার আগে এই ফাইলগুলো ডাউনলোড করুন</string>
+    <string name="files_show_in_file_manager">ফাইল ম্যানেজারে দেখুন</string>
+    <string name="files_sort">সাজান</string>
+    <string name="files_sort_ascending">ছোট থেকে বড়</string>
+    <string name="files_sort_backup_status">ব্যাকআপ অবস্থা</string>
+    <string name="files_sort_date_added">যোগ করার তারিখ</string>
+    <string name="files_sort_date_modified">সংশোধনের তারিখ</string>
+    <string name="files_sort_date_taken">তোলার তারিখ</string>
+    <string name="files_sort_descending">বড় থেকে ছোট</string>
+    <string name="files_sort_name">নাম</string>
+    <string name="files_sort_size">আকার</string>
+    <string name="files_sort_type">ধরন</string>
+    <string name="files_unhide">আনহাইড করুন</string>
+    <string name="files_copied_all">%1$dটি কপি হয়েছে</string>
+    <string name="files_copied_partial">%1$d / %2$dটি কপি হয়েছে</string>
+    <string name="files_cut_count">%1$dটি কাটা হয়েছে। একটি ফোল্ডার খুলে Ctrl+V চাপুন সেখানে সরাতে</string>
+    <string name="files_cut">কাটুন</string>
+    <string name="files_paste">পেস্ট</string>
+    <string name="files_moving_to_trash">%1$dটি ট্র্যাশে সরানো হচ্ছে…</string>
+    <string name="files_queued_for_download">%1$dটি ডাউনলোডের অপেক্ষায়</string>
+    <string name="files_queued_for_upload">%1$dটি আপলোডের অপেক্ষায়</string>
+    <string name="files_queued_partial">%1$dটি অপেক্ষায়, %2$dটি ব্যর্থ</string>
+    <string name="files_sync_result">%1$dটি নতুন, %2$dটি আপডেট হয়েছে</string>
+    <string name="upload_damaged_title">আপলোড ক্ষতিগ্রস্ত</string>
+    <string name="upload_damaged_message_one">“%1$s” ঠিকমতো আপলোড হয়নি, তাই ভাঙা কপিটি সরানো হয়েছে। এই ডিভাইসের ফাইলটি রাখা হয়েছে। Transfers থেকে আবার চেষ্টা করুন।</string>
+    <string name="upload_damaged_message_many">এই ফাইলগুলো ঠিকমতো আপলোড হয়নি, তাই ভাঙা কপিগুলো সরানো হয়েছে। এই ডিভাইসের ফাইলগুলো রাখা হয়েছে। Transfers থেকে আবার চেষ্টা করুন।</string>
+    <string name="info_added">যোগ করা হয়েছে</string>
+    <string name="info_backup">ব্যাকআপ</string>
+    <string name="info_backup_done">Telegram-এ ব্যাকআপ হয়েছে</string>
+    <string name="info_backup_failed">ব্যর্থ</string>
+    <string name="info_backup_none">ব্যাকআপ হয়নি</string>
+    <string name="info_backup_queued">অপেক্ষায় আছে</string>
+    <string name="info_backup_uploading">আপলোড হচ্ছে</string>
+    <string name="info_contents">ভেতরে যা আছে</string>
+    <string name="info_created">তৈরি করা হয়েছে</string>
+    <string name="info_details">তথ্য</string>
+    <string name="info_duration">সময়কাল</string>
+    <string name="info_encrypted">এনক্রিপ্ট করা</string>
+    <string name="info_extension">এক্সটেনশন</string>
+    <string name="info_favorite">পছন্দ</string>
+    <string name="info_local_copy">স্থানীয় কপি</string>
+    <string name="info_modified">সংশোধিত</string>
+    <string name="info_no">না</string>
+    <string name="info_path">পাথ</string>
+    <string name="info_folder">ফোল্ডার</string>
+    <string name="info_resolution">রেজোলিউশন</string>
+    <string name="info_sha256">SHA-256</string>
+    <string name="info_size">আকার</string>
+    <string name="info_type">ধরন</string>
+    <string name="info_yes">হ্যাঁ</string>
+    <string name="note_body_hint">লেখা, লিংক, অথবা দুটোই</string>
+    <string name="note_bold">বোল্ড</string>
+    <string name="note_bullet">বুলেট তালিকা</string>
+    <string name="note_code">কোড</string>
+    <string name="note_edit">নোট সম্পাদনা করুন</string>
+    <string name="note_edit_action">লেখা সম্পাদনা করুন</string>
+    <string name="note_heading">শিরোনাম</string>
+    <string name="note_italic">ইটালিক</string>
+    <string name="note_link">লিংক</string>
+    <string name="note_link_text">লেখা</string>
+    <string name="note_link_url">https://</string>
+    <string name="note_new">নতুন নোট</string>
+    <string name="note_not_editable">শুধু টেক্সট ফাইল এখানে সম্পাদনা করা যায়</string>
+    <string name="note_quote">উদ্ধৃতি</string>
+    <string name="note_save">সংরক্ষণ করুন</string>
+    <string name="note_saved">নোট সংরক্ষণ হয়েছে</string>
+    <string name="note_strikethrough">স্ট্রাইকথ্রু</string>
+    <string name="note_title_hint">শিরোনাম (ঐচ্ছিক)</string>
+    <string name="album_not_in_folder">ফোল্ডারে নেই</string>
+    <string name="gallery_albums_appear_organise_media">মিডিয়া ফোল্ডারে সাজালে অ্যালবাম দেখাবে।</string>
+    <string name="gallery_no_albums">কোনো অ্যালবাম নেই</string>
+    <string name="gallery_no_media">কোনো মিডিয়া নেই</string>
+    <string name="gallery_photos_videos_appear_here">ইমপোর্ট বা ব্যাকআপের পর ছবি আর ভিডিও এখানে দেখাবে।</string>
+    <string name="gallery_tab_albums">অ্যালবাম</string>
+    <string name="gallery_tab_all">সব</string>
+    <string name="gallery_tab_photos">ছবি</string>
+    <string name="gallery_tab_videos">ভিডিও</string>
+    <string name="gallery_title">গ্যালারি</string>
+    <string name="preview_add_favorites">পছন্দে যোগ করুন</string>
+    <string name="preview_added_favorites">পছন্দে যোগ করা হয়েছে</string>
+    <string name="preview_archive">আর্কাইভ</string>
+    <string name="preview_archive_failed">আর্কাইভ খোলা যায়নি</string>
+    <string name="preview_archive_format_title">%1$s আর্কাইভ</string>
+    <string name="preview_archive_packed_summary">%2$s থেকে %1$s প্যাক করা হয়েছে</string>
+    <string name="preview_archive_packed_summary_saved">%2$s থেকে %1$s প্যাক করা হয়েছে, %3$d% ছোট</string>
+    <string name="preview_archived">আর্কাইভ করা হয়েছে</string>
+    <string name="preview_back_10_seconds">১০ সেকেন্ড পেছনে</string>
+    <string name="preview_chevron">chevron</string>
+    <string name="preview_confirm_trash_file_message">“%1$s” ট্র্যাশে সরানো হবে। আপনি পরে পুনরুদ্ধার করতে পারবেন।</string>
+    <string name="preview_download_view">দেখতে ডাউনলোড করুন</string>
+    <string name="preview_extraction_supported_yet_download">এক্সট্রাক্ট করা এখনো সমর্থিত নয়। খুলতে আর্কাইভটি ডাউনলোড করুন।</string>
+    <string name="preview_fetch_failed">ফাইল আনা যায়নি</string>
+    <string name="preview_file_info">ফাইলের তথ্য</string>
+    <string name="preview_forward_10_seconds">১০ সেকেন্ড এগিয়ে</string>
+    <string name="preview_hidden">লুকানো</string>
+    <string name="preview_image_undecodable">এই ছবির ফরম্যাট এখানে দেখানো যাচ্ছে না। ডাউনলোড করে অন্য অ্যাপে খুলুন।</string>
+    <string name="preview_local_copy_removed">স্থানীয় কপি সরানো হয়েছে</string>
+    <string name="preview_move_to_trash">ট্র্যাশে সরাবেন?</string>
+    <string name="preview_next">পরের ফাইল</string>
+    <string name="preview_no_copy_available">কোনো স্থানীয় বা রিমোট কপি নেই</string>
+    <string name="preview_no_preview">কোনো প্রিভিউ নেই</string>
+    <string name="preview_no_preview_for_type">এই ফাইল ধরনের জন্য কোনো প্রিভিউ নেই</string>
+    <string name="preview_nothing_to_remove">সরানোর কিছু নেই</string>
+    <string name="preview_only_zip">শুধু ZIP আর্কাইভ ব্রাউজ করা যায়।</string>
+    <string name="preview_open_link">লিংক খুলুন</string>
+    <string name="preview_page_number">পৃষ্ঠা %1$d</string>
+    <string name="preview_pdf_open_failed">PDF খোলা যায়নি</string>
+    <string name="preview_pdf_copy">কপি</string>
+    <string name="preview_pdf_search">ডকুমেন্টে অনুসন্ধান করুন</string>
+    <string name="preview_pdf_no_matches">কোনো মিল নেই</string>
+    <string name="preview_pdf_match_count">%1$d / %2$d</string>
+    <string name="preview_pdf_previous_match">আগের মিল</string>
+    <string name="preview_pdf_next_match">পরের মিল</string>
+    <string name="preview_pdf_close_search">অনুসন্ধান বন্ধ করুন</string>
+    <string name="preview_playback_speed">প্লেব্যাক গতি</string>
+    <string name="preview_preparing">%1$s প্রস্তুত হচ্ছে</string>
+    <string name="preview_previous">আগের ফাইল</string>
+    <string name="preview_progress_bytes">%1$s / %2$s</string>
+    <string name="preview_read_failed">ফাইল পড়া যায়নি</string>
+    <string name="preview_document_failed">এই ডকুমেন্ট পড়া যায়নি</string>
+    <string name="preview_document_empty">এই ডকুমেন্টে দেখানোর কিছু নেই</string>
+    <string name="preview_document_truncated">এই ডকুমেন্টের শুধু প্রথম অংশ দেখানো হয়েছে</string>
+    <string name="preview_slide">স্লাইড %1$d</string>
+    <string name="preview_remove_favorites">পছন্দ থেকে সরান</string>
+    <string name="preview_removed_favorites">পছন্দ থেকে সরানো হয়েছে</string>
+    <string name="preview_requires_download">এই ফাইলটি %1$s এবং এই ডিভাইসে ডাউনলোড করা নেই।</string>
+    <string name="preview_share_chooser_title">শেয়ার</string>
+    <string name="preview_share_copy">একটি কপি শেয়ার করুন</string>
+    <string name="preview_open_with">এই অ্যাপ দিয়ে খুলুন</string>
+    <string name="preview_copy_image">ছবি কপি করুন</string>
+    <string name="preview_image_copied">ছবি কপি হয়েছে</string>
+    <string name="preview_copy_image_failed">ছবি কপি করা যায়নি</string>
+    <string name="preview_truncated_download_view">\nপ্রিভিউ সংক্ষিপ্ত। পুরো ফাইল দেখতে ডাউনলোড করুন।</string>
+    <string name="preview_unarchive">আনআর্কাইভ</string>
+    <string name="preview_unarchived">আনআর্কাইভ করা হয়েছে</string>
+    <string name="preview_unhidden">আনহাইড করা হয়েছে</string>
+    <string name="preview_play_in_another_app">অন্য অ্যাপে চালান</string>
+    <string name="preview_no_player_app">এই ডিভাইসে কোনো অ্যাপ এটি চালাতে পারে না</string>
+    <string name="preview_stream_failed">স্ট্রিম শুরু করা যায়নি</string>
+    <string name="player_audio_track">অডিও ট্র্যাক</string>
+    <string name="player_subtitles">সাবটাইটেল</string>
+    <string name="player_subtitles_off">বন্ধ</string>
+    <string name="player_track">ট্র্যাক</string>
+    <string name="player_lock_controls">নিয়ন্ত্রণ লক করুন</string>
+    <string name="player_unlock_controls">নিয়ন্ত্রণ আনলক করুন</string>
+    <string name="player_brightness">উজ্জ্বলতা</string>
+    <string name="player_toggle_controls">নিয়ন্ত্রণ দেখান বা লুকান</string>
+    <string name="player_volume">ভলিউম</string>
+    <string name="player_track_unsupported">এই ডিভাইসে সমর্থিত নয়</string>
+    <string name="player_codec_unsupported">এই ডিভাইস এই ভিডিও ডিকোড করতে পারে না। ডাউনলোড করে অন্য অ্যাপে চালান।</string>
+    <string name="player_exit_full_screen">ফুল স্ক্রিন থেকে বের হন</string>
+    <string name="player_fewer_controls">কম নিয়ন্ত্রণ</string>
+    <string name="player_full_screen">ফুল স্ক্রিন</string>
+    <string name="player_hide_subtitles">সাবটাইটেল লুকান</string>
+    <string name="player_more_controls">আরও নিয়ন্ত্রণ</string>
+    <string name="player_mute">মিউট</string>
+    <string name="player_picture_in_picture">পিকচার-ইন-পিকচার</string>
+    <string name="player_pause">বিরতি</string>
+    <string name="player_play">চালান</string>
+    <string name="player_playback_failed">প্লেব্যাক ব্যর্থ হয়েছে</string>
+    <string name="player_repeat_off">রিপিট বন্ধ</string>
+    <string name="player_repeat_one">একটি রিপিট</string>
+    <string name="player_replay">আবার চালান</string>
+    <string name="player_scaling">স্কেলিং</string>
+    <string name="player_skip_back">১০ সেকেন্ড পেছনে</string>
+    <string name="player_skip_forward">১০ সেকেন্ড এগিয়ে</string>
+    <string name="player_show_subtitles">সাবটাইটেল দেখান</string>
+    <string name="player_unmute">আনমিউট</string>
+    <string name="transfers">ট্রান্সফার</string>
+    <string name="channels_new_drive">নতুন ড্রাইভ</string>
+    <string name="settings_backup_interval">ব্যাকআপ ব্যবধান</string>
+    <string name="settings_clear_cache_action">মুছুন</string>
+    <string name="settings_clear_cache_title">ক্যাশে মুছবেন?</string>
+    <string name="settings_clear_thumbnails_action">মুছুন</string>
+    <string name="settings_clear_thumbnails_title">মুছবেন?</string>
+    <string name="settings_language">ভাষা</string>
+    <string name="settings_remove_exclusion">বাদ সরান</string>
+    <string name="settings_skips_every_file_folder">ডট দিয়ে শুরু হয় এমন প্রতিটি ফাইল ও ফোল্ডার এড়ায়, যেমন .thumbnails বা .trashed-সুরক্ষিত ফাইল।</string>
+    <string name="proxy_add">প্রক্সি যোগ করুন</string>
+    <string name="proxy_add_one_first">এটি চালু করার আগে একটি প্রক্সি সংরক্ষণ করুন</string>
+    <string name="proxy_delete_action">মুছুন</string>
+    <string name="proxy_delete_message">%1$s তালিকা থেকে সরানো হবে।</string>
+    <string name="proxy_delete_title">এই প্রক্সি মুছবেন?</string>
+    <string name="proxy_edit">সম্পাদনা করুন</string>
+    <string name="proxy_endpoint">%1$s · %2$s:%3$d</string>
+    <string name="proxy_host">সার্ভার</string>
+    <string name="proxy_import">ইমপোর্ট করুন</string>
+    <string name="proxy_link">প্রক্সি লিংক</string>
+    <string name="proxy_link_imported">%1$s সংরক্ষিত হয়েছে</string>
+    <string name="proxy_link_not_recognised">ওই লিংকটি প্রক্সি লিংক নয়</string>
+    <string name="proxy_name_optional">নাম (ঐচ্ছিক)</string>
+    <string name="proxy_none_saved">কোনো প্রক্সি সংরক্ষিত নেই</string>
+    <string name="proxy_none_saved_summary">একটি যোগ করুন, অথবা কেউ শেয়ার করা লিংক বসান</string>
+    <string name="proxy_password_optional">পাসওয়ার্ড (ঐচ্ছিক)</string>
+    <string name="proxy_paste_link">একটি লিংক বসান</string>
+    <string name="proxy_paste_link_summary">প্রক্সিগুলো সাধারণত tg:// অথবা t.me লিংক হিসেবে শেয়ার করা হয়। এখানে একটি বসালে বিবরণ নিজে নিজে পূরণ হয়ে যাবে।</string>
+    <string name="proxy_port">পোর্ট</string>
+    <string name="proxy_reachable">Telegram উত্তর দিয়েছে</string>
+    <string name="proxy_route_needs_one">এটি চালু করতে নিচে একটি সার্ভার সংরক্ষণ করুন</string>
+    <string name="proxy_route_off_summary">Telegram সরাসরি পৌঁছায়</string>
+    <string name="proxy_route_on_summary">Telegram নির্বাচিত সার্ভারের মাধ্যমে পৌঁছায়</string>
+    <string name="proxy_route_through">প্রক্সির মাধ্যমে পাঠান</string>
+    <string name="proxy_saved">সংরক্ষিত সার্ভার</string>
+    <string name="proxy_secret">সিক্রেট</string>
+    <string name="proxy_test">পরীক্ষা করুন</string>
+    <string name="proxy_server_reachable">সার্ভার পৌঁছানো যাচ্ছে, পুরো পরীক্ষার জন্য সাইন ইন করুন</string>
+    <string name="proxy_testing">পরীক্ষা হচ্ছে</string>
+    <string name="proxy_title">প্রক্সি</string>
+    <string name="proxy_type_http">HTTP</string>
+    <string name="proxy_type_mtproto">MTProto</string>
+    <string name="proxy_type_socks5">SOCKS5</string>
+    <string name="proxy_unreachable">এই সার্ভার থেকে কোনো উত্তর নেই</string>
+    <string name="proxy_username_optional">ব্যবহারকারীর নাম (ঐচ্ছিক)</string>
+    <string name="backup">ব্যাকআপ</string>
+    <string name="backup_folder_camera">ক্যামেরা (DCIM)</string>
+    <string name="backup_folder_documents">ডকুমেন্টস</string>
+    <string name="backup_folder_downloads">ডাউনলোডস</string>
+    <string name="backup_folder_movies">মুভি</string>
+    <string name="backup_folder_pictures">ছবি</string>
+    <string name="backup_folder_remove_message">%1$s আর ব্যাকআপ হবে না। ইতিমধ্যে আপলোড হওয়া ফাইল Telegram-এই থাকবে।</string>
+    <string name="backup_folder_subtitle">%1$s · %2$s</string>
+    <string name="backup_folder_when_changed">যখন ফাইল বদলায়</string>
+    <string name="backup_folder_keep_versions">প্রতি সংস্করণ রাখুন</string>
+    <string name="backup_folder_keep_versions_summary">পরিবর্তিত ফাইল নতুন কপি হিসেবে আপলোড হয়</string>
+    <string name="backup_folder_replace">পুরোনো কপি প্রতিস্থাপন করুন</string>
+    <string name="backup_folder_replace_summary">আগের সংস্করণ ট্র্যাশে যায়</string>
+    <string name="settings_remove_backup_folder_action">ফোল্ডার সরান</string>
+    <string name="backup_interval_with_sweep">%1$s · ক্যাচ-আপ সুইপ</string>
+    <string name="backup_paused">ব্যাকআপ থামানো আছে</string>
+    <string name="permission_all_files_rationale">ডকুমেন্টস, ডাউনলোডস আর SD কার্ড ফোল্ডার ব্যাকআপ করতে দরকার</string>
+    <string name="permission_all_files_title">সব ফাইলের অ্যাক্সেস</string>
+    <string name="permission_battery_rationale">SABBIR CLOUD বন্ধ করার পরেও আপলোড আর সিঙ্ক চলতে রাখে</string>
+    <string name="permission_battery_title">সীমাহীন ব্যাটারি ব্যবহার</string>
+    <string name="permission_missing_message">অনুমতি ছাড়া SABBIR CLOUD আপনার %1$s পড়তে পারে না।</string>
+    <string name="permission_not_allowed">অনুমতি নেই · %1$s</string>
+    <string name="permission_notifications_rationale">ট্রান্সফার ও ব্যাকআপ অগ্রগতি দেখায়</string>
+    <string name="permission_notifications_title">নোটিফিকেশন</string>
+    <string name="permission_photos_rationale">ছবি ব্যাকআপ করতে দরকার</string>
+    <string name="permission_photos_title">ছবি</string>
+    <string name="permission_separator"> এবং </string>
+    <string name="permission_videos_rationale">ভিডিও ব্যাকআপ করতে দরকার</string>
+    <string name="permission_videos_title">ভিডিও</string>
+    <string name="permissions_allowed">অনুমতি আছে</string>
+    <string name="permissions_not_allowed">অনুমতি নেই</string>
+    <string name="permissions_not_allowed_optional">অনুমতি নেই, ঐচ্ছিক</string>
+    <string name="picker_folder_create_failed">ফোল্ডার তৈরি করা যায়নি</string>
+    <string name="picker_folder_unreadable">ফোল্ডারের ভেতর পড়া যাচ্ছে না</string>
+    <string name="picker_folder_unreadable_hint">Settings-এ সব ফাইলের অ্যাক্সেস দিন অথবা নিচের সিস্টেম SAF পিকার ব্যবহার করুন।</string>
+    <string name="picker_internal_storage">অভ্যন্তরীণ স্টোরেজ</string>
+    <string name="picker_select_this_folder">এই ফোল্ডার বেছে নিন</string>
+    <string name="picker_title_select_folder">ফোল্ডার বেছে নিন</string>
+    <string name="picker_use_saf">সিস্টেম SAF পিকার ব্যবহার করুন</string>
+    <string name="about_check_updates">আপডেট পরীক্ষা করুন</string>
+    <string name="about_check_updates_summary">এই বিল্ডের সাথে সর্বশেষ রিলিজ তুলনা করে</string>
+    <string name="about_checking">পরীক্ষা হচ্ছে…</string>
+    <string name="about_no_update">আপনি সর্বশেষ সংস্করণেই আছেন</string>
+    <string name="about_update_check_failed">আপডেট পরীক্ষা করা যায়নি</string>
+    <string name="about_section_project">প্রজেক্ট</string>
+    <string name="about_section_updates">আপডেট</string>
+    <string name="about_source_code">সোর্স কোড</string>
+    <string name="about_source_code_summary">GitHub-এ প্রজেক্ট ব্রাউজ করুন</string>
+    <string name="about_tagline">আপনার নিজের ক্লাউড ড্রাইভ, ব্যক্তিগত Telegram চ্যানেলে সংরক্ষিত।</string>
+    <string name="about_telegram">Telegram চ্যানেল</string>
+    <string name="about_telegram_summary">রিলিজ ঘোষণা আর আলোচনা</string>
+    <string name="about_discord">Discord সার্ভার</string>
+    <string name="about_discord_summary">discord.gg/SfuFVPnNCu</string>
+    <string name="about_website">ওয়েবসাইট</string>
+    <string name="about_website_summary">sabbirtop111.vercel.app</string>
+    <string name="about_update_download">ডাউনলোড</string>
+    <string name="about_update_from">ইনস্টল করা %1$s, উপলব্ধ %2$s</string>
+    <string name="about_update_later">পরে</string>
+    <string name="about_update_ready">সংস্করণ %1$s ডাউনলোডের জন্য প্রস্তুত</string>
+    <string name="about_update_title">%1$s-এ আপডেট করুন</string>
+    <string name="update_required_button">এখনই আপডেট করুন</string>
+    <string name="update_required_message">ইনস্টল করা %1$s আর সমর্থিত নয়। অ্যাপ চালিয়ে যেতে অনুগ্রহ করে %2$s-এ আপডেট করুন।</string>
+    <string name="update_required_title">%1$s-এ আপডেট জরুরি</string>
+    <string name="update_download_button">আপডেট ডাউনলোড করুন</string>
+    <string name="update_download_failed">ডাউনলোড ব্যর্থ। সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।</string>
+    <string name="update_download_open_page">এর বদলে রিলিজ পেজ খুলুন</string>
+    <string name="update_downloading">ডাউনলোড হচ্ছে… %1$d%%</string>
+    <string name="update_install_button">আপডেট ইনস্টল করুন</string>
+    <string name="update_ready_note">ডাউনলোড সম্পন্ন। আপডেট শেষ করতে Install-এ ট্যাপ করুন — আপনার ফাইল আর লগইন অপরিবর্তিত থাকবে।</string>
+    <string name="about_version">সংস্করণ %1$s</string>
+    <string name="message_backing_up_new_folder">নতুন ফোল্ডার ব্যাকআপ হচ্ছে</string>
+    <string name="message_cache_cleared">ক্যাশে মুছে ফেলা হয়েছে</string>
+    <string name="message_created_drive">%1$s তৈরি করা হয়েছে</string>
+    <string name="message_download_queued">ডাউনলোড অপেক্ষায় আছে</string>
+    <string name="message_key_backup_saved">কী ব্যাকআপ Telegram-এ সংরক্ষিত হয়েছে</string>
+    <string name="message_key_restored">এনক্রিপশন কী পুনরুদ্ধার হয়েছে, আবার ইনডেক্স হচ্ছে</string>
+    <string name="message_moved_count">%1$dটি সরানো হয়েছে</string>
+    <string name="message_moved_to_trash">ট্র্যাশে সরানো হয়েছে</string>
+    <string name="message_folder_deleted">এই ফোল্ডারটি মুছে ফেলা হয়েছিল</string>
+    <string name="message_folder_merged">এই ফোল্ডারটি একই নামের অন্য ফোল্ডারের সাথে মার্জ করা হয়েছিল</string>
+    <string name="message_file_deleted">এই ফাইলটি মুছে ফেলা হয়েছিল</string>
+    <string name="message_moved_to_trash_count">%1$dটি ট্র্যাশে সরানো হয়েছে</string>
+    <string name="message_nothing_to_download">ডাউনলোড করার কিছু নেই</string>
+    <string name="message_rebuild_done">আবার তৈরি হয়েছে: %1$dটি যোগ, %2$dটি আপডেট, %3$dটি সরানো হয়েছে</string>
+    <string name="message_renamed">নাম বদলানো হয়েছে</string>
+    <string name="message_thumbnails_cleared">থাম্বনেইল মুছে ফেলা হয়েছে</string>
+    <string name="message_trash_emptied">ট্র্যাশ খালি করা হয়েছে</string>
+    <string name="message_upload_queued">আপলোড অপেক্ষায় আছে</string>
+    <string name="message_wrong_passphrase">ভুল পাসফ্রেজ</string>
+    <string name="error_authentication_failed">প্রমাণীকরণ ব্যর্থ</string>
+    <string name="error_backup_running">ইতিমধ্যে একটি ব্যাকআপ চলছে</string>
+    <string name="error_channel_limit">আপনার Telegram অ্যাকাউন্ট চ্যানেল আর গ্রুপের সীমায় পৌঁছেছে। কয়েকটি ছেড়ে দিন বা মুছুন, তারপর আবার চেষ্টা করুন।</string>
+    <string name="error_encryption_failed">এনক্রিপশন ব্যর্থ</string>
+    <string name="error_file_too_large">ফাইল %1$s। সীমা %2$s</string>
+    <string name="error_folder_exists">এই নামে একটি ফোল্ডার ইতিমধ্যে আছে</string>
+    <string name="error_folder_into_itself">একটি ফোল্ডার নিজের ভেতরে সরানো যায় না</string>
+    <string name="error_incorrect_code">ভুল কোড</string>
+    <string name="error_incorrect_password">ভুল পাসওয়ার্ড</string>
+    <string name="error_insufficient_storage">যথেষ্ট জায়গা নেই। %1$s দরকার, %2$s খালি আছে</string>
+    <string name="error_invalid_api">অবৈধ API ID অথবা API হ্যাশ</string>
+    <string name="error_invalid_phone">অবৈধ ফোন নম্বর</string>
+    <string name="error_key_unreadable">এই ডিভাইস তার এনক্রিপশন কী পড়তে পারছে না। আগে পাসফ্রেজ দিয়ে কী ব্যাকআপ পুনরুদ্ধার করুন।</string>
+    <string name="error_last_drive">এটাই আপনার একমাত্র ড্রাইভ। মুছার আগে আরেকটি তৈরি করুন।</string>
+    <string name="error_no_internet">ইন্টারনেট সংযোগ নেই</string>
+    <string name="error_no_local_copy">ফাইলের স্থানীয় কপি নেই</string>
+    <string name="error_no_remote_copy">ফাইলের রিমোট কপি নেই</string>
+    <string name="error_not_found">পাওয়া যায়নি</string>
+    <string name="error_not_supported">সমর্থিত নয়</string>
+    <string name="error_backup_folders_unreadable">নির্বাচিত ব্যাকআপ ফোল্ডার পড়া যাচ্ছে না। Settings-এ সব ফাইলের অ্যাক্সেস দিন।</string>
+    <string name="error_permission_denied">অনুমতি অস্বীকার করা হয়েছে</string>
+    <string name="error_rate_limited">Telegram রেট সীমা। %1$ds পরে আবার চেষ্টা করুন</string>
+    <string name="error_sign_in_required">চালিয়ে যেতে Telegram-এ সাইন ইন করুন</string>
+    <string name="error_telegram">Telegram ত্রুটি: %1$s</string>
+    <string name="error_timed_out">কাজের সময় শেষ হয়ে গেছে</string>
+    <string name="error_transfer_incomplete">ট্রান্সফার শেষ হয়নি</string>
+    <string name="error_unknown">কিছু ভুল হয়েছে</string>
+    <string name="error_image_unreadable">ওই ছবিটি পড়া যায়নি</string>
+    <string-array name="backup_interval_labels">
+        <item>প্রতি ঘণ্টা</item>
+        <item>প্রতি ২ ঘণ্টা</item>
+        <item>প্রতি ৪ ঘণ্টা</item>
+        <item>প্রতি ৬ ঘণ্টা</item>
+        <item>প্রতি ১২ ঘণ্টা</item>
+        <item>প্রতিদিন</item>
+        <item>প্রতি ২ দিন</item>
+    </string-array>
+    <string-array name="backup_size_limit_labels">
+        <item>কোনো সীমা নেই</item>
+        <item>100 MB</item>
+        <item>500 MB</item>
+        <item>1 GB</item>
+        <item>2 GB</item>
+        <item>4 GB</item>
+    </string-array>
+    <string-array name="auto_download_limit_labels">
+        <item>বন্ধ</item>
+        <item>5 MB</item>
+        <item>10 MB</item>
+        <item>25 MB</item>
+        <item>50 MB</item>
+        <item>100 MB</item>
+        <item>কোনো সীমা নেই</item>
+    </string-array>
+    <string-array name="lock_timeout_labels">
+        <item>সাথে সাথে</item>
+        <item>১ মিনিট পর</item>
+        <item>৫ মিনিট পর</item>
+        <item>১০ মিনিট পর</item>
+        <item>১৫ মিনিট পর</item>
+        <item>৩০ মিনিট পর</item>
+    </string-array>
+    <string-array name="trash_clear_labels">
+        <item>কখনো নয়</item>
+        <item>এক দিন পর</item>
+        <item>এক সপ্তাহ পর</item>
+        <item>এক মাস পর</item>
+        <item>৩ মাস পর</item>
+        <item>এক বছর পর</item>
+    </string-array>
+    <string-array name="theme_labels">
+        <item>হালকা</item>
+        <item>গাঢ়</item>
+        <item>সিস্টেম অনুসরণ করুন</item>
+    </string-array>
+    <string-array name="language_labels">
+        <item>System default</item>
+        <item>English</item>
+        <item>Русский</item>
+        <item>Português (Brasil)</item>
+        <item>简体中文</item>
+        <item>Español</item>
+        <item>Bahasa Indonesia</item>
+        <item>Italiano</item>
+        <item>Türkçe</item>
+        <item>Deutsch</item>
+        <item>Français</item>
+        <item>Українська</item>
+        <item>Polski</item>
+        <item>日本語</item>
+        <item>한국어</item>
+        <item>Tiếng Việt</item>
+        <item>हिन्दी</item>
+        <item>العربية</item>
+        <item>فارسی</item>
+        <item>עברית</item>
+        <item>বাংলা</item>
+    </string-array>
+    <string-array name="launcher_icon_labels">
+        <item>Classic</item>
+        <item>Light</item>
+        <item>Midnight</item>
+        <item>Frosted Glass</item>
+        <item>Clay</item>
+        <item>Neon</item>
+        <item>Blueprint</item>
+        <item>Papercraft</item>
+        <item>Pixel</item>
+        <item>Sunset</item>
+        <item>Aurora</item>
+        <item>Gold</item>
+        <item>Monet</item>
+    </string-array>
+    <string-array name="theme_color_labels">
+        <item>System</item>
+        <item>Blue</item>
+        <item>Teal</item>
+        <item>Green</item>
+        <item>Yellow</item>
+        <item>Orange</item>
+        <item>Red</item>
+        <item>Pink</item>
+        <item>Purple</item>
+        <item>Indigo</item>
+        <item>Brown</item>
+    </string-array>
+    <string-array name="theme_style_labels">
+        <item>Tonal spot</item>
+        <item>Vibrant</item>
+        <item>Expressive</item>
+        <item>Neutral</item>
+        <item>Monochrome</item>
+        <item>Fidelity</item>
+        <item>Content</item>
+        <item>Rainbow</item>
+        <item>Fruit salad</item>
+    </string-array>
+
+    <string name="collection_archived_empty">আর্কাইভ করা ফাইল পথে বাধা দেয় না, কিন্তু তাদের ব্যাকআপ থাকে।</string>
+    <string name="collection_archived_subtitle">মূল ব্রাউজার থেকে লুকানো</string>
+    <string name="collection_archived_title">আর্কাইভ করা</string>
+    <string name="collection_empty_title">%1$s-এ কিছু নেই</string>
+    <string name="collection_favorites_empty">এখানে রাখতে একটি ফাইলে স্টার দিন।</string>
+    <string name="collection_favorites_subtitle">আপনার স্টার দেওয়া ফাইল</string>
+    <string name="collection_favorites_title">পছন্দ</string>
+    <string name="collection_hidden_empty">লুকানো ফাইল ব্রাউজিং আর গ্যালারি থেকে বাদ থাকে।</string>
+    <string name="collection_hidden_subtitle">শুধু এখানেই দেখা যায়</string>
+    <string name="collection_hidden_title">লুকানো</string>
+    <string name="collection_offline_title">অফলাইন ফাইল</string>
+    <string name="collection_offline_subtitle">ইন্টারনেট ছাড়া খুলুন</string>
+    <string name="collection_offline_empty">ইন্টারনেট ছাড়া খুলতে একটি ফাইল বা ফোল্ডার অফলাইনে ব্যবহারযোগ্য করুন।</string>
+    <string name="collection_offline_on_device">এই ডিভাইসে %1$s</string>
+    <string name="collection_offline_downloading">ডাউনলোড হচ্ছে</string>
+    <string name="collection_offline_not_downloaded">এখনো ডাউনলোড হয়নি</string>
+    <string name="collection_offline_download_missing">অনুপস্থিত ফাইল ডাউনলোড করুন</string>
+    <string name="collection_remove_from">%1$s থেকে সরান</string>
+    <string name="trash">ট্র্যাশ</string>
+    <string name="trash_auto_clear_after_days">আইটেমগুলো %1$d দিন পর চিরতরে মুছে ফেলা হয়।</string>
+    <string name="trash_delete_permanently">চিরতরে মুছবেন?</string>
+    <string name="trash_delete_selected_message">%1$dটি আইটেম, নির্বাচিত কোনো ফোল্ডারের ভেতরের সবকিছুসহ, এই ডিভাইস আর Telegram থেকে চিরতরে মুছে ফেলা হবে।</string>
+    <string name="trash_empty">ট্র্যাশ খালি</string>
+    <string name="trash_empty_trash_action">ট্র্যাশ খালি করুন</string>
+    <string name="trash_empty_trash_title">ট্র্যাশ খালি করবেন?</string>
+    <string name="trash_items_permanently_deleted_device">সব আইটেম এই ডিভাইস আর Telegram থেকে চিরতরে মুছে ফেলা হবে। এটি পূর্বাবস্থায় ফেরানো যাবে না।</string>
+    <string name="trash_kept_until_removed">মুছে ফেলা আইটেম এখানে থাকে যতক্ষণ না আপনি সরাচ্ছেন।</string>
+    <string name="trash_restores_with_folder">ফোল্ডারের সাথে পুনরুদ্ধার হয়</string>
+    <string name="trash_trashed_at">ট্র্যাশ করা হয়েছে %1$s</string>
+    <string name="trash_delete_partial">%2$dটির মধ্যে %1$dটি মোছা যায়নি</string>
+    <string name="trash_deleted_permanently">%1$dটি চিরতরে মুছে ফেলা হয়েছে</string>
+    <string name="trash_emptying">ট্র্যাশ খালি করা হচ্ছে…</string>
+    <string name="trash_restored">%1$dটি পুনরুদ্ধার করা হয়েছে</string>
+    <string name="trash_restored_partial">%1$dটি পুনরুদ্ধার হয়েছে, %2$dটি ব্যর্থ</string>
+    <plurals name="trash_deleting_items">
+        <item quantity="one">%1$dটি আইটেম মোছা হচ্ছে…</item>
+        <item quantity="other">%1$dটি আইটেম মোছা হচ্ছে…</item>
+    </plurals>
+    <plurals name="trash_restoring_items">
+        <item quantity="one">%1$dটি আইটেম পুনরুদ্ধার হচ্ছে…</item>
+        <item quantity="other">%1$dটি আইটেম পুনরুদ্ধার হচ্ছে…</item>
+    </plurals>
+    <string name="transfer_stage_joining">অংশগুলো জোড়া লাগছে</string>
+    <string name="transfer_stage_sealing">অংশ এনক্রিপ্ট হচ্ছে</string>
+    <string name="transfer_stage_verifying">ফাইল পরীক্ষা হচ্ছে</string>
+    <string name="transfer_eta_seconds">%1$ds</string>
+    <string name="transfer_eta_minutes">%1$dm %2$ds</string>
+    <string name="transfer_eta_hours">%1$dh %2$dm</string>
+    <string name="transfer_type_backup">ব্যাকআপ</string>
+    <string name="transfer_type_download">ডাউনলোড</string>
+    <string name="transfer_type_restore">পুনরুদ্ধার</string>
+    <string name="transfer_type_upload">আপলোড</string>
+    <string name="transfers_cancel">সব বাতিল করুন</string>
+    <string name="transfers_cancel_transfers">সব ট্রান্সফার বাতিল করবেন?</string>
+    <string name="transfers_clear_finished">সমাপ্তগুলো মুছুন</string>
+    <string name="transfers_clear_finished_transfers">সমাপ্ত ট্রান্সফারগুলো মুছবেন?</string>
+    <string name="transfers_completed_canceled_entries_removed">সম্পন্ন আর বাতিল এন্ট্রিগুলো এই তালিকা থেকে সরানো হবে। আপনার ফাইল প্রভাবিত হবে না।</string>
+    <string name="transfers_failed">ব্যর্থ</string>
+    <string name="transfers_failed_downloads">ব্যর্থ ডাউনলোড</string>
+    <string name="transfers_failed_transfers">ব্যর্থ ট্রান্সফার</string>
+    <string name="transfers_failed_uploads">ব্যর্থ আপলোড</string>
+    <string name="transfers_no_transfers">কোনো ট্রান্সফার নেই</string>
+    <string name="transfers_pause">সব থামান</string>
+    <string name="transfers_queued_running_paused_failed">অপেক্ষায়, চলমান, থামানো আর ব্যর্থ ট্রান্সফার বাতিল হবে। ইতিমধ্যে আপলোড হওয়া ফাইল Telegram-এই থাকবে।</string>
+    <string name="transfers_resume">সব চালিয়ে যান</string>
+    <string name="transfers_section_active">সক্রিয়</string>
+    <string name="transfers_section_finished">সমাপ্ত</string>
+    <string name="transfers_section_paused">থামানো</string>
+    <string name="transfers_uploads_downloads_appear_here">আপলোড আর ডাউনলোড এখানে দেখাবে।</string>
+    <string name="channels_channel_container">চ্যানেল-কন্টেইনার</string>
+    <string name="channels_create_one_sabbircloud_store">একটি তৈরি করুন, আর SABBIR CLOUD আপনার ফাইল সেই ব্যক্তিগত চ্যানেলে সংরক্ষণ করবে।</string>
+    <string name="channels_creates_private_channel_account">আপনার অ্যাকাউন্টে একটি ব্যক্তিগত চ্যানেল তৈরি করে। নামটি আপনার ড্রাইভগুলো আলাদা করতে সাহায্য করে।</string>
+    <string name="channels_creating_drive">ড্রাইভ তৈরি হচ্ছে</string>
+    <string name="channels_delete_confirm_hint">নিশ্চিত করতে %1$s লিখুন</string>
+    <string name="channels_delete_message">চ্যানেল আর তার %1$dটি ফাইল (%2$s) Telegram থেকে চিরতরে মুছে ফেলা হবে। এটি পূর্বাবস্থায় ফেরানো যাবে না।</string>
+    <string name="channels_delete_telegram">Telegram থেকে মুছুন</string>
+    <string name="channels_delete_title">%1$s মুছবেন?</string>
+    <string name="channels_deleting">চ্যানেল মোছা হচ্ছে</string>
+    <string name="channels_drive_actions">ড্রাইভের কাজ</string>
+    <string name="channels_drive_name">ড্রাইভের নাম</string>
+    <string name="channels_look_drives">ড্রাইভ খুঁজুন</string>
+    <string name="channels_looking_for_drives">ড্রাইভ খোঁজা হচ্ছে</string>
+    <string name="channels_no_drives_yet">এখনো কোনো ড্রাইভ নেই</string>
+    <string name="channels_open_drive">ড্রাইভ খুলুন</string>
+    <string name="channels_opening_drive">ড্রাইভ খোলা হচ্ছে</string>
+    <string name="channels_removed_missing">চ্যানেল আর নেই এমন %1$dটি ড্রাইভ সরানো হয়েছে</string>
+    <string name="channels_rename_drive">ড্রাইভের নাম বদলান</string>
+    <string name="channels_renames_channel_telegram_well">Telegram-এও চ্যানেলের নাম বদলায়।</string>
+    <string name="channels_renaming">নাম বদলানো হচ্ছে</string>
+    <string name="channels_change_picture">ছবি বদলান</string>
+    <string name="channels_pause_backup">ব্যাকআপ থামান</string>
+    <string name="channels_resume_backup">ব্যাকআপ চালিয়ে যান</string>
+    <string name="channels_backup_paused">ব্যাকআপ থামানো আছে</string>
+    <string name="channels_choose_from_device">ডিভাইস থেকে বেছে নিন</string>
+    <string name="channels_remove_picture">ছবি সরান</string>
+    <string name="channels_updating_picture">ছবি আপডেট হচ্ছে…</string>
+
+    <string name="settings">সেটিংস</string>
+    <string name="settings_section_about_subtitle">সংস্করণ, লিংক আর আপডেট</string>
+    <string name="settings_section_about_title">সম্পর্কে</string>
+    <string name="settings_section_account_subtitle">ড্রাইভ, ইনডেক্স, লগ আউট</string>
+    <string name="settings_section_account_title">অ্যাকাউন্ট</string>
+    <string name="settings_section_advanced_subtitle">প্রক্সি, ট্রান্সফার, ডিবাগিং</string>
+    <string name="settings_section_advanced_title">উন্নত</string>
+    <string name="settings_section_appearance_subtitle">থিম, গ্রিড, লেআউট</string>
+    <string name="settings_section_appearance_title">চেহারা</string>
+    <string name="settings_section_backup_subtitle">ফোল্ডার, সময়সূচী, নিয়ম</string>
+    <string name="settings_section_backup_title">ব্যাকআপ</string>
+    <string name="settings_section_notifications_subtitle">ব্যাকআপের ফলাফল আর ব্যর্থতা</string>
+    <string name="settings_section_notifications_title">নোটিফিকেশন</string>
+    <string name="settings_section_permissions_subtitle">স্টোরেজ, নোটিফিকেশন, ব্যাটারি</string>
+    <string name="settings_section_permissions_title">অনুমতি</string>
+    <string name="settings_section_playback_subtitle">স্ট্রিমিং, প্লেব্যাক চালিয়ে যাওয়া</string>
+    <string name="settings_section_playback_title">প্লেব্যাক</string>
+    <string name="settings_section_security_subtitle">গোপনীয়তা, এনক্রিপশন</string>
+    <string name="settings_section_security_title">নিরাপত্তা</string>
+    <string name="settings_section_storage_subtitle">ডাউনলোড, ক্যাশে, ট্র্যাশ</string>
+    <string name="settings_section_storage_title">স্টোরেজ</string>
+    <string name="settings_files_stay_telegram_channel">আপনার ফাইল Telegram চ্যানেলে থাকে। এই ডিভাইস তার ইনডেক্স, থাম্বনেইল আর ক্যাশে ফেলে দেয়, আর আপনি আবার সাইন ইন করলে সেগুলো আবার তৈরি করে।</string>
+    <string name="settings_log">লগ আউট</string>
+    <string name="settings_log_telegram">Telegram থেকে লগ আউট করবেন?</string>
+    <string name="settings_logging_out">লগ আউট হচ্ছে…</string>
+    <string name="settings_reading_channel">আপনার স্টোরেজ চ্যানেল পড়া হচ্ছে</string>
+    <string name="settings_rebuild_index_telegram">Telegram থেকে ইনডেক্স আবার তৈরি করুন</string>
+    <string name="settings_removes_session_stored_api">সেশন আর সংরক্ষিত API credentials সরায়</string>
+    <string name="settings_restores_file_list">আপনার স্টোরেজ চ্যানেল থেকে ফাইলের তালিকা পুনরুদ্ধার করে</string>
+    <string name="settings_shown_channels_private_owned">দেখানো চ্যানেলগুলো ব্যক্তিগত, আপনার নিজের, আর নাম SABBIR CLOUD।</string>
+    <string name="settings_state_connected">সংযুক্ত</string>
+    <string name="settings_state_connecting">সংযোগ হচ্ছে</string>
+    <string name="settings_state_syncing">সিঙ্ক হচ্ছে</string>
+    <string name="settings_state_waiting_network">নেটওয়ার্কের জন্য অপেক্ষা করছে</string>
+    <string name="settings_account_premium">Premium (4 GB আপলোড)</string>
+    <string name="settings_switch_drives_create_another">ড্রাইভ বদলান, আরেকটি তৈরি করুন, অথবা একটি সরান</string>
+    <string name="settings_telegram_account">Telegram অ্যাকাউন্ট</string>
+    <string name="settings_add">যোগ করুন</string>
+    <string name="settings_add_another_folder">আরেকটি ফোল্ডার যোগ করুন</string>
+    <string name="settings_automatic_backup">স্বয়ংক্রিয় ব্যাকআপ</string>
+    <string name="settings_back_new_media_instantly">নতুন মিডিয়া তাৎক্ষণিক ব্যাকআপ করুন</string>
+    <string name="settings_back_new_files_instantly">নতুন ফাইল তাৎক্ষণিক ব্যাকআপ করুন</string>
+    <string name="settings_backup_folders_title">ব্যাকআপ ফোল্ডার</string>
+    <string name="settings_group_display">প্রদর্শন</string>
+    <string name="settings_group_layout">লেআউট</string>
+    <string name="settings_group_content">কনটেন্ট</string>
+    <string name="settings_group_files">ফাইল</string>
+    <string name="settings_group_space">জায়গা</string>
+    <string name="settings_group_privacy">গোপনীয়তা</string>
+    <string name="settings_group_encryption">এনক্রিপশন</string>
+    <string name="settings_group_schedule">সময়সূচী</string>
+    <string name="settings_group_rules">নিয়ম</string>
+    <string name="settings_group_network">নেটওয়ার্ক</string>
+    <string name="settings_group_transfers">ট্রান্সফার</string>
+    <string name="settings_group_debugging">ডিবাগিং</string>
+    <string name="settings_folder_unreadable">ওই ফোল্ডারটি সরাসরি পড়া যাচ্ছে না</string>
+    <string name="settings_no_folders_selected">কোনো ফোল্ডার নির্বাচিত নেই, তাই ফোল্ডার ব্যাকআপ কিছুই করে না। Files থেকে হাতে আপলোড প্রভাবিত হয় না।</string>
+    <string name="settings_only_charging">শুধু চার্জিংয়ে</string>
+    <string name="settings_remove_backup_folder">ব্যাকআপ ফোল্ডার সরাবেন?</string>
+    <string name="settings_skip_files_larger_than">এর চেয়ে বড় ফাইল এড়িয়ে যান</string>
+    <string name="settings_uploads_photos_videos_soon">ছবি আর ভিডিও দেখা মাত্র আপলোড করে</string>
+    <string name="settings_uploads_new_files_soon">নতুন আর বদলানো ফাইল দেখা মাত্র আপলোড করে</string>
+    <string name="settings_wi_fi_only">শুধু Wi-Fi-এ ব্যাকআপ করুন</string>
+    <string name="settings_wi_fi_only_summary">স্বয়ংক্রিয় ব্যাকআপ আনমিটার্ড নেটওয়ার্কের জন্য অপেক্ষা করে</string>
+    <string name="settings_start_with_computer">কম্পিউটারের সাথে শুরু করুন</string>
+    <string name="settings_start_with_computer_summary">ট্রেতে খোলে যাতে ব্যাকআপ চালিয়ে যায়</string>
+    <string name="settings_auto_clear_trash">ট্র্যাশ স্বয়ংক্রিয় খালি করুন</string>
+    <string name="settings_cache_current_size">বর্তমানে %1$s</string>
+    <string name="settings_cache_limit">ক্যাশে সীমা</string>
+    <string name="settings_cached_previews_thumbnails_temporary">ক্যাশে থাকা প্রিভিউ, থাম্বনেইল আর অস্থায়ী ফাইল সরানো হবে। আপনার ফাইল আর ব্যাকআপ প্রভাবিত হবে না।</string>
+    <string name="settings_download_location">ডাউনলোডের অবস্থান</string>
+    <string name="settings_download_location_default">Downloads/SABBIR CLOUD</string>
+    <string name="settings_download_location_reset">ডাউনলোডের অবস্থান রিসেট করুন</string>
+    <string name="settings_free_up_subtitle">স্থানীয়ভাবে সংরক্ষিত ব্যাকআপ ফাইলের %1$s</string>
+    <string name="settings_free_up_none">কোনো ব্যাকআপ ফাইল স্থানীয় জায়গা নিচ্ছে না</string>
+    <string name="settings_free_up_space_started">পটভূমিতে জায়গা খালি করা হচ্ছে</string>
+    <string name="settings_free_up_space_title">%1$s খালি করবেন?</string>
+    <string name="settings_keep_folder_structure">ফোল্ডার কাঠামো রাখুন</string>
+    <string name="settings_keep_folder_structure_summary">ডাউনলোডের সময় আপনার SABBIR CLOUD ফোল্ডার আবার তৈরি করে। বন্ধ থাকলে ফাইল সরাসরি SABBIR CLOUD ফোল্ডারে সংরক্ষিত হয়।</string>
+    <string name="settings_auto_download">খোলার সময় স্বয়ংক্রিয় ডাউনলোড</string>
+    <string name="settings_auto_download_wifi_only">শুধু Wi-Fi-এ স্বয়ংক্রিয় ডাউনলোড</string>
+    <string name="settings_delete_after_upload">ব্যাকআপের পর স্থানীয় কপি মুছুন</string>
+    <string name="settings_delete_after_upload_summary">ফাইল চ্যানেলে সংরক্ষিত হয়ে হ্যাশ এখনো মিললে এই ডিভাইস থেকে ফাইলটি সরায়। অফলাইনে ব্যবহারযোগ্য ফাইল কখনো সরানো হয় না।</string>
+    <string name="settings_delete_after_upload_confirm">ব্যাকআপের পর স্থানীয় কপি মুছবেন?</string>
+    <string name="settings_delete_after_upload_turn_on">চালু করুন</string>
+    <string name="settings_gallery_previews_regenerated_browse">আপনি ব্রাউজ করার সময় গ্যালারি প্রিভিউ আবার তৈরি হবে। আপনার ফাইল প্রভাবিত হবে না।</string>
+    <string name="settings_local_copies_files_already">ইতিমধ্যে Telegram-এ ব্যাকআপ হওয়া ফাইলের স্থানীয় কপি এই ডিভাইস থেকে মুছে ফেলা হবে। সেগুলো আপনার Telegram চ্যানেলে থাকবে আর আবার ডাউনলোড করা যাবে।</string>
+    <string name="settings_app_lock">অ্যাপ লক</string>
+    <string name="settings_auto_lock">এর পর অটো-লক</string>
+    <string name="settings_back_encryption_key">এনক্রিপশন কী ব্যাকআপ করুন</string>
+    <string name="settings_block_screenshots">স্ক্রিনশট ব্লক করুন</string>
+    <string name="settings_block_screenshots_app_lock">অ্যাপ লক চালু থাকলে সবসময় চালু</string>
+    <string name="settings_change_passphrase">রিকভারি পাসফ্রেজ বদলান</string>
+    <string name="settings_change_passphrase_action">বদলান</string>
+    <string name="settings_confirm_removing_lock">লক সরানোর আগে আপনি নিজেই তা নিশ্চিত করুন</string>
+    <string name="settings_encrypt_thumbnails">থাম্বনেইল এনক্রিপ্ট করুন</string>
+    <string name="settings_encrypt_uploads">আপলোড এনক্রিপ্ট করুন</string>
+    <string name="settings_encryption_stays_off">পাসফ্রেজ সেট না করা পর্যন্ত এনক্রিপশন বন্ধ থাকে</string>
+    <string name="settings_enter_passphrase_used_backing">কী ব্যাকআপের সময় ব্যবহৃত পাসফ্রেজটি লিখুন।</string>
+    <string name="settings_files_sealed_leaving_device">এই ডিভাইস ছাড়ার আগে ফাইল সিল করা হয়। রিকভারি পাসফ্রেজ দরকার।</string>
+    <string name="settings_hides_app_screenshots_screen">স্ক্রিনশট, স্ক্রিন রেকর্ডিং আর সাম্প্রতিক অ্যাপ প্রিভিউ থেকে অ্যাপ লুকায়</string>
+    <string name="settings_hint_optional">ইঙ্গিত (ঐচ্ছিক)</string>
+    <string name="settings_key_backup_stored">কী ব্যাকআপ আপনার Telegram চ্যানেলে সংরক্ষিত আছে</string>
+    <string name="settings_no_key_backup_found">আপনার স্টোরেজ চ্যানেলে কোনো কী ব্যাকআপ পাওয়া যায়নি।</string>
+    <string name="settings_key_hint">ইঙ্গিত: %1$s</string>
+    <string name="settings_key_no_hint">এই ব্যাকআপের সাথে কোনো ইঙ্গিত সংরক্ষিত ছিল না।</string>
+    <string name="settings_no_recovery_passphrase">কোনো রিকভারি পাসফ্রেজ নেই</string>
+    <string name="settings_passphrase">পাসফ্রেজ</string>
+    <string name="settings_passphrase_min_length">কমপক্ষে %1$d অক্ষর</string>
+    <string name="settings_passphrases_do_not_match">পাসফ্রেজ মিলছে না</string>
+
+    <string name="settings_protects_cached_previews_device">ডিভাইস-only কী দিয়ে ক্যাশে থাকা প্রিভিউ সুরক্ষিত করে। পাসফ্রেজ দরকার নেই। গ্যালারি ধীর হয়।</string>
+    <string name="settings_looking_for_key_backup">এই ড্রাইভের কী ব্যাকআপ খোঁজা হচ্ছে…</string>
+    <string name="settings_key_backup_check_failed">কী ব্যাকআপ পরীক্ষা করা যায়নি। আবার চেষ্টা করতে ট্যাপ করুন।</string>
+    <string name="settings_key_on_device">এই ড্রাইভের কী ইতিমধ্যে এই ডিভাইসে আছে</string>
+    <string name="settings_repeat_passphrase">পাসফ্রেজ আবার লিখুন</string>
+    <string name="settings_require_fingerprint_screen_lock">ফিঙ্গারপ্রিন্ট অথবা স্ক্রিন লক বাধ্যতামূলক করুন</string>
+    <string name="settings_required_before_encrypt">আপলোড এনক্রিপ্ট করা যাওয়ার আগে দরকার</string>
+    <string name="settings_required_encryption_key_wrapped">এনক্রিপশনের জন্য দরকার। আপনার কী এই পাসফ্রেজ দিয়ে মুড়ে আপনার Telegram চ্যানেলে সংরক্ষিত হয়, যাতে আপনি নতুন ডিভাইসে ফাইল ফিরে পেতে পারেন। Telegram কখনো পাসফ্রেজ দেখে না।</string>
+    <string name="settings_restore_encryption_key">এনক্রিপশন কী পুনরুদ্ধার করুন</string>
+    <string name="settings_save_backup">ব্যাকআপ সংরক্ষণ করুন</string>
+    <string name="settings_set">সেট করুন</string>
+    <string name="settings_set_passphrase">রিকভারি পাসফ্রেজ সেট করুন</string>
+    <string name="settings_stored_unencrypted_never_put">এনক্রিপ্ট ছাড়া সংরক্ষিত। এখানে কখনো পাসফ্রেজ রাখবেন না।</string>
+    <string name="settings_turn_off_app_lock">অ্যাপ লক বন্ধ করুন</string>
+    <string name="settings_unlock_files_encrypted_earlier">এই ডিভাইসে অথবা অন্য ডিভাইসে আগের পাসফ্রেজ দিয়ে এনক্রিপ্ট করা ফাইল আনলক করুন</string>
+    <string name="settings_uploads_stay_unencrypted_set">একটি সেট না করা পর্যন্ত আপলোড এনক্রিপ্ট-ছাড়াই থাকে। এই ডিভাইসে ইতিমধ্যে এনক্রিপ্ট করা ফাইল তখনও কভার করা যায়।</string>
+    <string name="settings_nothing_to_remove">সরানোর কিছু নেই</string>
+    <string name="settings_archived_shortcut">আর্কাইভ শর্টকাট</string>
+    <string name="settings_compact_layout">কম্প্যাক্ট লেআউট</string>
+    <string name="settings_tighter_list_rows_without">আকার আর তারিখের লাইন ছাড়া ঘন তালিকা সারি</string>
+    <string name="settings_liquid_glass">লিকুইড গ্লাস</string>
+    <string name="settings_liquid_glass_summary">নেভিগেশন বার আর টুলবারে কাঁচের প্রভাব।</string>
+    <string name="settings_liquid_glass_battery_saver">ব্যাটারি সেভারে বন্ধ করুন</string>
+    <string name="settings_liquid_glass_battery_saver_summary">ব্যাটারি সেভার চালু থাকলে সলিড বার ব্যবহার করে।</string>
+    <string name="settings_gallery_grid_columns">গ্যালারি গ্রিড কলাম</string>
+    <string name="settings_gallery_grid_view">গ্যালারিতে গ্রিড ভিউ</string>
+    <string name="settings_grid_columns">ফাইল গ্রিড কলাম</string>
+    <string name="settings_grid_view">ফাইলে গ্রিড ভিউ</string>
+    <string name="settings_hidden_shortcut">লুকানো শর্টকাট</string>
+    <string name="settings_recent_files">সাম্প্রতিক ফাইল</string>
+    <string name="settings_recent_files_subtitle">হোম স্ক্রিনে সম্প্রতি যোগ করা ফাইল দেখায়</string>
+    <string name="settings_shows_archived_collection_home">হোম স্ক্রিনে আর্কাইভ করা সংগ্রহ দেখায়</string>
+    <string name="settings_shows_hidden_collection_home">হোম স্ক্রিনে লুকানো সংগ্রহ দেখায়</string>
+    <string name="settings_theme">থিম</string>
+    <string name="settings_app_icon">অ্যাপ আইকন</string>
+    <string name="settings_group_colors">রঙ</string>
+    <string name="settings_color_style">রঙের ধাঁচ</string>
+    <string name="settings_color_style_system">সিস্টেমের রঙ অনুসরণ করে</string>
+    <string name="settings_pure_black">খাঁটি কালো</string>
+    <string name="settings_pure_black_summary">ডার্ক মোডে কালো পটভূমি ব্যবহার করুন।</string>
+    <string name="settings_app_icon_note_android">কিছু লঞ্চার আইকন বদলালে হোম স্ক্রিন শর্টকাট সরিয়ে ফেলে।</string>
+    <string name="settings_app_icon_note_desktop">SABBIR CLOUD চলাকালীন উইন্ডো আর টাস্কবার আইকন বদলায়।</string>
+    <string name="settings_export_icon">আইকন এক্সপোর্ট করুন</string>
+    <string name="theme_dark">গাঢ়</string>
+    <string name="theme_light">হালকা</string>
+    <string name="theme_system">সিস্টেম অনুসরণ করুন</string>
+    <string name="settings_background_playback">পটভূমি প্লেব্যাক</string>
+    <string name="settings_resume_playback">প্লেব্যাক চালিয়ে যান</string>
+    <string name="settings_resume_playback_summary">ভিডিও আর অডিও যেখানে ছেড়েছিলেন সেখান থেকে চালিয়ে যান</string>
+    <string name="settings_play_videos_load_instead">আগে ডাউনলোড করার বদলে লোড হওয়ার সময় ভিডিও চালান</string>
+    <string name="settings_stream_downloading">ডাউনলোডের আগে স্ট্রিম করুন</string>
+    <string name="settings_backup_results">ব্যাকআপের ফলাফল</string>
+    <string name="settings_failures">ব্যর্থতা</string>
+    <string name="settings_debug_logging">ডিবাগ লগিং</string>
+    <string name="settings_share_debug_log">লগ শেয়ার করুন</string>
+    <string name="settings_share_debug_log_subtitle">বাগ রিপোর্টে যুক্ত করতে ডিবাগ লগ পাঠান</string>
+    <string name="settings_show_debug_log">লগ ফাইল দেখান</string>
+    <string name="settings_show_debug_log_subtitle">বাগ রিপোর্টে যুক্ত করতে ডিবাগ লগ খুলুন</string>
+    <string name="settings_debug_log_reveal_failed">লগ ফোল্ডার খোলা যায়নি</string>
+    <string name="settings_debug_log_empty">এখনো কিছু লগ হয়নি। সমস্যাটি আবার তৈরি করুন, তারপর লগ শেয়ার করুন।</string>
+    <string name="settings_link_previews">লিংক প্রিভিউ</string>
+    <string name="settings_link_previews_subtitle">Telegram সংরক্ষিত লিংকের শিরোনাম আর ছবি আনে</string>
+    <string name="settings_parallel_transfers">সমান্তরাল ট্রান্সফার</string>
+    <string name="settings_proxy">প্রক্সি</string>
+    <string name="settings_proxy_subtitle">Telegram ব্লক থাকলে সেখানে পৌঁছান</string>
+    <string name="settings_retry_attempts">আবার চেষ্টার সংখ্যা</string>
+    <string name="settings_transfers_wi_fi_only">শুধু Wi-Fi-এ ট্রান্সফার করুন</string>
+    <string name="settings_transfers_wi_fi_only_summary">সব আপলোড, ডাউনলোড আর ব্যাকআপে প্রযোজ্য</string>
+    <string name="exclusions_change_file">ফাইল বদলান</string>
+    <string name="exclusions_change_folder">ফোল্ডার বদলান</string>
+    <string name="exclusions_choose_file">ফাইল বেছে নিন</string>
+    <string name="exclusions_choose_folder">ফোল্ডার বেছে নিন</string>
+    <string name="exclusions_dot_names">ডট দিয়ে শুরু নাম</string>
+    <string name="exclusions_size_in_mb">MB-তে আকার</string>
+    <string name="exclusions_type_extension">এক্সটেনশন</string>
+    <string name="exclusions_type_file">ফাইল</string>
+    <string name="exclusions_type_folder">ফোল্ডার</string>
+    <string name="exclusions_type_hidden">লুকানো ফাইল</string>
+    <string name="exclusions_type_max_size">সর্বোচ্চ আকার</string>
+    <string name="exclusions_type_mime">ধরন</string>
+    <string name="exclusions_type_pattern">প্যাটার্ন</string>
+    <string name="settings_add_exclusion">বাদ যোগ করুন</string>
+    <string name="settings_choose_folder_device">এই ডিভাইসের যেকোনো ফোল্ডার বেছে নিন</string>
+    <string name="settings_drive_own_key">এই ড্রাইভের নিজের একটি কী আছে</string>
+    <string name="settings_excluded_files_folders_skipped">বাদ দেওয়া ফাইল আর ফোল্ডার স্বয়ংক্রিয় ব্যাকআপ এড়িয়ে যায়।</string>
+    <string name="settings_exclusion_remove_message">"%1$s" আবার ব্যাকআপে অন্তর্ভুক্ত হবে।</string>
+    <string name="settings_exclusions">বাদ দেওয়া</string>
+    <string name="settings_files_folders_skipped_backup">ব্যাকআপ এড়ানো ফাইল আর ফোল্ডার</string>
+    <string name="settings_item_lives_app_cloud">ওই আইটেমটি কোনো ডিভাইস পাথ ছাড়া অ্যাপ অথবা ক্লাউড প্রদানকারীতে থাকে। এর বদলে একটি প্যাটার্ন নিয়ম যোগ করুন।</string>
+    <string name="settings_no_exclusions">কোনো বাদ নেই</string>
+    <string name="settings_remove">সরান</string>
+
+    <string name="home_quick_backup">এখনই ব্যাকআপ করুন</string>
+    <string name="home_welcome_title">SABBIR CLOUD-এ স্বাগতম</string>
+    <string name="home_stat_backed_up">ব্যাকআপ হয়েছে</string>
+    <string name="home_stat_cloud_size">ক্লাউডের আকার</string>
+</resources>
