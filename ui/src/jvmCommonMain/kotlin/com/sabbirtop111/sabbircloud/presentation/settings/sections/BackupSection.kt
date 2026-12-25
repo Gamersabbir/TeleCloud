@@ -529,8 +529,8 @@ private fun intervalLabel(hours: Int): String =
 
 private val sizeLimitOptions = listOf(0, 100, 500, 1000, 2000, 4000)
 
-@Composable
 private val quietHourOptions: List<Int> = (0 until 24).map { it * 60 }
 
+@Composable
 private fun sizeLimitLabel(mb: Int): String =
     labelFor(Res.array.backup_size_limit_labels, sizeLimitOptions, mb) { "$it MB" }

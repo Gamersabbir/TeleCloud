@@ -2,7 +2,7 @@ package com.sabbirtop111.sabbircloud.presentation.storage
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.sabbirtop111.sabbircloud.core.telegram.ActiveChannel
+import com.sabbirtop111.sabbircloud.data.repository.ActiveChannel
 import com.sabbirtop111.sabbircloud.data.local.dao.FileDao
 import com.sabbirtop111.sabbircloud.data.mapper.toDomain
 import com.sabbirtop111.sabbircloud.domain.model.DriveFile
@@ -20,7 +20,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
-internal data class DuplicateGroup(
+data class DuplicateGroup(
     val files: List<DriveFile>,
     val totalBytes: Long
 )

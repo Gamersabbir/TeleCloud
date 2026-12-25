@@ -243,6 +243,7 @@ fun FilesScreen(
     var showMovePicker by remember { mutableStateOf(false) }
     var showCopyPicker by remember { mutableStateOf(false) }
     var showBulkRename by remember { mutableStateOf(false) }
+    val otherDrives by viewModel.otherDrives.collectAsStateWithLifecycle()
     var drivePickerMode by remember { mutableStateOf<String?>(null) }
     var iconTarget by remember { mutableStateOf<DriveFolder?>(null) }
     var showSelectionOverflow by remember { mutableStateOf(false) }
@@ -511,8 +512,6 @@ fun FilesScreen(
     var backgroundMenuAt by remember { mutableStateOf<Offset?>(null) }
     var screenOrigin by remember { mutableStateOf(Offset.Zero) }
     var contextCreatedSelection by remember { mutableStateOf(false) }
-
-    val otherDrives by viewModel.otherDrives.collectAsStateWithLifecycle()
 
     val canPaste by viewModel.canPaste.collectAsStateWithLifecycle()
     val pasteAction = MenuAction(
