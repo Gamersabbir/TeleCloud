@@ -225,7 +225,8 @@ object FileQueryBuilder {
         }
 
         spec.nameQuery?.takeIf { it.isNotBlank() }?.let {
-            where.append(" AND name LIKE ? ESCAPE '\\'")
+            where.append(" AND (name LIKE ? ESCAPE '\\' OR ocrText LIKE ? ESCAPE '\\')")
+            args.add("%${escapeLike(it)}%")
             args.add("%${escapeLike(it)}%")
         }
 

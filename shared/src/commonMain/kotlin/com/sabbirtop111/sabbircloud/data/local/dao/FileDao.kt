@@ -9,6 +9,7 @@ import androidx.room.RawQuery
 import androidx.room.RoomRawQuery
 import androidx.room.Update
 import com.sabbirtop111.sabbircloud.data.local.entity.AlbumSummary
+import com.sabbirtop111.sabbircloud.data.local.entity.DuplicateHash
 import com.sabbirtop111.sabbircloud.data.local.entity.DriveFileStates
 import com.sabbirtop111.sabbircloud.data.local.entity.FileEntity
 import com.sabbirtop111.sabbircloud.data.local.entity.FolderEntity
@@ -235,6 +236,64 @@ interface FileDao {
            WHERE trashedAt IS NULL AND chatId IS :chatId"""
     )
     fun observeHomeAggregates(chatId: Long?): Flow<HomeAggregates>
+
+    @Query(
+        """SELECT * FROM files
+           WHERE trashedAt IS NULL AND chatId IS :chatId
+           ORDER BY sizeBytes DESC
+           LIMIT :limit"""
+    )
+    fun observeLargest(chatId: Long?, limit: Int): Flow<List<FileEntity>>
+
+    @Query(
+        """SELECT contentHash AS contentHash, COUNT(*) AS copies, SUM(sizeBytes) AS totalBytes
+           FROM files
+           WHERE trashedAt IS NULL AND chatId IS :chatId AND contentHash IS NOT NULL
+           GROUP BY contentHash
+           HAVING COUNT(*) > 1
+           ORDER BY totalBytes DESC"""
+    )
+    fun observeDuplicateHashes(chatId: Long?): Flow<List<DuplicateHash>>
+
+    @Query(
+        """SELECT * FROM files
+           WHERE trashedAt IS NULL AND chatId IS :chatId AND contentHash = :hash
+           ORDER BY addedAt ASC"""
+    )
+    fun observeFilesByHash(chatId: Long?, hash: String): Flow<List<FileEntity>>
+
+    @Query(
+        """SELECT * FROM files
+           WHERE trashedAt IS NULL AND chatId IS :chatId AND contentHash = :hash
+           ORDER BY addedAt ASC"""
+    )
+    suspend fun filesByHash(chatId: Long?, hash: String): List<FileEntity>
+
+    @Query(
+        """SELECT * FROM files
+           WHERE trashedAt IS NULL AND chatId IS :chatId
+             AND createdAt < :dayStart
+             AND strftime('%m-%d', createdAt / 1000, 'unixepoch', 'localtime') = :monthDay
+           ORDER BY createdAt DESC
+           LIMIT :limit"""
+    )
+    fun observeOnThisDay(
+        chatId: Long?,
+        monthDay: String,
+        dayStart: Long,
+        limit: Int
+    ): Flow<List<FileEntity>>
+
+    @Query("UPDATE files SET ocrText = :text WHERE id = :id")
+    suspend fun setOcrText(id: String, text: String)
+
+    @Query(
+        """SELECT * FROM files
+           WHERE trashedAt IS NULL AND chatId IS :chatId
+             AND category = 'IMAGE' AND localPath IS NOT NULL AND ocrText IS NULL
+           ORDER BY addedAt ASC"""
+    )
+    suspend fun imagesWithoutOcrText(chatId: Long?): List<FileEntity>
 
     @Query("UPDATE files SET name = :name, nameKey = :nameKey, modifiedAt = :modifiedAt WHERE id = :id")
     suspend fun rename(id: String, name: String, nameKey: String, modifiedAt: Long)

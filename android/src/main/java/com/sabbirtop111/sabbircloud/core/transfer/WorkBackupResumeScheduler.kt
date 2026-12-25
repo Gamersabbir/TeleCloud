@@ -29,4 +29,17 @@ class WorkBackupResumeScheduler(
             request
         )
     }
+
+    override fun resumeAfterDelay(delayMs: Long) {
+        if (delayMs <= 0) return
+        val request = OneTimeWorkRequestBuilder<BackupResumeWorker>()
+            .setInitialDelay(delayMs, java.util.concurrent.TimeUnit.MILLISECONDS)
+            .build()
+
+        WorkManager.getInstance(context).enqueueUniqueWork(
+            BackupResumeWorker.UNIQUE_NAME + "_quiet",
+            ExistingWorkPolicy.REPLACE,
+            request
+        )
+    }
 }

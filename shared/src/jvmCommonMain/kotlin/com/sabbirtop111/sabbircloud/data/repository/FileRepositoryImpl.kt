@@ -454,6 +454,108 @@ class FileRepositoryImpl(
         }
     }
 
+    override suspend fun copyFilesToDrive(
+        ids: List<String>,
+        targetChatId: Long
+    ): AppResult<Int> {
+        val existingNames = fileDao.namesInFolder(null).toMutableList()
+        var copied = 0
+        var lastError: AppError? = null
+
+        for (source in rowsByIds(ids)) {
+            val remoteFileId = source.remoteFileId ?: continue
+            val name = FileNameUtils.uniqueName(source.name) { candidate ->
+                existingNames.any { it.equals(candidate, ignoreCase = true) }
+            }
+
+            val now = System.currentTimeMillis()
+            val copy = source.copy(
+                id = UUID.randomUUID().toString(),
+                folderId = null,
+                name = name,
+                chatId = targetChatId,
+                messageId = null,
+                remoteFileId = null,
+                remoteUniqueId = null,
+                backupState = BackupState.NONE,
+                localPath = null,
+                trashedAt = null,
+                preTrashFolderId = null,
+                addedAt = now,
+                modifiedAt = now
+            )
+
+            when (val result = copyRemote(copy, remoteFileId, targetChatId)) {
+                is AppResult.Success -> {
+                    fileDao.upsert(result.value)
+                    existingNames.add(name)
+                    copied++
+                }
+
+                is AppResult.Failure -> lastError = result.error
+            }
+        }
+
+        return if (copied == 0 && lastError != null) {
+            AppResult.Failure(lastError)
+        } else {
+            AppResult.Success(copied)
+        }
+    }
+
+    override suspend fun moveFilesToDrive(
+        ids: List<String>,
+        targetChatId: Long
+    ): AppResult<Int> {
+        val existingNames = fileDao.namesInFolder(null).toMutableList()
+        val movedIds = mutableListOf<String>()
+        var lastError: AppError? = null
+
+        for (source in rowsByIds(ids)) {
+            val remoteFileId = source.remoteFileId ?: continue
+            val name = FileNameUtils.uniqueName(source.name) { candidate ->
+                existingNames.any { it.equals(candidate, ignoreCase = true) }
+            }
+
+            val now = System.currentTimeMillis()
+            val copy = source.copy(
+                id = UUID.randomUUID().toString(),
+                folderId = null,
+                name = name,
+                chatId = targetChatId,
+                messageId = null,
+                remoteFileId = null,
+                remoteUniqueId = null,
+                backupState = BackupState.NONE,
+                localPath = null,
+                trashedAt = null,
+                preTrashFolderId = null,
+                addedAt = now,
+                modifiedAt = now
+            )
+
+            when (val result = copyRemote(copy, remoteFileId, targetChatId)) {
+                is AppResult.Success -> {
+                    fileDao.upsert(result.value)
+                    existingNames.add(name)
+                    movedIds.add(source.id)
+                }
+
+                is AppResult.Failure -> lastError = result.error
+            }
+        }
+
+        if (movedIds.isNotEmpty()) {
+            fileDao.moveToTrash(movedIds, System.currentTimeMillis())
+        }
+
+        return if (movedIds.isEmpty() && lastError != null) {
+            AppResult.Failure(lastError)
+        } else {
+            AppResult.Success(movedIds.size)
+        }
+    }
+
     private suspend fun copyRemote(
         copy: FileEntity,
         remoteFileId: String,

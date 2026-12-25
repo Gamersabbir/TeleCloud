@@ -81,4 +81,10 @@ sealed interface Route {
 
     @Serializable
     data object Proxy : Route
+
+    @Serializable
+    data object LargestFiles : Route
+
+    @Serializable
+    data object DuplicateFinder : Route
 }

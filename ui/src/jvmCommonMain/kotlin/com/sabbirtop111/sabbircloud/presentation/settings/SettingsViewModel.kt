@@ -3,6 +3,7 @@ package com.sabbirtop111.sabbircloud.presentation.settings
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.sabbirtop111.sabbircloud.core.common.AppError
+import com.sabbirtop111.sabbircloud.core.media.PhotoOcrIndexer
 import com.sabbirtop111.sabbircloud.core.common.AppResult
 import com.sabbirtop111.sabbircloud.core.files.DeleteConsentRequest
 import com.sabbirtop111.sabbircloud.core.files.SpaceCleanupScheduler
@@ -45,6 +46,7 @@ import com.sabbirtop111.sabbircloud.resources.message_thumbnails_cleared
 import com.sabbirtop111.sabbircloud.resources.message_wrong_passphrase
 import com.sabbirtop111.sabbircloud.resources.rebuild_locked_files
 import com.sabbirtop111.sabbircloud.resources.settings_debug_log_empty
+import com.sabbirtop111.sabbircloud.resources.photo_text_indexed
 import com.sabbirtop111.sabbircloud.resources.settings_free_up_none
 import com.sabbirtop111.sabbircloud.resources.settings_free_up_space_started
 import com.sabbirtop111.sabbircloud.resources.settings_nothing_to_remove
@@ -86,7 +88,8 @@ class SettingsViewModel(
     private val spaceCleanupScheduler: SpaceCleanupScheduler,
     private val transferRepository: TransferRepository,
     private val networkMonitor: NetworkMonitor,
-    private val powerMonitor: PowerMonitor
+    private val powerMonitor: PowerMonitor,
+    private val photoOcrIndexer: PhotoOcrIndexer
 ) : ViewModel() {
 
     private val user = MutableStateFlow<TelegramUser?>(null)
@@ -138,6 +141,13 @@ class SettingsViewModel(
         }
     }
 
+    fun indexPhotoText() {
+        viewModelScope.launch {
+            val count = photoOcrIndexer.indexPending()
+            _messages.tryEmit(UiText.Resource(Res.string.photo_text_indexed, count))
+        }
+    }
+
     fun update(transform: (UserPreferences) -> UserPreferences) {
         viewModelScope.launch {
             val previous = settingsRepository.preferences.first()
@@ -151,12 +161,17 @@ class SettingsViewModel(
             if (current.allowMeteredTransfers != previous.allowMeteredTransfers) {
                 transferScheduler.rekick(current.allowMeteredTransfers)
             } else if (current.backupChargingOnly != previous.backupChargingOnly ||
-                current.backupWifiOnly != previous.backupWifiOnly
+                current.backupWifiOnly != previous.backupWifiOnly ||
+                current.quietHoursEnabled != previous.quietHoursEnabled ||
+                current.quietStartMinutes != previous.quietStartMinutes ||
+                current.quietEndMinutes != previous.quietEndMinutes
             ) {
+                val now = java.util.Calendar.getInstance()
                 val hold = BackupGate.hold(
                     current,
                     networkMonitor.currentStatus(),
-                    powerMonitor.isCharging()
+                    powerMonitor.isCharging(),
+                    now.get(java.util.Calendar.HOUR_OF_DAY) * 60 + now.get(java.util.Calendar.MINUTE)
                 )
 
                 if (hold != null) transferRepository.requeueRunningBackups()

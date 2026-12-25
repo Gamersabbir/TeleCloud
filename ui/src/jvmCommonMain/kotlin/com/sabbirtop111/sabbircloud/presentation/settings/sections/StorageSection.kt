@@ -4,6 +4,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountTree
 import androidx.compose.material.icons.filled.AutoDelete
 import androidx.compose.material.icons.filled.CleaningServices
+import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material.icons.filled.DataUsage
+import androidx.compose.material.icons.filled.TextFields
 import androidx.compose.material.icons.filled.ClearAll
 import androidx.compose.material.icons.filled.Downloading
 import androidx.compose.material.icons.filled.FileDownload
@@ -25,6 +28,10 @@ import com.sabbirtop111.sabbircloud.presentation.platform.LocalDownloadLocationC
 import com.sabbirtop111.sabbircloud.presentation.platform.LocalFolderPicker
 import com.sabbirtop111.sabbircloud.presentation.platform.PickResult
 import com.sabbirtop111.sabbircloud.presentation.settings.SettingsClickRow
+import com.sabbirtop111.sabbircloud.resources.settings_index_photo_text_summary
+import com.sabbirtop111.sabbircloud.resources.settings_index_photo_text
+import com.sabbirtop111.sabbircloud.resources.duplicates_title
+import com.sabbirtop111.sabbircloud.resources.largest_files_title
 import com.sabbirtop111.sabbircloud.presentation.settings.SettingsGroup
 import com.sabbirtop111.sabbircloud.presentation.settings.SettingsSliderRow
 import com.sabbirtop111.sabbircloud.presentation.settings.SettingsSwitchRow
@@ -61,7 +68,9 @@ import org.jetbrains.compose.resources.stringResource
 internal fun StorageSection(
     state: SettingsUiState,
     viewModel: SettingsViewModel,
-    onClearCache: () -> Unit
+    onClearCache: () -> Unit,
+    onOpenLargestFiles: () -> Unit,
+    onOpenDuplicates: () -> Unit
 ) {
     val prefs = state.preferences
     val reclaimable by viewModel.reclaimableBytes.collectAsStateWithLifecycle()
@@ -153,6 +162,31 @@ internal fun StorageSection(
                 title = stringResource(Res.string.settings_download_location_reset),
                 subtitle = stringResource(Res.string.settings_download_location_default),
                 onClick = { viewModel.update { it.copy(downloadDirectory = null) } }
+            )
+        }
+
+        add {
+            SettingsClickRow(
+                icon = Icons.Filled.DataUsage,
+                title = stringResource(Res.string.largest_files_title),
+                onClick = onOpenLargestFiles
+            )
+        }
+
+        add {
+            SettingsClickRow(
+                icon = Icons.Filled.ContentCopy,
+                title = stringResource(Res.string.duplicates_title),
+                onClick = onOpenDuplicates
+            )
+        }
+
+        add {
+            SettingsClickRow(
+                icon = Icons.Filled.TextFields,
+                title = stringResource(Res.string.settings_index_photo_text),
+                subtitle = stringResource(Res.string.settings_index_photo_text_summary),
+                onClick = { viewModel.indexPhotoText() }
             )
         }
 

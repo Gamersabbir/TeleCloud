@@ -63,6 +63,7 @@ data class FileEntity(
     val addedAt: Long,
     val manifestExtra: String? = null,
     val remoteBase: String? = null
+    val ocrText: String? = null
 ) {
     @ColumnInfo(defaultValue = "")
     var nameKey: String = NameSortKey.of(name)

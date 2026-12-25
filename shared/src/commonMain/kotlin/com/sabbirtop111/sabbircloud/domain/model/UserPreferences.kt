@@ -80,4 +80,13 @@ data class UserPreferences(
     val proxyEnabled: Boolean = false,
     val activeProxyId: String = "",
     val stripPhotoLocation: Boolean = false
+,
+    val showOnThisDay: Boolean = true,
+    val quietHoursEnabled: Boolean = false,
+    val quietStartMinutes: Int = 23 * 60,
+    val quietEndMinutes: Int = 7 * 60,
+    val backupFolderFilters: Set<String> = emptySet()
 )
+
+val UserPreferences.backupFolderFiltersMap: Map<String, BackupFolderFilter>
+    get() = BackupFolderFilter.parse(backupFolderFilters)

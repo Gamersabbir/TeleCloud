@@ -109,6 +109,16 @@ class SettingsRepositoryImpl(
                 ?: defaults.deleteAfterUpload,
             stripPhotoLocation = this[PreferenceKeys.STRIP_PHOTO_LOCATION]
                 ?: defaults.stripPhotoLocation,
+            showOnThisDay = this[PreferenceKeys.SHOW_ON_THIS_DAY]
+                ?: defaults.showOnThisDay,
+            quietHoursEnabled = this[PreferenceKeys.QUIET_HOURS_ENABLED]
+                ?: defaults.quietHoursEnabled,
+            quietStartMinutes = this[PreferenceKeys.QUIET_START_MINUTES]
+                ?: defaults.quietStartMinutes,
+            quietEndMinutes = this[PreferenceKeys.QUIET_END_MINUTES]
+                ?: defaults.quietEndMinutes,
+            backupFolderFilters = this[PreferenceKeys.BACKUP_FOLDER_FILTERS]
+                ?: defaults.backupFolderFilters,
             encryptThumbnails = this[PreferenceKeys.ENCRYPT_THUMBNAILS]
                 ?: defaults.encryptThumbnails,
             folderOwnershipRepaired = this[PreferenceKeys.FOLDER_OWNERSHIP_REPAIRED]
@@ -234,6 +244,11 @@ class SettingsRepositoryImpl(
         this[PreferenceKeys.ENCRYPT_FILES] = prefs.encryptFiles
         this[PreferenceKeys.DELETE_AFTER_UPLOAD] = prefs.deleteAfterUpload
         this[PreferenceKeys.STRIP_PHOTO_LOCATION] = prefs.stripPhotoLocation
+        this[PreferenceKeys.SHOW_ON_THIS_DAY] = prefs.showOnThisDay
+        this[PreferenceKeys.QUIET_HOURS_ENABLED] = prefs.quietHoursEnabled
+        this[PreferenceKeys.QUIET_START_MINUTES] = prefs.quietStartMinutes
+        this[PreferenceKeys.QUIET_END_MINUTES] = prefs.quietEndMinutes
+        this[PreferenceKeys.BACKUP_FOLDER_FILTERS] = prefs.backupFolderFilters
         this[PreferenceKeys.ENCRYPT_THUMBNAILS] = prefs.encryptThumbnails
         this[PreferenceKeys.KEY_BACKUP_CREATED] = prefs.keyBackupCreated
         this[PreferenceKeys.FOLDER_OWNERSHIP_REPAIRED] = prefs.folderOwnershipRepaired

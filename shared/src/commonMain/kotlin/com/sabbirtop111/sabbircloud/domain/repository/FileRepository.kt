@@ -98,6 +98,12 @@ interface FileRepository {
      */
     suspend fun copyFiles(ids: List<String>, targetFolderId: String?): AppResult<Int>
 
+    /** Copies backed-up files into another drive's root; returns how many were copied. */
+    suspend fun copyFilesToDrive(ids: List<String>, targetChatId: Long): AppResult<Int>
+
+    /** Copies into another drive's root, then trashes the originals; returns how many moved. */
+    suspend fun moveFilesToDrive(ids: List<String>, targetChatId: Long): AppResult<Int>
+
     suspend fun moveFolder(id: String, targetParentId: String?): AppResult<Unit>
 
     suspend fun setFilesFavorite(ids: List<String>, favorite: Boolean)

@@ -24,6 +24,10 @@ import com.sabbirtop111.sabbircloud.resources.backup_folder_replace
 import com.sabbirtop111.sabbircloud.resources.backup_folder_replace_summary
 import com.sabbirtop111.sabbircloud.resources.backup_folder_when_changed
 import com.sabbirtop111.sabbircloud.resources.common_cancel
+import com.sabbirtop111.sabbircloud.resources.common_category_videos
+import com.sabbirtop111.sabbircloud.resources.common_category_photos
+import com.sabbirtop111.sabbircloud.resources.backup_folder_filter_all
+import com.sabbirtop111.sabbircloud.resources.backup_folder_filter
 import org.jetbrains.compose.resources.stringResource
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
@@ -33,7 +37,9 @@ internal fun BackupFolderDialog(
     replacing: Boolean,
     onSelectReplacing: (Boolean) -> Unit,
     onRemove: (() -> Unit)?,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
+    filterMode: String = "ALL",
+    onSelectFilterMode: (String) -> Unit = {}
 ) {
     GlassAlertDialog(
         onDismissRequest = onDismiss,
@@ -60,6 +66,36 @@ internal fun BackupFolderDialog(
                         summary = stringResource(Res.string.backup_folder_replace_summary),
                         selected = replacing,
                         onClick = { onSelectReplacing(true) }
+                    )
+
+                    Spacer(Modifier.height(16.dp))
+
+                    Text(
+                        text = stringResource(Res.string.backup_folder_filter),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+
+                    Spacer(Modifier.height(8.dp))
+                    ModeOption(
+                        label = stringResource(Res.string.backup_folder_filter_all),
+                        summary = "",
+                        selected = filterMode == "ALL",
+                        onClick = { onSelectFilterMode("ALL") }
+                    )
+
+                    ModeOption(
+                        label = stringResource(Res.string.common_category_photos),
+                        summary = "",
+                        selected = filterMode == "PHOTOS",
+                        onClick = { onSelectFilterMode("PHOTOS") }
+                    )
+
+                    ModeOption(
+                        label = stringResource(Res.string.common_category_videos),
+                        summary = "",
+                        selected = filterMode == "VIDEOS",
+                        onClick = { onSelectFilterMode("VIDEOS") }
                     )
 
                     if (onRemove != null) {

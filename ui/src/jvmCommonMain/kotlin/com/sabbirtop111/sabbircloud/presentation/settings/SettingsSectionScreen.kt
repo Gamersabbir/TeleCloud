@@ -73,6 +73,8 @@ fun SettingsSectionScreen(
     onBack: () -> Unit,
     onOpenExclusions: () -> Unit,
     onOpenProxy: () -> Unit,
+    onOpenLargestFiles: () -> Unit,
+    onOpenDuplicates: () -> Unit,
     onLoggedOut: () -> Unit,
     viewModel: SettingsViewModel = koinViewModel()
 ) {
@@ -164,7 +166,9 @@ fun SettingsSectionScreen(
                     SettingsSectionType.STORAGE -> StorageSection(
                         state = state,
                         viewModel = viewModel,
-                        onClearCache = { confirmClearCache = true }
+                        onClearCache = { confirmClearCache = true },
+                        onOpenLargestFiles = onOpenLargestFiles,
+                        onOpenDuplicates = onOpenDuplicates
                     )
 
                     SettingsSectionType.PERMISSIONS ->

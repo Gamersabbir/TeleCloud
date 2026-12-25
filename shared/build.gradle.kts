@@ -48,6 +48,10 @@ kotlin {
 
         named("androidMain") {
             dependsOn(jvmCommonMain)
+
+            dependencies {
+                implementation(libs.mlkit.text.recognition)
+            }
         }
 
         named("desktopMain") {
