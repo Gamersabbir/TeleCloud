@@ -1226,4 +1226,7 @@
     <string name="settings_index_photo_text">Index photo text</string>
     <string name="settings_index_photo_text_summary">Recognize text in photos so they can be found in search</string>
     <string name="photo_text_indexed">%1$d photos indexed</string>
+
+    <string name="permission_auto_start_title">Auto-start &amp; background running</string>
+    <string name="permission_auto_start_rationale">Keeps auto backup working after you close the app (needed on Oppo, Vivo and Xiaomi phones)</string>
 </resources>

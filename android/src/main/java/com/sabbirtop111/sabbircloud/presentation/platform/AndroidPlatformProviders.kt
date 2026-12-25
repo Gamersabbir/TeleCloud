@@ -24,6 +24,7 @@ import com.sabbirtop111.sabbircloud.R
 import com.sabbirtop111.sabbircloud.core.files.DocumentTreePaths
 import com.sabbirtop111.sabbircloud.core.files.StandardBackupFolder
 import com.sabbirtop111.sabbircloud.core.permissions.manifestPermission
+import com.sabbirtop111.sabbircloud.core.permissions.openAutoStartSettings
 import com.sabbirtop111.sabbircloud.core.permissions.openAllFilesAccess
 import com.sabbirtop111.sabbircloud.core.permissions.openAppSettings
 import com.sabbirtop111.sabbircloud.core.permissions.openBatteryOptimization
@@ -189,6 +190,7 @@ fun ProvidePlatformActions(content: @Composable () -> Unit) {
             override fun openAppSettings() = openAppSettings(context)
             override fun openAllFilesAccess() = openAllFilesAccess(context)
             override fun openBatteryOptimization() = openBatteryOptimization(context)
+            override fun openAutoStartSettings() = openAutoStartSettings(context)
         }
     }
 

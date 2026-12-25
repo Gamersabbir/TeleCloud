@@ -9,6 +9,8 @@ interface SystemScreens {
     fun openAllFilesAccess()
 
     fun openBatteryOptimization()
+
+    fun openAutoStartSettings()
 }
 
 val LocalSystemScreens = staticCompositionLocalOf<SystemScreens> {

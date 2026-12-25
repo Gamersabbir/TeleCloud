@@ -1,6 +1,7 @@
 package com.sabbirtop111.sabbircloud.presentation.settings
 
 import androidx.compose.runtime.Composable
+import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -13,7 +14,13 @@ import com.sabbirtop111.sabbircloud.core.permissions.AppPermission
 import com.sabbirtop111.sabbircloud.core.permissions.PermissionChecker
 import com.sabbirtop111.sabbircloud.presentation.platform.LocalPermissionRequester
 import com.sabbirtop111.sabbircloud.presentation.platform.LocalSystemScreens
+import com.sabbirtop111.sabbircloud.presentation.platform.LocalPlatformCapabilities
 import com.sabbirtop111.sabbircloud.presentation.settings.components.PermissionRow
+import com.sabbirtop111.sabbircloud.resources.Res
+import com.sabbirtop111.sabbircloud.resources.permission_auto_start_title
+import com.sabbirtop111.sabbircloud.resources.permission_auto_start_rationale
+import org.jetbrains.compose.resources.stringResource
+import com.sabbirtop111.sabbircloud.presentation.settings.SettingsClickRow
 
 /**
  * Falls back to the app's settings page once the system stops showing the dialog, the only way back
@@ -37,6 +44,7 @@ fun PermissionsSection(permissionChecker: PermissionChecker) {
 
     val permissionRequester = LocalPermissionRequester.current
     val systemScreens = LocalSystemScreens.current
+    val capabilities = LocalPlatformCapabilities.current
 
     SettingsGroup {
         AppPermission.entries.forEach { permission ->
@@ -61,4 +69,17 @@ fun PermissionsSection(permissionChecker: PermissionChecker) {
             }
         }
     }
+    if (capabilities.supportsBackupConditions) {
+        SettingsGroup {
+            add {
+                SettingsClickRow(
+                    icon = Icons.Filled.Bolt,
+                    title = stringResource(Res.string.permission_auto_start_title),
+                    subtitle = stringResource(Res.string.permission_auto_start_rationale),
+                    onClick = { systemScreens.openAutoStartSettings() }
+                )
+            }
+        }
+    }
+
 }
