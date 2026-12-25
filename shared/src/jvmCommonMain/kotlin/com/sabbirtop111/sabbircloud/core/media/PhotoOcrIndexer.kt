@@ -1,6 +1,6 @@
 package com.sabbirtop111.sabbircloud.core.media
 
-import com.sabbirtop111.sabbircloud.core.telegram.ActiveChannel
+import com.sabbirtop111.sabbircloud.data.repository.ActiveChannel
 import com.sabbirtop111.sabbircloud.data.local.dao.FileDao
 import kotlinx.coroutines.flow.first
 

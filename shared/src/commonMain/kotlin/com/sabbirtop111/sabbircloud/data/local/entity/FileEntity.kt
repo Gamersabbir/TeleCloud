@@ -62,7 +62,7 @@ data class FileEntity(
     val modifiedAt: Long,
     val addedAt: Long,
     val manifestExtra: String? = null,
-    val remoteBase: String? = null
+    val remoteBase: String? = null,
     val ocrText: String? = null
 ) {
     @ColumnInfo(defaultValue = "")

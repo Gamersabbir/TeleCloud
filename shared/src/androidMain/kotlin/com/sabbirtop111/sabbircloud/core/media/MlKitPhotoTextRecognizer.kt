@@ -55,8 +55,4 @@ class MlKitPhotoTextRecognizer : PhotoTextRecognizer {
 private suspend fun <T> Task<T>.awaitResult(): T = suspendCancellableCoroutine { continuation ->
     addOnSuccessListener { result -> continuation.resume(result) }
     addOnFailureListener { error -> continuation.resumeWithException(error) }
-    continuation.invokeOnCancellation {
-        @Suppress("UNUSED_EXPRESSION")
-        cancel()
-    }
 }
