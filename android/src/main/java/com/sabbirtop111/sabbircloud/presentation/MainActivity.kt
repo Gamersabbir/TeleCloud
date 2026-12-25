@@ -14,6 +14,7 @@ import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.ui.graphics.toArgb
 import androidx.core.content.IntentCompat
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.core.graphics.drawable.toDrawable
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.Lifecycle
@@ -29,6 +30,7 @@ import com.sabbirtop111.sabbircloud.presentation.platform.LauncherIconSwitcher
 import com.sabbirtop111.sabbircloud.presentation.platform.ProvidePlatformActions
 import com.sabbirtop111.sabbircloud.presentation.platform.ProvideTvFocus
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
@@ -104,6 +106,8 @@ class MainActivity : FragmentActivity() {
         pipController.onModeChanged(isInPictureInPictureMode)
     }
 
+    private var splashReady = false
+
     private val pendingShare: PendingShare by inject()
 
     private val notificationTarget = MutableStateFlow<NotificationTarget?>(null)
@@ -170,7 +174,13 @@ class MainActivity : FragmentActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        val splashScreen = installSplashScreen()
         super.onCreate(savedInstanceState)
+        splashScreen.setKeepOnScreenCondition { !splashReady }
+        lifecycleScope.launch {
+            delay(5_000L)
+            splashReady = true
+        }
         enableEdgeToEdge(
             statusBarStyle = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT),
             navigationBarStyle = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT)
@@ -192,7 +202,8 @@ class MainActivity : FragmentActivity() {
                     SabbirCloudApp(
                         pendingShare = pendingShare,
                         notificationTarget = notificationTarget.collectAsStateWithLifecycle().value,
-                        onTargetHandled = ::clearNotificationTarget
+                        onTargetHandled = ::clearNotificationTarget,
+                        onSplashReady = { splashReady = true }
                     )
                 }
             }

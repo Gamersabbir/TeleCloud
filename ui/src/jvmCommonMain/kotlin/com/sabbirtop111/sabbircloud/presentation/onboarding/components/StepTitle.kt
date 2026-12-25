@@ -1,5 +1,11 @@
 package com.sabbirtop111.sabbircloud.presentation.onboarding.components
 
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.sp
+import com.sabbirtop111.sabbircloud.presentation.theme.brandFontFamily
+
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -16,7 +22,7 @@ import com.sabbirtop111.sabbircloud.presentation.platform.LocalPlatformCapabilit
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-internal fun StepTitle(title: String, description: String) {
+internal fun StepTitle(title: String, description: String, brand: Boolean = false) {
     Column(
         modifier = Modifier
             .semantics(mergeDescendants = true) { heading() }
@@ -24,7 +30,11 @@ internal fun StepTitle(title: String, description: String) {
     ) {
         Text(
             text = title,
-            style = MaterialTheme.typography.displaySmallEmphasized,
+            style = MaterialTheme.typography.displaySmallEmphasized.copy(
+                fontFamily = if (brand) brandFontFamily() else FontFamily.Default,
+                fontWeight = if (brand) FontWeight.Black else null,
+                letterSpacing = if (brand) (-0.5).sp else TextUnit.Unspecified
+            ),
             color = MaterialTheme.colorScheme.onSurface
         )
         Spacer(Modifier.height(12.dp))

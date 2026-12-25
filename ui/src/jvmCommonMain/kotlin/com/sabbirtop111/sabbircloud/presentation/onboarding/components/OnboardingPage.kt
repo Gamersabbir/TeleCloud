@@ -19,6 +19,7 @@ internal fun OnboardingPage(
     iconPainter: Painter? = null,
     title: String,
     description: String,
+    brandTitle: Boolean = false,
     content: @Composable ColumnScope.() -> Unit
 ) {
     Column(
@@ -28,7 +29,7 @@ internal fun OnboardingPage(
     ) {
         HeroShape(icon = icon, iconPainter = iconPainter)
         Spacer(Modifier.height(24.dp))
-        StepTitle(title = title, description = description)
+        StepTitle(title = title, description = description, brand = brandTitle)
         Spacer(Modifier.height(28.dp))
         content()
     }

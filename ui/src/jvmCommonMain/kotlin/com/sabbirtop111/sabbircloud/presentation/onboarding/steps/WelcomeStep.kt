@@ -16,7 +16,8 @@ internal fun WelcomeStep(onContinue: () -> Unit) {
     OnboardingPage(
         iconPainter = painterResource(Res.drawable.ic_launcher_monochrome),
         title = stringResource(Res.string.app_name),
-        description = stringResource(Res.string.onboarding_files_live_own_private)
+        description = stringResource(Res.string.onboarding_files_live_own_private),
+        brandTitle = true
     ) {
         BigButton(label = stringResource(Res.string.onboarding_get_started), onClick = onContinue)
     }

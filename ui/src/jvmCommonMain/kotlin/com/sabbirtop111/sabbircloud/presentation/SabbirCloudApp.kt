@@ -53,6 +53,7 @@ fun SabbirCloudApp(
     pendingShare: PendingShare,
     notificationTarget: NotificationTarget? = null,
     onTargetHandled: () -> Unit = {},
+    onSplashReady: () -> Unit = {},
     viewModel: AppViewModel = koinViewModel()
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -80,6 +81,9 @@ fun SabbirCloudApp(
     val pendingUpdate by viewModel.pendingUpdate.collectAsStateWithLifecycle()
     val forcedUpdate by viewModel.forcedUpdate.collectAsStateWithLifecycle()
     val forcedRelease = forcedUpdate?.takeIf { state.onboardingComplete }
+    SideEffect {
+        if (!state.loading) onSplashReady()
+    }
     val sessionBroken by viewModel.sessionBroken.collectAsStateWithLifecycle()
     val sessionRevoked by viewModel.sessionRevoked.collectAsStateWithLifecycle()
     val damagedUploadNames by viewModel.damagedUploadNames.collectAsStateWithLifecycle()
