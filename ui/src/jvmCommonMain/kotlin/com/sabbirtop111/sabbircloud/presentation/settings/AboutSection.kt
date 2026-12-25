@@ -44,6 +44,10 @@ import com.sabbirtop111.sabbircloud.resources.about_tagline
 import com.sabbirtop111.sabbircloud.resources.about_telegram
 import com.sabbirtop111.sabbircloud.resources.about_telegram_summary
 import com.sabbirtop111.sabbircloud.resources.about_update_ready
+import com.sabbirtop111.sabbircloud.resources.about_discord
+import com.sabbirtop111.sabbircloud.resources.about_discord_summary
+import com.sabbirtop111.sabbircloud.resources.about_website
+import com.sabbirtop111.sabbircloud.resources.about_website_summary
 import com.sabbirtop111.sabbircloud.resources.about_version
 import com.sabbirtop111.sabbircloud.resources.app_name
 import com.sabbirtop111.sabbircloud.core.update.AppLinks
