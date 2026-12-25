@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Backup
+import androidx.compose.material.icons.filled.LocationOff
 import androidx.compose.material.icons.filled.BatteryChargingFull
 import androidx.compose.material.icons.filled.Block
 import androidx.compose.material.icons.filled.Bolt
@@ -58,6 +59,8 @@ import com.sabbirtop111.sabbircloud.resources.settings_backup_folders_title
 import com.sabbirtop111.sabbircloud.resources.settings_backup_interval
 import com.sabbirtop111.sabbircloud.resources.settings_choose_folder_device
 import com.sabbirtop111.sabbircloud.resources.settings_delete_after_upload
+import com.sabbirtop111.sabbircloud.resources.settings_strip_location_title
+import com.sabbirtop111.sabbircloud.resources.settings_strip_location_summary
 import com.sabbirtop111.sabbircloud.resources.settings_delete_after_upload_confirm
 import com.sabbirtop111.sabbircloud.resources.settings_delete_after_upload_summary
 import com.sabbirtop111.sabbircloud.resources.settings_delete_after_upload_turn_on
@@ -304,6 +307,18 @@ internal fun BackupSection(
                     } else {
                         viewModel.update { it.copy(deleteAfterUpload = false) }
                     }
+                }
+            )
+        }
+
+        add {
+            SettingsSwitchRow(
+                icon = Icons.Filled.LocationOff,
+                title = stringResource(Res.string.settings_strip_location_title),
+                subtitle = stringResource(Res.string.settings_strip_location_summary),
+                checked = prefs.stripPhotoLocation,
+                onChange = { value ->
+                    viewModel.update { it.copy(stripPhotoLocation = value) }
                 }
             )
         }

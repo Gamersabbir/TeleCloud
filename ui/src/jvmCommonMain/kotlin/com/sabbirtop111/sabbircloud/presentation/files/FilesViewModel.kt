@@ -12,6 +12,8 @@ import com.sabbirtop111.sabbircloud.core.files.FileImporter
 import com.sabbirtop111.sabbircloud.core.files.ImportSource
 import com.sabbirtop111.sabbircloud.core.files.ImportedFile
 import com.sabbirtop111.sabbircloud.core.files.MergedFolders
+import com.sabbirtop111.sabbircloud.core.files.FolderZipper
+import com.sabbirtop111.sabbircloud.core.files.ZipItem
 import com.sabbirtop111.sabbircloud.core.files.MimeTypes
 import com.sabbirtop111.sabbircloud.core.files.PendingShare
 import com.sabbirtop111.sabbircloud.domain.model.DriveFile
@@ -52,7 +54,14 @@ import com.sabbirtop111.sabbircloud.resources.files_import_uploading_duplicates
 import com.sabbirtop111.sabbircloud.resources.files_import_uploading_failed
 import com.sabbirtop111.sabbircloud.resources.files_import_uploading_restored
 import com.sabbirtop111.sabbircloud.resources.files_kept_offline_copies
+import com.sabbirtop111.sabbircloud.resources.common_undo
 import com.sabbirtop111.sabbircloud.resources.files_moving_to_trash
+import com.sabbirtop111.sabbircloud.resources.files_download_zip
+import com.sabbirtop111.sabbircloud.resources.files_zip_done
+import com.sabbirtop111.sabbircloud.resources.files_zip_done_skipped
+import com.sabbirtop111.sabbircloud.resources.files_zip_empty
+import com.sabbirtop111.sabbircloud.resources.files_zipping
+import com.sabbirtop111.sabbircloud.resources.trash_restored
 import com.sabbirtop111.sabbircloud.resources.files_queued_for_download
 import com.sabbirtop111.sabbircloud.resources.files_queued_for_upload
 import com.sabbirtop111.sabbircloud.resources.files_queued_partial
@@ -108,7 +117,8 @@ class FilesViewModel(
     private val makeAvailableOffline: MakeAvailableOfflineUseCase,
     private val clipboard: FileClipboard,
     private val notices: UserNotices,
-    private val mergedFolders: MergedFolders
+    private val mergedFolders: MergedFolders,
+    private val folderZipper: FolderZipper
 ) : ViewModel() {
 
     private val folderId: String? = savedStateHandle.toRoute<Route.Files>().folderId
@@ -479,7 +489,22 @@ class FilesViewModel(
             }
 
             _working.value = null
-            _messages.tryEmit(UiText.Resource(Res.string.message_moved_to_trash_count, total))
+            _messages.tryEmit(
+                UiText.Resource(
+                    Res.string.message_moved_to_trash_count,
+                    total,
+                    actionLabel = Res.string.common_undo,
+                    onAction = { restoreTrashed(ids, folderIds, total) }
+                )
+            )
+        }
+    }
+
+    private fun restoreTrashed(fileIds: List<String>, folderIds: List<String>, total: Int) {
+        viewModelScope.launch {
+            if (fileIds.isNotEmpty()) trashRepository.restoreFiles(fileIds)
+            folderIds.forEach { trashRepository.restoreFolder(it) }
+            _messages.tryEmit(UiText.Resource(Res.string.trash_restored, total))
         }
     }
 
@@ -530,6 +555,102 @@ class FilesViewModel(
                 }
             )
         }
+    }
+
+    fun downloadSelectedAsZip() {
+        val fileIds = selection.value.toList()
+        val folderIds = folderSelection.value.toList()
+        if (fileIds.isEmpty() && folderIds.isEmpty()) return
+        clearSelection()
+
+        viewModelScope.launch {
+            val items = mutableListOf<ZipItem>()
+            val used = mutableSetOf<String>()
+
+            fun uniqueEntry(name: String): String {
+                var candidate = name
+                var counter = 1
+                while (!used.add(candidate)) {
+                    val dot = name.lastIndexOf('.')
+                    candidate = if (dot > 0) {
+                        "${name.substring(0, dot)} (${counter++})${name.substring(dot)}"
+                    } else {
+                        "$name (${counter++})"
+                    }
+                }
+                return candidate
+            }
+
+            fileIds.forEach { id ->
+                val file = fileRepository.getFile(id) ?: return@forEach
+                items += ZipItem(uniqueEntry(file.name), file)
+            }
+
+            var firstFolderName: String? = null
+            val chainCache = mutableMapOf<String, List<com.sabbirtop111.sabbircloud.domain.model.DriveFolder>>()
+            for (folderId in folderIds) {
+                val folder = fileRepository.getFolder(folderId) ?: continue
+                if (firstFolderName == null) firstFolderName = folder.name
+                val rootPath = fileRepository.observeFolderPath(folderId).first()
+                chainCache[folderId] = rootPath
+                val prefix = rootPath.joinToString("/") { it.name }
+                val ids = fileRepository.fileIdsInTree(folderId)
+                val files = fileRepository.getFiles(ids)
+                for (file in files) {
+                    items += ZipItem(uniqueEntry("$prefix/${relativeName(file, folderId, chainCache)}"), file)
+                }
+            }
+
+            if (items.isEmpty()) {
+                _messages.tryEmit(UiText.Resource(Res.string.files_zip_empty))
+                return@launch
+            }
+
+            val zipName = if (folderIds.size == 1 && fileIds.isEmpty()) {
+                "${firstFolderName ?: "SABBIR CLOUD"}.zip"
+            } else {
+                "SABBIR CLOUD.zip"
+            }
+
+            _working.value = UiText.Resource(Res.string.files_zipping, 0, items.size)
+            val outcome = folderZipper.zip(items, zipName) { done, total ->
+                _working.value = UiText.Resource(Res.string.files_zipping, done, total)
+            }
+            _working.value = null
+
+            val savedAs = outcome.savedAs
+            when {
+                savedAs == null ->
+                    _messages.tryEmit(UiText.Resource(Res.string.files_zip_empty))
+
+                outcome.skipped > 0 ->
+                    _messages.tryEmit(
+                        UiText.Resource(Res.string.files_zip_done_skipped, savedAs, outcome.skipped)
+                    )
+
+                else ->
+                    _messages.tryEmit(UiText.Resource(Res.string.files_zip_done, savedAs))
+            }
+        }
+    }
+
+    private suspend fun relativeName(
+        file: com.sabbirtop111.sabbircloud.domain.model.DriveFile,
+        rootFolderId: String,
+        cache: MutableMap<String, List<com.sabbirtop111.sabbircloud.domain.model.DriveFolder>>
+    ): String {
+        val parentId = file.folderId
+        if (parentId == null || parentId == rootFolderId) return file.name
+        val chain = cache[parentId]
+            ?: fileRepository.observeFolderPath(parentId).first()
+                .also { cache[parentId] = it }
+        val rootIndex = chain.indexOfFirst { it.id == rootFolderId }
+        val dirs = if (rootIndex >= 0) {
+            chain.drop(rootIndex + 1).map { it.name }
+        } else {
+            chain.map { it.name }
+        }
+        return (dirs + file.name).joinToString("/")
     }
 
     fun setSelectedAvailableOffline(available: Boolean) {

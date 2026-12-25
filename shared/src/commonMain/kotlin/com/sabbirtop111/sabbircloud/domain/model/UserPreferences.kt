@@ -78,5 +78,6 @@ data class UserPreferences(
     val skippedUpdateVersion: String = "",
 
     val proxyEnabled: Boolean = false,
-    val activeProxyId: String = ""
+    val activeProxyId: String = "",
+    val stripPhotoLocation: Boolean = false
 )

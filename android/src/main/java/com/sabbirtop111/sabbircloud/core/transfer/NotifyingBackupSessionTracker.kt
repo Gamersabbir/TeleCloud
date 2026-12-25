@@ -3,6 +3,7 @@ package com.sabbirtop111.sabbircloud.core.transfer
 import android.content.Context
 import com.sabbirtop111.sabbircloud.R
 import com.sabbirtop111.sabbircloud.core.common.AppNotifications
+import com.sabbirtop111.sabbircloud.core.widget.BackupWidgetProvider
 import com.sabbirtop111.sabbircloud.data.local.dao.BackupDao
 import com.sabbirtop111.sabbircloud.data.local.dao.TransferDao
 import com.sabbirtop111.sabbircloud.data.local.entity.BackupSessionEntity
@@ -19,6 +20,7 @@ class NotifyingBackupSessionTracker(
 ) : CountingBackupSessionTracker(transferDao, backupDao) {
 
     override suspend fun onSessionSettled(session: BackupSessionEntity, counts: BackupSessionCounts) {
+        BackupWidgetProvider.updateAll(context)
         val prefs = settingsRepository.preferences.first()
         val failed = counts.failedFiles > 0
         if (!prefs.backupNotifications && !(failed && prefs.failureNotifications)) return

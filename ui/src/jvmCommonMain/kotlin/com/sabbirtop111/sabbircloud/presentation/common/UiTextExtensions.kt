@@ -18,3 +18,13 @@ suspend fun UiText.load(): String = when (this) {
     is UiText.Resource -> getString(resource, *args)
     is UiText.PluralResource -> getPluralString(resource, quantity, *args)
 }
+
+suspend fun UiText.loadActionLabel(): String? = when (this) {
+    is UiText.Resource -> actionLabel?.let { getString(it) }
+    else -> null
+}
+
+fun UiText.actionCallback(): (() -> Unit)? = when (this) {
+    is UiText.Resource -> if (actionLabel != null) onAction else null
+    else -> null
+}

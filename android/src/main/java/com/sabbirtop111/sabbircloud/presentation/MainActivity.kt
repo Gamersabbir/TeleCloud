@@ -29,6 +29,8 @@ import com.sabbirtop111.sabbircloud.core.common.NotificationTarget
 import com.sabbirtop111.sabbircloud.core.files.PendingShare
 import com.sabbirtop111.sabbircloud.core.media.PipController
 import com.sabbirtop111.sabbircloud.domain.repository.SettingsRepository
+import com.sabbirtop111.sabbircloud.domain.model.BackupTrigger
+import com.sabbirtop111.sabbircloud.domain.repository.BackupRepository
 import com.sabbirtop111.sabbircloud.presentation.platform.LauncherIconSwitcher
 import com.sabbirtop111.sabbircloud.presentation.platform.ProvidePlatformActions
 import com.sabbirtop111.sabbircloud.presentation.platform.ProvideTvFocus
@@ -45,6 +47,7 @@ import org.koin.android.ext.android.inject
 class MainActivity : FragmentActivity() {
 
     private val settingsRepository: SettingsRepository by inject()
+    private val backupRepository: BackupRepository by inject()
     private val pipController: PipController by inject()
 
     /**
@@ -122,6 +125,12 @@ class MainActivity : FragmentActivity() {
     }
 
     private fun handleIntent(intent: Intent?) {
+        if (intent?.action == AppNotifications.ACTION_BACKUP_NOW) {
+            lifecycleScope.launch {
+                runCatching { backupRepository.startBackup(BackupTrigger.MANUAL) }
+            }
+        }
+
         val shared = sharedUris(intent)
         val sharedText = intent?.takeIf { it.action == Intent.ACTION_SEND }
             ?.getStringExtra(Intent.EXTRA_TEXT)
@@ -130,6 +139,9 @@ class MainActivity : FragmentActivity() {
         pendingShare.offerText(sharedText)
 
         notificationTarget.value = when {
+            intent?.action == AppNotifications.ACTION_BACKUP_NOW ->
+                NotificationTarget(AppNotifications.DESTINATION_HOME)
+
             shared.isNotEmpty() -> NotificationTarget(AppNotifications.DESTINATION_FILES)
             !sharedText.isNullOrBlank() -> NotificationTarget(AppNotifications.DESTINATION_NOTE)
             else -> targetOf(intent)

@@ -12,6 +12,7 @@ import com.sabbirtop111.sabbircloud.core.files.LocalCopyDeleter
 import com.sabbirtop111.sabbircloud.core.files.OnlineOnlyFile
 import com.sabbirtop111.sabbircloud.core.files.PartialDownload
 import com.sabbirtop111.sabbircloud.core.media.ThumbnailStore
+import com.sabbirtop111.sabbircloud.core.media.JpegLocationStripper
 import com.sabbirtop111.sabbircloud.core.publish.PublishScheduler
 import com.sabbirtop111.sabbircloud.core.telegram.TelegramClient
 import com.sabbirtop111.sabbircloud.core.telegram.TelegramDownloadEvent
@@ -249,6 +250,14 @@ class TransferExecutor(
             }
             stagingFile = staging
             staging.absolutePath to "${entity.id}.tde"
+        } else if (prefs.stripPhotoLocation) {
+            val stripped = File(stagingDir(), "${entity.id}.stripped.jpg")
+            if (JpegLocationStripper.strip(sourceFile, stripped)) {
+                stagingFile = stripped
+                stripped.absolutePath to entity.name
+            } else {
+                sourceFile.absolutePath to entity.name
+            }
         } else {
             sourceFile.absolutePath to entity.name
         }
