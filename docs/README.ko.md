@@ -2,9 +2,9 @@
 
 <div align="center">
 
-<img src="../android/src/main/res/mipmap-xxxhdpi/ic_launcher.webp" width="120" alt="TeleDrive 아이콘">
+<img src="../android/src/main/res/mipmap-xxxhdpi/ic_launcher.webp" width="120" alt="SABBIR-Cloud 아이콘">
 
-# TeleDrive
+# SABBIR-Cloud
 
 비공개 Telegram 채널을 저장소로 사용해 파일을 백업하고 탐색하세요.
 
@@ -14,11 +14,9 @@
 [![macOS](https://img.shields.io/badge/macOS-Apple%20Silicon-111111?style=for-the-badge&logo=apple&logoColor=white)](#요구-사항)
 [![Kotlin](https://img.shields.io/badge/Kotlin-2.5-7F52FF?style=for-the-badge&logo=kotlin&logoColor=white)](https://kotlinlang.org)
 [![Compose](https://img.shields.io/badge/Compose%20Multiplatform-Material%203-4285F4?style=for-the-badge&logo=jetpackcompose&logoColor=white)](https://www.jetbrains.com/compose-multiplatform/)
-[![Release](https://img.shields.io/github/v/release/Mahmud0808/TeleDrive?style=for-the-badge&logo=github&logoColor=white&color=1F883D)](https://github.com/Mahmud0808/TeleDrive/releases/latest)
-[![Downloads](https://img.shields.io/github/downloads/Mahmud0808/TeleDrive/total?style=for-the-badge&logo=github&logoColor=white&color=D97706)](https://github.com/Mahmud0808/TeleDrive/releases)
+[![Release](https://img.shields.io/github/v/release/Gamersabbir/TeleCloud?style=for-the-badge&logo=github&logoColor=white&color=1F883D)](https://github.com/Gamersabbir/TeleCloud/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/Gamersabbir/TeleCloud/total?style=for-the-badge&logo=github&logoColor=white&color=D97706)](https://github.com/Gamersabbir/TeleCloud/releases)
 [![License](https://img.shields.io/badge/license-Apache%202.0-6750A4?style=for-the-badge&logo=apache&logoColor=white)](../LICENSE)
-<br><br>
-<a href="https://www.buymeacoffee.com/DrDisagree"><img src="https://raw.githubusercontent.com/Mahmud0808/ColorBlendr/master/.github/resources/bmc-button.png" width="30%" alt="Buy me a coffee" /></a>
 </div>
 
 ---
@@ -36,8 +34,8 @@
 
 ## 소개
 
-TeleDrive는 내 계정의 비공개 Telegram 채널에 파일을 저장합니다.
-TeleDrive 서버도 없고, 따로 만들어야 하는 계정도 없습니다. 앱은 기기에 색인을
+SABBIR-Cloud는 내 계정의 비공개 Telegram 채널에 파일을 저장합니다.
+SABBIR-Cloud 서버도 없고, 따로 만들어야 하는 계정도 없습니다. 앱은 기기에 색인을
 유지하므로 탐색과 검색이 빠르고 오프라인에서도 동작합니다.
 
 하나의 Compose Multiplatform 코드베이스로 Android 앱과 Windows, Linux x86_64,
@@ -68,10 +66,10 @@ macOS 데스크톱 앱을 만듭니다. 모두 저장 엔진, 암호화, 전송,
 
 ### Windows
 
-[릴리스 페이지](../../../releases)에서 `TeleDrive-<version>.msi` / `TeleDrive-<version>.exe`를 다운로드하여
+[릴리스 페이지](../../../releases)에서 `SABBIR-Cloud-<version>.msi` / `SABBIR-Cloud-<version>.exe`를 다운로드하여
 실행하세요. 관리자 권한 요청 없이 사용자별로 설치되고, 시작 메뉴와 바탕 화면
 바로가기를 추가하며, Windows 설정에서 제거할 수 있습니다. 세션과 설정은
-`%APPDATA%\TeleDrive`에 저장되며 다시 설치해도 유지됩니다.
+`%APPDATA%\SABBIR-Cloud`에 저장되며 다시 설치해도 유지됩니다.
 
 ### Linux (x86_64)
 
@@ -80,41 +78,41 @@ macOS 데스크톱 앱을 만듭니다. 모두 저장 엔진, 암호화, 전송,
 
 **AppImage** (2022년 이후의 대부분 배포판)
 
-1. `TeleDrive-<version>-x86_64.AppImage`를 다운로드합니다.
+1. `SABBIR-Cloud-<version>-x86_64.AppImage`를 다운로드합니다.
 2. 실행 권한을 줍니다: 마우스 오른쪽 클릭 → **속성** → **프로그램으로 파일 실행
-   허용**, 또는 `chmod +x TeleDrive-<version>-x86_64.AppImage`.
+   허용**, 또는 `chmod +x SABBIR-Cloud-<version>-x86_64.AppImage`.
 3. 더블 클릭합니다.
 
 **.deb** (Ubuntu 24.04, Debian 13 이상)
 
 ```bash
-sudo apt install ./teledrive_<version>_amd64.deb
+sudo apt install ./sabbircloud_<version>_amd64.deb
 ```
 
 **.rpm** (Fedora)
 
 ```bash
-sudo dnf install ./teledrive-<version>.x86_64.rpm
+sudo dnf install ./sabbircloud-<version>.x86_64.rpm
 ```
 
-그런 다음 애플리케이션 메뉴에서 TeleDrive를 여세요.
+그런 다음 애플리케이션 메뉴에서 SABBIR-Cloud를 여세요.
 
-세션과 설정은 `~/.local/share/TeleDrive`에 저장됩니다.
+세션과 설정은 `~/.local/share/SABBIR-Cloud`에 저장됩니다.
 
 ### macOS (Apple Silicon)
 
-[릴리스 페이지](../../../releases)에서 `TeleDrive-<version>.dmg`를 다운로드하여
-열고 TeleDrive를 응용 프로그램으로 드래그하세요. TeleDrive가 사용하는 Telegram
+[릴리스 페이지](../../../releases)에서 `SABBIR-Cloud-<version>.dmg`를 다운로드하여
+열고 SABBIR-Cloud를 응용 프로그램으로 드래그하세요. SABBIR-Cloud가 사용하는 Telegram
 네이티브 라이브러리에 Intel Mac 빌드가 없어서 Apple Silicon 전용입니다.
 
 앱이 Apple Developer ID로 서명되지 않아 처음 실행할 때 Gatekeeper가 차단합니다.
 격리 플래그를 한 번 지우면 그 후로는 정상적으로 열립니다:
 
 ```bash
-xattr -dr com.apple.quarantine /Applications/TeleDrive.app
+xattr -dr com.apple.quarantine /Applications/SABBIR-Cloud.app
 ```
 
-세션과 설정은 `~/Library/Application Support/TeleDrive`에 저장됩니다.
+세션과 설정은 `~/Library/Application Support/SABBIR-Cloud`에 저장됩니다.
 
 미디어 미리보기는 바로 동작합니다. Windows 빌드처럼 앱에 자체 libVLC가 포함되어
 있어 따로 설치할 것이 없습니다. 불러오기에 실패하면 `/Applications`의 VLC를
@@ -128,11 +126,11 @@ xattr -dr com.apple.quarantine /Applications/TeleDrive.app
 
 | APK | 이럴 때 사용 |
 | --- | --- |
-| `TeleDrive-<version>-arm64-v8a-release.apk` | 최근 몇 년간 나온 거의 모든 휴대전화 |
-| `TeleDrive-<version>-armeabi-v7a-release.apk` | 오래된 32비트 기기 |
-| `TeleDrive-<version>-x86_64-release.apk` | 64비트 에뮬레이터와 x86 크롬북 |
-| `TeleDrive-<version>-x86-release.apk` | 32비트 x86, 오래된 에뮬레이터 외에는 드묾 |
-| `TeleDrive-<version>-universal-release.apk` | 잘 모르겠거나 특이한 환경에 사이드로드할 때 |
+| `SABBIR-Cloud-<version>-arm64-v8a-release.apk` | 최근 몇 년간 나온 거의 모든 휴대전화 |
+| `SABBIR-Cloud-<version>-armeabi-v7a-release.apk` | 오래된 32비트 기기 |
+| `SABBIR-Cloud-<version>-x86_64-release.apk` | 64비트 에뮬레이터와 x86 크롬북 |
+| `SABBIR-Cloud-<version>-x86-release.apk` | 32비트 x86, 오래된 에뮬레이터 외에는 드묾 |
+| `SABBIR-Cloud-<version>-universal-release.apk` | 잘 모르겠거나 특이한 환경에 사이드로드할 때 |
 
 universal 빌드는 모든 아키텍처를 한꺼번에 담고 있으므로, 대체용이 필요한 게
 아니라면 특정 빌드를 고르세요. 용량의 대부분은 앱의 기반인 공식 Telegram
@@ -143,36 +141,38 @@ universal 빌드는 모든 아키텍처를 한꺼번에 담고 있으므로, 대
 - Android 8.0 (API 26) 이상, 64비트 Windows 10+, Linux x86_64, 또는 Apple
   Silicon의 macOS
 - Telegram 계정
-- 본인의 Telegram API 자격 증명 ([my.telegram.org](https://my.telegram.org)의
-  *API development tools*에서 무료로 발급)
+- Nothing extra: the app ships with its own Telegram API credentials. Your own
+  keys from [my.telegram.org](https://my.telegram.org) are optional via
+  **Use My API** on the login screen
 
-자격 증명 받는 방법: [my.telegram.org](https://my.telegram.org)에 로그인하고
-*API development tools*를 연 뒤 앱 이름과 짧은 이름을 입력하세요. 적당한 이름이면
-무엇이든 되고, 플랫폼과 설명은 상관없습니다. 그러면 페이지에 **api_id**와
-**api_hash**가 표시되며, TeleDrive가 처음 실행할 때 이 값을 요청합니다.
+Sign-in works out of the box: SABBIR-Cloud configures its built-in API
+credentials automatically and takes you straight to the login screen. Prefer
+your own keys? Choose **Use My API** under the login form and enter the
+**api_id** and **api_hash** from [my.telegram.org](https://my.telegram.org)
+(open *API development tools* and fill in any app name) — they replace the
+built-in ones.
 
-API ID와 해시는 실행 중에 입력하며 기기에 암호화되어 저장됩니다. 앱에 포함되거나
-로그에 기록되지 않으며, Telegram 외에는 어디로도 전송되지 않습니다. 공유된 값이
-아니라 본인의 값이므로 다른 사람의 사용량과 합쳐지지 않고, 다른 사람에게 걸린
-요청 한도가 영향을 주지 않습니다.
+Keys you enter are stored encrypted on device. They are never written to logs
+or sent anywhere except Telegram. Because they are yours rather than shared,
+your usage is never pooled with anyone else's, and a rate limit on someone
+else cannot affect you.
 
 ## 시작하기
 
 ```bash
-git clone https://github.com/Mahmud0808/TeleDrive.git
-cd TeleDrive
+git clone https://github.com/Gamersabbir/TeleCloud.git
+cd TeleCloud
 ./gradlew :android:installDebug  # Android
 ./gradlew :desktop:run           # Windows, Linux and macOS desktop
 ```
 
 그다음 앱에서:
 
-1. API ID와 해시를 입력합니다.
-2. 전화번호와 로그인 코드로 로그인하거나 **QR 코드로 로그인**을 선택합니다.
+1. 전화번호와 로그인 코드로 로그인하거나 **QR 코드로 로그인**을 선택합니다.
    같은 기기에 Telegram이 설치되어 있으면 QR 단계에서 **Telegram에서 확인**
    버튼이 대신 표시되어 스캔할 필요가 없습니다.
-3. 백업할 폴더를 선택합니다.
-4. 필요하면 **업로드 암호화**를 켜고 복구 암호 문구를 설정합니다.
+2. 백업할 폴더를 선택합니다.
+3. 필요하면 **업로드 암호화**를 켜고 복구 암호 문구를 설정합니다.
 
 TDLib 네이티브 라이브러리는 모든 플랫폼에서 미리 빌드되어 제공됩니다. Android는
 JitPack을 통한 [`tdlibx/td`](https://github.com/tdlibx/td) AAR을, 데스크톱
@@ -197,13 +197,13 @@ JitPack을 통한 [`tdlibx/td`](https://github.com/tdlibx/td) AAR을, 데스크�
 ./gradlew :desktop:createDistributable  # portable app folder
 ```
 
-`packageDebUser`는 `desktop/build/deb/teledrive_<version>_amd64.deb`를 만듭니다.
+`packageDebUser`는 `desktop/build/deb/sabbircloud_<version>_amd64.deb`를 만듭니다.
 jlink로 JVM 런타임을 포함하고 Debian 의존성을 선언하므로, 최종 사용자는
-`sudo apt install ./teledrive_<version>_amd64.deb`만 실행하면 됩니다. Linux에서는
+`sudo apt install ./sabbircloud_<version>_amd64.deb`만 실행하면 됩니다. Linux에서는
 libVLC가 포함되지 않고 대신 패키지 의존성으로 설치됩니다.
 
 `packageAppImage`는 같은 앱 폴더에서
-`desktop/build/appimage/TeleDrive-<version>-x86_64.AppImage`를 만들고, 빌드
+`desktop/build/appimage/SABBIR-Cloud-<version>-x86_64.AppImage`를 만들고, 빌드
 머신에 설치된 libVLC와 그 플러그인에 필요한 라이브러리를 함께 넣습니다.
 [`desktop/packaging/linux/build-appimage.sh`](../desktop/packaging/linux/build-appimage.sh)를
 실행하며, 여기에는 `patchelf`, `desktop-file-utils`, `libvlc5`, `libvlccore9`,
@@ -217,11 +217,11 @@ Ubuntu 22.04를 사용합니다.
 
 ## 기존 파일 가져오기
 
-이미 채널, 그룹, 저장된 메시지에 파일이 있나요? TeleDrive가 만든 드라이브로
+이미 채널, 그룹, 저장된 메시지에 파일이 있나요? SABBIR-Cloud가 만든 드라이브로
 전달하면 다음 동기화 후 앱에 표시됩니다. 전달은 Telegram 서버에서 이루어지므로
 다시 다운로드하거나 업로드하지 않으며, 크기와 관계없이 몇 초 만에 옮겨집니다.
 
-Telegram 앱에서 메시지를 선택해 TeleDrive 채널로 전달한 다음, TeleDrive에서
+Telegram 앱에서 메시지를 선택해 SABBIR-Cloud 채널로 전달한 다음, SABBIR-Cloud에서
 아래로 당겨 새로고침하세요.
 
 전달된 파일에 대해 알아 둘 점:
@@ -229,7 +229,7 @@ Telegram 앱에서 메시지를 선택해 TeleDrive 채널로 전달한 다음, 
 - **문서로** 보낸 메시지만 가져옵니다. 일반 방식으로 보낸 사진이나 동영상은
   Telegram이 압축해 미디어 메시지로 만들었으므로 건너뜁니다. 대신 원본 파일
   버전을 전달하세요.
-- **캡션이 바뀝니다.** TeleDrive는 각 파일의 이름, 폴더, 플래그를 캡션에
+- **캡션이 바뀝니다.** SABBIR-Cloud는 각 파일의 이름, 폴더, 플래그를 캡션에
   저장하므로 처음 이름을 바꾸거나 이동하거나 휴지통으로 보낼 때 메시지에 있던
   텍스트를 덮어씁니다.
 - 파일을 기기에서 읽지 않으므로 **체크섬이 기록되지 않습니다.** 중복 감지가
@@ -281,7 +281,7 @@ TDLib, tdlight.
 ## 알아 두면 좋은 점
 
 - Telegram의 파일당 한도를 넘는 파일은 여러 메시지로 저장되므로, Telegram 앱에서
-  열면 전체 파일이 아니라 조각이 표시됩니다. TeleDrive만 이를 다시 합칩니다.
+  열면 전체 파일이 아니라 조각이 표시됩니다. SABBIR-Cloud만 이를 다시 합칩니다.
 - 스트리밍은 재생하는 프레임만 인증하고 파일 전체는 인증하지 않습니다.
   다운로드는 전체를 검증하므로 빠른 시작보다 무결성이 중요할 때 사용하세요.
 - Telegram은 보낸 메시지 안의 문서 이름을 바꿀 수 없으므로, 이름을 바꾸면
@@ -314,5 +314,5 @@ TDLib은 BSL-1.0입니다. 미리 빌드된 Android 래퍼(`tdlibx/td`)는 Apach
 ---
 
 <div align="center">
-<sub>TeleDrive는 독립 프로젝트이며 Telegram과 제휴하거나 Telegram의 보증을 받지 않았습니다.</sub>
+<sub>SABBIR-Cloud는 독립 프로젝트이며 Telegram과 제휴하거나 Telegram의 보증을 받지 않았습니다.</sub>
 </div>

@@ -75,7 +75,7 @@
     <ID>CyclomaticComplexMethod:SyncRepositoryImpl.kt:SyncRepositoryImpl$private suspend fun reconcile: ReconcileResult</ID>
     <ID>CyclomaticComplexMethod:TdLibTelegramClient.kt:TdLibTelegramClient$@OptIn(DelicateCoroutinesApi::class) override fun downloadDocument: Flow&lt;TelegramDownloadEvent&gt;</ID>
     <ID>CyclomaticComplexMethod:TdLibTelegramClient.kt:TdLibTelegramClient$private fun handleAuthorizationState</ID>
-    <ID>CyclomaticComplexMethod:TeleDriveApp.kt:@Composable fun TeleDriveApp</ID>
+    <ID>CyclomaticComplexMethod:SabbirCloudApp.kt:@Composable fun SabbirCloudApp</ID>
     <ID>CyclomaticComplexMethod:TransferExecutor.kt:TransferExecutor$private suspend fun executeDownload: TransferOutcome</ID>
     <ID>CyclomaticComplexMethod:TransferExecutor.kt:TransferExecutor$private suspend fun executeUpload: TransferOutcome</ID>
     <ID>CyclomaticComplexMethod:TransferExecutor.kt:TransferExecutor$private suspend fun finalizeDownload: TransferOutcome</ID>
@@ -201,7 +201,7 @@
     <ID>LongMethod:SyncRepositoryImpl.kt:SyncRepositoryImpl$private suspend fun reconcile: ReconcileResult</ID>
     <ID>LongMethod:TdLibTelegramClient.kt:TdLibTelegramClient$@OptIn(DelicateCoroutinesApi::class) override fun downloadDocument: Flow&lt;TelegramDownloadEvent&gt;</ID>
     <ID>LongMethod:TdLibTelegramClient.kt:TdLibTelegramClient$override fun uploadDocument: Flow&lt;TelegramUploadEvent&gt;</ID>
-    <ID>LongMethod:TeleDriveApp.kt:@Composable fun TeleDriveApp</ID>
+    <ID>LongMethod:SabbirCloudApp.kt:@Composable fun SabbirCloudApp</ID>
     <ID>LongMethod:TransferExecutor.kt:TransferExecutor$private suspend fun downloadInParts: TransferOutcome</ID>
     <ID>LongMethod:TransferExecutor.kt:TransferExecutor$private suspend fun executeUpload: TransferOutcome</ID>
     <ID>LongMethod:TransferExecutor.kt:TransferExecutor$private suspend fun uploadInParts: TransferOutcome</ID>
@@ -897,7 +897,7 @@
     <ID>TooManyFunctions:StreamCrypto.kt:StreamCrypto</ID>
     <ID>TooManyFunctions:SyncRepositoryImpl.kt:SyncRepositoryImpl : SyncRepository</ID>
     <ID>TooManyFunctions:TdLibTelegramClient.kt:TdLibTelegramClient : TelegramClient</ID>
-    <ID>TooManyFunctions:TeleDriveDatabase.kt:TeleDriveDatabase : RoomDatabase</ID>
+    <ID>TooManyFunctions:SabbirCloudDatabase.kt:SabbirCloudDatabase : RoomDatabase</ID>
     <ID>TooManyFunctions:TelegramAuthRepository.kt:TelegramAuthRepository</ID>
     <ID>TooManyFunctions:TelegramAuthRepositoryImpl.kt:TelegramAuthRepositoryImpl : TelegramAuthRepository</ID>
     <ID>TooManyFunctions:TelegramClient.kt:TelegramClient</ID>

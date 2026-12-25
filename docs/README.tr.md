@@ -2,9 +2,9 @@
 
 <div align="center">
 
-<img src="../android/src/main/res/mipmap-xxxhdpi/ic_launcher.webp" width="120" alt="TeleDrive icon">
+<img src="../android/src/main/res/mipmap-xxxhdpi/ic_launcher.webp" width="120" alt="SABBIR-Cloud icon">
 
-# TeleDrive
+# SABBIR-Cloud
 
 Dosyalarınızı, depolama alanı olarak özel bir Telegram kanalı kullanarak yedekleyin ve gözden geçirin.
 
@@ -14,11 +14,9 @@ Dosyalarınızı, depolama alanı olarak özel bir Telegram kanalı kullanarak y
 [![macOS](https://img.shields.io/badge/macOS-Apple%20Silicon-111111?style=for-the-badge&logo=apple&logoColor=white)](#gereksinimler)
 [![Kotlin](https://img.shields.io/badge/Kotlin-2.5-7F52FF?style=for-the-badge&logo=kotlin&logoColor=white)](https://kotlinlang.org)
 [![Compose](https://img.shields.io/badge/Compose%20Multiplatform-Material%203-4285F4?style=for-the-badge&logo=jetpackcompose&logoColor=white)](https://www.jetbrains.com/compose-multiplatform/)
-[![Release](https://img.shields.io/github/v/release/Mahmud0808/TeleDrive?style=for-the-badge&logo=github&logoColor=white&color=1F883D)](https://github.com/Mahmud0808/TeleDrive/releases/latest)
-[![Downloads](https://img.shields.io/github/downloads/Mahmud0808/TeleDrive/total?style=for-the-badge&logo=github&logoColor=white&color=D97706)](https://github.com/Mahmud0808/TeleDrive/releases)
+[![Release](https://img.shields.io/github/v/release/Gamersabbir/TeleCloud?style=for-the-badge&logo=github&logoColor=white&color=1F883D)](https://github.com/Gamersabbir/TeleCloud/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/Gamersabbir/TeleCloud/total?style=for-the-badge&logo=github&logoColor=white&color=D97706)](https://github.com/Gamersabbir/TeleCloud/releases)
 [![License](https://img.shields.io/badge/license-Apache%202.0-6750A4?style=for-the-badge&logo=apache&logoColor=white)](../LICENSE)
-<br><br>
-<a href="https://www.buymeacoffee.com/DrDisagree"><img src="https://raw.githubusercontent.com/Mahmud0808/ColorBlendr/master/.github/resources/bmc-button.png" width="30%" alt="Buy me a coffee" /></a>
 </div>
 
 ---
@@ -36,8 +34,8 @@ Dosyalarınızı, depolama alanı olarak özel bir Telegram kanalı kullanarak y
 
 ## Hakkında
 
-TeleDrive dosyalarınızı kendi hesabınızdaki özel bir Telegram kanalında saklar.
-TeleDrive sunucusu yoktur ve bizde hesap açmanız gerekmez. Uygulama yerel bir
+SABBIR-Cloud dosyalarınızı kendi hesabınızdaki özel bir Telegram kanalında saklar.
+SABBIR-Cloud sunucusu yoktur ve bizde hesap açmanız gerekmez. Uygulama yerel bir
 dizin tutar, böylece göz atma ve arama hızlı kalır ve çevrimdışı da çalışır.
 
 Tek bir Compose Multiplatform kod tabanı Android uygulamasını ve Windows, Linux
@@ -68,10 +66,10 @@ x86_64 ve macOS masaüstü uygulamalarını oluşturur. Hepsi depolama motorunu,
 
 ### Windows
 
-[Sürümler sayfasından](../../../releases) `TeleDrive-<version>.msi` / `TeleDrive-<version>.exe` dosyasını
+[Sürümler sayfasından](../../../releases) `SABBIR-Cloud-<version>.msi` / `SABBIR-Cloud-<version>.exe` dosyasını
 indirip çalıştırın. Yönetici izni istemeden kullanıcı bazında kurulur, Başlat
 menüsüne ve masaüstüne kısayol ekler ve Windows Ayarları'ndan kaldırılır.
-Oturumunuz ve ayarlarınız `%APPDATA%\TeleDrive` içinde durur ve yeniden
+Oturumunuz ve ayarlarınız `%APPDATA%\SABBIR-Cloud` içinde durur ve yeniden
 kurulumlarda korunur.
 
 ### Linux (x86_64)
@@ -81,32 +79,32 @@ kurulumlarda korunur.
 
 **AppImage** (2022 veya sonrasından çoğu dağıtım)
 
-1. `TeleDrive-<version>-x86_64.AppImage` dosyasını indirin.
+1. `SABBIR-Cloud-<version>-x86_64.AppImage` dosyasını indirin.
 2. Çalıştırılabilir yapın: sağ tık → **Properties** → **Allow executing file as
-   program** ya da `chmod +x TeleDrive-<version>-x86_64.AppImage`.
+   program** ya da `chmod +x SABBIR-Cloud-<version>-x86_64.AppImage`.
 3. Çift tıklayın.
 
 **.deb** (Ubuntu 24.04, Debian 13 veya daha yenisi)
 
 ```bash
-sudo apt install ./teledrive_<version>_amd64.deb
+sudo apt install ./sabbircloud_<version>_amd64.deb
 ```
 
 **.rpm** (Fedora)
 
 ```bash
-sudo dnf install ./teledrive-<version>.x86_64.rpm
+sudo dnf install ./sabbircloud-<version>.x86_64.rpm
 ```
 
-Ardından TeleDrive'ı uygulamalar menüsünden açın.
+Ardından SABBIR-Cloud'ı uygulamalar menüsünden açın.
 
-Oturumunuz ve ayarlarınız `~/.local/share/TeleDrive` içinde durur.
+Oturumunuz ve ayarlarınız `~/.local/share/SABBIR-Cloud` içinde durur.
 
 ### macOS (Apple Silicon)
 
-[Sürümler sayfasından](../../../releases) `TeleDrive-<version>.dmg` dosyasını
-indirin, açın ve TeleDrive'ı Uygulamalar klasörüne sürükleyin. Derleme yalnızca
-Apple Silicon içindir, çünkü TeleDrive'ın kullandığı yerel Telegram kitaplığının
+[Sürümler sayfasından](../../../releases) `SABBIR-Cloud-<version>.dmg` dosyasını
+indirin, açın ve SABBIR-Cloud'ı Uygulamalar klasörüne sürükleyin. Derleme yalnızca
+Apple Silicon içindir, çünkü SABBIR-Cloud'ın kullandığı yerel Telegram kitaplığının
 Intel Mac derlemesi yoktur.
 
 Uygulama bir Apple Developer ID ile imzalı değildir, bu yüzden Gatekeeper ilk
@@ -114,10 +112,10 @@ açılışta onu engeller. Karantina işaretini bir kez kaldırın, sonrasında 
 şekilde açılır:
 
 ```bash
-xattr -dr com.apple.quarantine /Applications/TeleDrive.app
+xattr -dr com.apple.quarantine /Applications/SABBIR-Cloud.app
 ```
 
-Oturumunuz ve ayarlarınız `~/Library/Application Support/TeleDrive` içinde durur.
+Oturumunuz ve ayarlarınız `~/Library/Application Support/SABBIR-Cloud` içinde durur.
 
 Medya önizlemesi kurulumdan hemen sonra çalışır. Windows derlemesinde olduğu
 gibi uygulama kendi libVLC kopyasıyla gelir, başka bir şey kurmanız gerekmez.
@@ -132,11 +130,11 @@ mimarisine göre ayrılmıştır, cihazınıza uyanı seçin:
 
 | APK | Ne zaman kullanılır |
 | --- | --- |
-| `TeleDrive-<version>-arm64-v8a-release.apk` | Son yıllardaki neredeyse tüm telefonlar |
-| `TeleDrive-<version>-armeabi-v7a-release.apk` | Eski 32 bit cihazlar |
-| `TeleDrive-<version>-x86_64-release.apk` | 64 bit emülatörler ve x86 Chromebook'lar |
-| `TeleDrive-<version>-x86-release.apk` | 32 bit x86, eski emülatörler dışında nadir |
-| `TeleDrive-<version>-universal-release.apk` | Emin değilseniz veya alışılmadık bir yere kuruyorsanız |
+| `SABBIR-Cloud-<version>-arm64-v8a-release.apk` | Son yıllardaki neredeyse tüm telefonlar |
+| `SABBIR-Cloud-<version>-armeabi-v7a-release.apk` | Eski 32 bit cihazlar |
+| `SABBIR-Cloud-<version>-x86_64-release.apk` | 64 bit emülatörler ve x86 Chromebook'lar |
+| `SABBIR-Cloud-<version>-x86-release.apk` | 32 bit x86, eski emülatörler dışında nadir |
+| `SABBIR-Cloud-<version>-universal-release.apk` | Emin değilseniz veya alışılmadık bir yere kuruyorsanız |
 
 Evrensel derleme tüm mimarileri birlikte içerir, bu yüzden yedek seçeneğe
 ihtiyacınız yoksa belirli bir derlemeyi tercih edin. Boyutun büyük kısmı,
@@ -147,37 +145,38 @@ uygulamanın üzerine kurulduğu resmi Telegram kitaplığı TDLib'dir.
 - Android 8.0 (API 26) veya daha yenisi, 64 bit Windows 10+, Linux x86_64 ya da
   Apple Silicon üzerinde macOS
 - Bir Telegram hesabı
-- Kendi Telegram API bilgileriniz; [my.telegram.org](https://my.telegram.org)
-  adresinde *API development tools* altında ücretsiz alınır
+- Nothing extra: the app ships with its own Telegram API credentials. Your own
+  keys from [my.telegram.org](https://my.telegram.org) are optional via
+  **Use My API** on the login screen
 
-Bilgileri almak için [my.telegram.org](https://my.telegram.org) adresinde giriş
-yapın, *API development tools* bölümünü açın ve bir uygulama adı ile kısa ad
-girin. Mantıklı herhangi bir şey olur, platform ve açıklama önemli değildir.
-Sayfa ardından bir **api_id** ve bir **api_hash** gösterir; TeleDrive ilk
-açılışta bunları ister.
+Sign-in works out of the box: SABBIR-Cloud configures its built-in API
+credentials automatically and takes you straight to the login screen. Prefer
+your own keys? Choose **Use My API** under the login form and enter the
+**api_id** and **api_hash** from [my.telegram.org](https://my.telegram.org)
+(open *API development tools* and fill in any app name) — they replace the
+built-in ones.
 
-API ID ve hash'i uygulama çalışırken girersiniz ve cihazda şifreli saklanır.
-Uygulamaya asla gömülmez, günlüklere yazılmaz ve Telegram dışında hiçbir yere
-gönderilmez. Paylaşılan değil size ait olduğu için kullanımınız başkalarınınkiyle
-birleştirilmez ve başkasına uygulanan bir hız sınırı sizi etkilemez.
+Keys you enter are stored encrypted on device. They are never written to logs
+or sent anywhere except Telegram. Because they are yours rather than shared,
+your usage is never pooled with anyone else's, and a rate limit on someone
+else cannot affect you.
 
 ## Başlarken
 
 ```bash
-git clone https://github.com/Mahmud0808/TeleDrive.git
-cd TeleDrive
+git clone https://github.com/Gamersabbir/TeleCloud.git
+cd TeleCloud
 ./gradlew :android:installDebug  # Android
 ./gradlew :desktop:run           # Windows, Linux and macOS desktop
 ```
 
 Ardından uygulamada:
 
-1. API ID ve hash'inizi girin.
-2. Telefon numarası ve giriş koduyla ya da **QR koduyla giriş yap** seçeneğiyle
+1. Telefon numarası ve giriş koduyla ya da **QR koduyla giriş yap** seçeneğiyle
    giriş yapın. Telegram aynı cihazda yüklüyse QR adımı bunun yerine
    **Telegram'da onayla** düğmesini sunar, böylece tarama gerekmez.
-3. Yedeklenecek klasörleri seçin.
-4. İsterseniz **Yüklemeleri şifrele** seçeneğini açın ve bir kurtarma parolası belirleyin.
+2. Yedeklenecek klasörleri seçin.
+3. İsterseniz **Yüklemeleri şifrele** seçeneğini açın ve bir kurtarma parolası belirleyin.
 
 TDLib yerel kitaplıkları her platformda önceden derlenmiş gelir: Android'de
 JitPack üzerinden [`tdlibx/td`](https://github.com/tdlibx/td) AAR'ı, masaüstünde
@@ -202,14 +201,14 @@ derlemeyi tam bir JDK'ya yönlendirin, ardından:
 ./gradlew :desktop:createDistributable  # portable app folder
 ```
 
-`packageDebUser`, `desktop/build/deb/teledrive_<version>_amd64.deb` dosyasını
+`packageDebUser`, `desktop/build/deb/sabbircloud_<version>_amd64.deb` dosyasını
 üretir. jlink ile bir JVM çalışma ortamı gömer ve Debian bağımlılıklarını
 bildirir, böylece son kullanıcıların yalnızca
-`sudo apt install ./teledrive_<version>_amd64.deb` çalıştırması yeterlidir.
+`sudo apt install ./sabbircloud_<version>_amd64.deb` çalıştırması yeterlidir.
 libVLC Linux'ta pakete dahil edilmez, bunun yerine paket bağımlılığı olarak gelir.
 
 `packageAppImage`, aynı uygulama klasöründen
-`desktop/build/appimage/TeleDrive-<version>-x86_64.AppImage` dosyasını üretir ve
+`desktop/build/appimage/SABBIR-Cloud-<version>-x86_64.AppImage` dosyasını üretir ve
 derleme makinesinde kurulu libVLC'yi eklentilerinin ihtiyaç duyduğu
 kitaplıklarla birlikte paketler.
 [`desktop/packaging/linux/build-appimage.sh`](../desktop/packaging/linux/build-appimage.sh)
@@ -225,20 +224,20 @@ belirler; sürüm derlemeleri Ubuntu 22.04 kullanır.
 ## Mevcut dosyaları aktarma
 
 Bir kanalda, grupta veya Kayıtlı Mesajlar'da zaten dosyalarınız mı var?
-Onları TeleDrive'ın oluşturduğu sürücüye iletin; bir sonraki senkronizasyondan
+Onları SABBIR-Cloud'ın oluşturduğu sürücüye iletin; bir sonraki senkronizasyondan
 sonra uygulamada görünürler. İletme Telegram sunucularında gerçekleşir, bu
 yüzden hiçbir şey yeniden indirilmez veya yüklenmez ve her boyuttaki dosya
 saniyeler içinde gelir.
 
-Telegram uygulamasında mesajları seçin, TeleDrive kanalınıza iletin, ardından
-TeleDrive'da yenilemek için aşağı çekin.
+Telegram uygulamasında mesajları seçin, SABBIR-Cloud kanalınıza iletin, ardından
+SABBIR-Cloud'da yenilemek için aşağı çekin.
 
 İletilen dosyalarda nelerle karşılaşırsınız:
 
 - Yalnızca **dosya olarak** gönderilen mesajlar alınır. Normal şekilde
   gönderilen bir fotoğraf veya video Telegram tarafından sıkıştırılarak medya
   mesajına dönüşür ve bunlar atlanır. Bunun yerine dosyanın orijinal halini iletin.
-- **Açıklamalar değiştirilir.** TeleDrive her dosyanın adını, klasörünü ve
+- **Açıklamalar değiştirilir.** SABBIR-Cloud her dosyanın adını, klasörünü ve
   işaretlerini açıklamada saklar, bu yüzden ilk yeniden adlandırma, taşıma veya
   çöp kutusuna atma mesajdaki metnin üzerine yazar.
 - **Sağlama toplamı kaydedilmez**, çünkü dosya hiç yerel olarak okunmaz. Yinelenen
@@ -291,7 +290,7 @@ yüzden oluştururken bir ipucu belirleyin ve parolayı ipucuna yazmayın.
 
 - Telegram'ın dosya başına sınırını aşan bir dosya birden fazla mesaj olarak
   saklanır, bu yüzden Telegram uygulamasında açıldığında dosyanın tamamı yerine
-  parçalar görünür. Onu yalnızca TeleDrive yeniden birleştirir.
+  parçalar görünür. Onu yalnızca SABBIR-Cloud yeniden birleştirir.
 - Akış, dosyanın tamamını değil oynattığı kareleri doğrular. İndirme her şeyi
   doğrular, bu yüzden bütünlük hızlı başlamaktan daha önemliyse onu kullanın.
 - Telegram, gönderilmiş bir mesajdaki belgeyi yeniden adlandıramaz, bu yüzden
@@ -325,5 +324,5 @@ TDLib BSL-1.0 lisanslıdır. Önceden derlenmiş Android sarmalayıcısı (`tdli
 ---
 
 <div align="center">
-<sub>TeleDrive bağımsız bir projedir; Telegram ile bağlantılı değildir ve Telegram tarafından onaylanmamıştır.</sub>
+<sub>SABBIR-Cloud bağımsız bir projedir; Telegram ile bağlantılı değildir ve Telegram tarafından onaylanmamıştır.</sub>
 </div>

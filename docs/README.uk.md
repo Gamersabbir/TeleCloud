@@ -2,9 +2,9 @@
 
 <div align="center">
 
-<img src="../android/src/main/res/mipmap-xxxhdpi/ic_launcher.webp" width="120" alt="TeleDrive icon">
+<img src="../android/src/main/res/mipmap-xxxhdpi/ic_launcher.webp" width="120" alt="SABBIR-Cloud icon">
 
-# TeleDrive
+# SABBIR-Cloud
 
 Створюйте резервні копії файлів і переглядайте їх, використовуючи приватний канал Telegram як сховище.
 
@@ -14,11 +14,9 @@
 [![macOS](https://img.shields.io/badge/macOS-Apple%20Silicon-111111?style=for-the-badge&logo=apple&logoColor=white)](#вимоги)
 [![Kotlin](https://img.shields.io/badge/Kotlin-2.5-7F52FF?style=for-the-badge&logo=kotlin&logoColor=white)](https://kotlinlang.org)
 [![Compose](https://img.shields.io/badge/Compose%20Multiplatform-Material%203-4285F4?style=for-the-badge&logo=jetpackcompose&logoColor=white)](https://www.jetbrains.com/compose-multiplatform/)
-[![Release](https://img.shields.io/github/v/release/Mahmud0808/TeleDrive?style=for-the-badge&logo=github&logoColor=white&color=1F883D)](https://github.com/Mahmud0808/TeleDrive/releases/latest)
-[![Downloads](https://img.shields.io/github/downloads/Mahmud0808/TeleDrive/total?style=for-the-badge&logo=github&logoColor=white&color=D97706)](https://github.com/Mahmud0808/TeleDrive/releases)
+[![Release](https://img.shields.io/github/v/release/Gamersabbir/TeleCloud?style=for-the-badge&logo=github&logoColor=white&color=1F883D)](https://github.com/Gamersabbir/TeleCloud/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/Gamersabbir/TeleCloud/total?style=for-the-badge&logo=github&logoColor=white&color=D97706)](https://github.com/Gamersabbir/TeleCloud/releases)
 [![License](https://img.shields.io/badge/license-Apache%202.0-6750A4?style=for-the-badge&logo=apache&logoColor=white)](../LICENSE)
-<br><br>
-<a href="https://www.buymeacoffee.com/DrDisagree"><img src="https://raw.githubusercontent.com/Mahmud0808/ColorBlendr/master/.github/resources/bmc-button.png" width="30%" alt="Buy me a coffee" /></a>
 </div>
 
 ---
@@ -36,8 +34,8 @@
 
 ## Про проєкт
 
-TeleDrive зберігає ваші файли в приватному каналі Telegram у вашому власному
-акаунті. Немає ні сервера TeleDrive, ні акаунта, який треба створювати
+SABBIR-Cloud зберігає ваші файли в приватному каналі Telegram у вашому власному
+акаунті. Немає ні сервера SABBIR-Cloud, ні акаунта, який треба створювати
 в нас. Застосунок веде локальний індекс, тож перегляд і пошук лишаються швидкими
 та працюють офлайн.
 
@@ -70,10 +68,10 @@ TeleDrive зберігає ваші файли в приватному кана�
 
 ### Windows
 
-Завантажте `TeleDrive-<version>.msi` / `TeleDrive-<version>.exe` зі [сторінки релізів](../../../releases) і
+Завантажте `SABBIR-Cloud-<version>.msi` / `SABBIR-Cloud-<version>.exe` зі [сторінки релізів](../../../releases) і
 запустіть його. Він встановлюється для поточного користувача без запиту прав
 адміністратора, додає ярлики в меню «Пуск» і на робочий стіл, а видаляється через
-Параметри Windows. Ваш сеанс і налаштування зберігаються в `%APPDATA%\TeleDrive`
+Параметри Windows. Ваш сеанс і налаштування зберігаються в `%APPDATA%\SABBIR-Cloud`
 і не зникають після перевстановлення.
 
 ### Linux (x86_64)
@@ -83,32 +81,32 @@ TeleDrive зберігає ваші файли в приватному кана�
 
 **AppImage** (більшість дистрибутивів 2022 року й новіших)
 
-1. Завантажте `TeleDrive-<version>-x86_64.AppImage`.
+1. Завантажте `SABBIR-Cloud-<version>-x86_64.AppImage`.
 2. Зробіть його виконуваним: правий клік → **Властивості** → **Дозволити виконання
-   файлу як програми**, або `chmod +x TeleDrive-<version>-x86_64.AppImage`.
+   файлу як програми**, або `chmod +x SABBIR-Cloud-<version>-x86_64.AppImage`.
 3. Двічі клацніть по ньому.
 
 **.deb** (Ubuntu 24.04, Debian 13 або новіші)
 
 ```bash
-sudo apt install ./teledrive_<version>_amd64.deb
+sudo apt install ./sabbircloud_<version>_amd64.deb
 ```
 
 **.rpm** (Fedora)
 
 ```bash
-sudo dnf install ./teledrive-<version>.x86_64.rpm
+sudo dnf install ./sabbircloud-<version>.x86_64.rpm
 ```
 
-Потім відкрийте TeleDrive з меню застосунків.
+Потім відкрийте SABBIR-Cloud з меню застосунків.
 
-Ваш сеанс і налаштування зберігаються в `~/.local/share/TeleDrive`.
+Ваш сеанс і налаштування зберігаються в `~/.local/share/SABBIR-Cloud`.
 
 ### macOS (Apple Silicon)
 
-Завантажте `TeleDrive-<version>.dmg` зі [сторінки релізів](../../../releases),
-відкрийте його й перетягніть TeleDrive у «Програми». Збірка лише для Apple Silicon,
-бо нативна бібліотека Telegram, яку використовує TeleDrive, не має збірки для
+Завантажте `SABBIR-Cloud-<version>.dmg` зі [сторінки релізів](../../../releases),
+відкрийте його й перетягніть SABBIR-Cloud у «Програми». Збірка лише для Apple Silicon,
+бо нативна бібліотека Telegram, яку використовує SABBIR-Cloud, не має збірки для
 Mac на Intel.
 
 Застосунок не підписаний Apple Developer ID, тож Gatekeeper блокує його під час
@@ -116,10 +114,10 @@ Mac на Intel.
 звичайно:
 
 ```bash
-xattr -dr com.apple.quarantine /Applications/TeleDrive.app
+xattr -dr com.apple.quarantine /Applications/SABBIR-Cloud.app
 ```
 
-Ваш сеанс і налаштування зберігаються в `~/Library/Application Support/TeleDrive`.
+Ваш сеанс і налаштування зберігаються в `~/Library/Application Support/SABBIR-Cloud`.
 
 Попередній перегляд медіа працює одразу. Як і збірка для Windows, застосунок
 містить власну копію libVLC, тож більше нічого встановлювати не треба. Якщо вона
@@ -134,11 +132,11 @@ xattr -dr com.apple.quarantine /Applications/TeleDrive.app
 
 | APK | Коли використовувати |
 | --- | --- |
-| `TeleDrive-<version>-arm64-v8a-release.apk` | Майже будь-який телефон останніх років |
-| `TeleDrive-<version>-armeabi-v7a-release.apk` | Старіші 32-бітні пристрої |
-| `TeleDrive-<version>-x86_64-release.apk` | 64-бітні емулятори та Chromebook на x86 |
-| `TeleDrive-<version>-x86-release.apk` | 32-бітний x86, рідко трапляється поза старими емуляторами |
-| `TeleDrive-<version>-universal-release.apk` | Ви не впевнені або встановлюєте на незвичний пристрій |
+| `SABBIR-Cloud-<version>-arm64-v8a-release.apk` | Майже будь-який телефон останніх років |
+| `SABBIR-Cloud-<version>-armeabi-v7a-release.apk` | Старіші 32-бітні пристрої |
+| `SABBIR-Cloud-<version>-x86_64-release.apk` | 64-бітні емулятори та Chromebook на x86 |
+| `SABBIR-Cloud-<version>-x86-release.apk` | 32-бітний x86, рідко трапляється поза старими емуляторами |
+| `SABBIR-Cloud-<version>-universal-release.apk` | Ви не впевнені або встановлюєте на незвичний пристрій |
 
 Універсальна збірка містить усі архітектури одразу, тож краще брати конкретну,
 якщо запасний варіант не потрібен. Більшу частину розміру займає TDLib, офіційна
@@ -149,39 +147,39 @@ xattr -dr com.apple.quarantine /Applications/TeleDrive.app
 - Android 8.0 (API 26) або новіший, 64-бітний Windows 10+, Linux x86_64 або macOS
   на Apple Silicon
 - Акаунт Telegram
-- Власні облікові дані Telegram API, безкоштовні на
-  [my.telegram.org](https://my.telegram.org) у розділі *API development tools*
+- Nothing extra: the app ships with its own Telegram API credentials. Your own
+  keys from [my.telegram.org](https://my.telegram.org) are optional via
+  **Use My API** on the login screen
 
-Щоб отримати облікові дані, увійдіть на [my.telegram.org](https://my.telegram.org),
-відкрийте *API development tools* і вкажіть назву застосунку та коротку назву.
-Підійде будь-що осмислене, а платформа й опис не мають значення. Після цього
-сторінка покаже **api_id** та **api_hash** — саме їх TeleDrive запитує під час
-першого запуску.
+Sign-in works out of the box: SABBIR-Cloud configures its built-in API
+credentials automatically and takes you straight to the login screen. Prefer
+your own keys? Choose **Use My API** under the login form and enter the
+**api_id** and **api_hash** from [my.telegram.org](https://my.telegram.org)
+(open *API development tools* and fill in any app name) — they replace the
+built-in ones.
 
-API ID і hash ви вводите в застосунку, і вони зберігаються на пристрої в
-зашифрованому вигляді. Їх ніколи не вбудовано в застосунок, вони не потрапляють
-у журнали й не надсилаються нікуди, крім Telegram. Оскільки вони ваші, а не
-спільні, ваше використання ніколи не об'єднується з чужим, і ліміт запитів
-іншої людини не може на вас вплинути.
+Keys you enter are stored encrypted on device. They are never written to logs
+or sent anywhere except Telegram. Because they are yours rather than shared,
+your usage is never pooled with anyone else's, and a rate limit on someone
+else cannot affect you.
 
 ## Початок роботи
 
 ```bash
-git clone https://github.com/Mahmud0808/TeleDrive.git
-cd TeleDrive
+git clone https://github.com/Gamersabbir/TeleCloud.git
+cd TeleCloud
 ./gradlew :android:installDebug  # Android
 ./gradlew :desktop:run           # Windows, Linux and macOS desktop
 ```
 
 Потім у застосунку:
 
-1. Введіть API ID і hash.
-2. Увійдіть за номером телефону й кодом входу або виберіть **Увійти за
+1. Увійдіть за номером телефону й кодом входу або виберіть **Увійти за
    QR-кодом**. Якщо Telegram встановлено на тому самому пристрої, на кроці з
    QR-кодом з'явиться кнопка **Підтвердити в Telegram**, тож нічого сканувати
    не доведеться.
-3. Виберіть папки для резервного копіювання.
-4. За бажанням увімкніть **Шифрувати вивантаження** й задайте парольну фразу
+2. Виберіть папки для резервного копіювання.
+3. За бажанням увімкніть **Шифрувати вивантаження** й задайте парольну фразу
    відновлення.
 
 Нативні бібліотеки TDLib постачаються вже зібраними для всіх платформ: AAR
@@ -206,13 +204,13 @@ macOS на Apple Silicon), тож нативний тулчейн не потр�
 ./gradlew :desktop:createDistributable  # portable app folder
 ```
 
-`packageDebUser` створює `desktop/build/deb/teledrive_<version>_amd64.deb`. Він
+`packageDebUser` створює `desktop/build/deb/sabbircloud_<version>_amd64.deb`. Він
 вбудовує середовище JVM через jlink і оголошує свої залежності Debian, тож
-користувачам потрібно лише `sudo apt install ./teledrive_<version>_amd64.deb`.
+користувачам потрібно лише `sudo apt install ./sabbircloud_<version>_amd64.deb`.
 libVLC на Linux не вбудовується, він встановлюється як залежність пакета.
 
 `packageAppImage` створює
-`desktop/build/appimage/TeleDrive-<version>-x86_64.AppImage` з тієї самої папки
+`desktop/build/appimage/SABBIR-Cloud-<version>-x86_64.AppImage` з тієї самої папки
 застосунку й додає libVLC, встановлений на машині збирання, разом із
 бібліотеками, потрібними його плагінам. Він запускає
 [`desktop/packaging/linux/build-appimage.sh`](../desktop/packaging/linux/build-appimage.sh),
@@ -228,19 +226,19 @@ glibc; релізні збірки використовують Ubuntu 22.04.
 ## Перенесення наявних файлів
 
 Уже маєте файли в каналі, групі чи «Збереженому»? Перешліть їх на диск, який
-створив TeleDrive, і вони з'являться в застосунку після наступної синхронізації.
+створив SABBIR-Cloud, і вони з'являться в застосунку після наступної синхронізації.
 Пересилання відбувається на серверах Telegram, тож нічого не завантажується й не
 вивантажується повторно, а файли будь-якого розміру переносяться за секунди.
 
-Виберіть повідомлення в застосунку Telegram, перешліть їх у свій канал TeleDrive,
-а потім потягніть униз для оновлення в TeleDrive.
+Виберіть повідомлення в застосунку Telegram, перешліть їх у свій канал SABBIR-Cloud,
+а потім потягніть униз для оновлення в SABBIR-Cloud.
 
 Чого чекати від пересланих файлів:
 
 - Враховуються лише повідомлення, надіслані **як файли**. Фото чи відео,
   надіслане звичайним способом, Telegram стиснув у медіаповідомлення, і такі
   пропускаються. Пересилайте натомість оригінальний файл.
-- **Підписи замінюються.** TeleDrive зберігає назву, папку й позначки кожного
+- **Підписи замінюються.** SABBIR-Cloud зберігає назву, папку й позначки кожного
   файлу в підписі, тож перше перейменування, переміщення чи видалення в кошик
   перезапише текст, який мало повідомлення.
 - **Контрольна сума не записується**, бо файл ніколи не читається локально.
@@ -293,7 +291,7 @@ TDLib і tdlight.
 
 - Файл, більший за ліміт Telegram на один файл, зберігається як кілька
   повідомлень, тож у застосунку Telegram видно частини, а не цілий файл. Зібрати
-  його назад може лише TeleDrive.
+  його назад може лише SABBIR-Cloud.
 - Потокове відтворення перевіряє автентичність кадрів, які відтворює, а не всього файлу.
   Завантаження перевіряє все, тож користуйтеся ним, коли цілісність важливіша за
   швидкий старт.
@@ -329,5 +327,5 @@ TDLib поширюється за BSL-1.0. Готова обгортка для 
 ---
 
 <div align="center">
-<sub>TeleDrive — незалежний проєкт, не пов'язаний з Telegram і не схвалений Telegram.</sub>
+<sub>SABBIR-Cloud — незалежний проєкт, не пов'язаний з Telegram і не схвалений Telegram.</sub>
 </div>

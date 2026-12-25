@@ -22,11 +22,11 @@ val generateBuildInfo = tasks.register("generateBuildInfo") {
     outputs.dir(outDir)
 
     doLast {
-        val file = outDir.get().file("com/drdisagree/teledrive/desktop/BuildInfo.kt").asFile
+        val file = outDir.get().file("com/sabbirtop111/sabbircloud/desktop/BuildInfo.kt").asFile
         file.parentFile.mkdirs()
 
         val content = listOf(
-            "package com.drdisagree.teledrive.desktop",
+            "package com.sabbirtop111.sabbircloud.desktop",
             "",
             "object BuildInfo {",
             "    const val VERSION = \"$version\"",
@@ -43,7 +43,7 @@ kotlin.sourceSets.named("main") {
 }
 
 compose.resources {
-    packageOfResClass = "com.drdisagree.teledrive.desktop.resources"
+    packageOfResClass = "com.sabbirtop111.sabbircloud.desktop.resources"
 }
 
 dependencies {
@@ -303,14 +303,14 @@ val ciBuild = providers.gradleProperty("ciBuild").isPresent
 
 compose.desktop {
     application {
-        mainClass = "com.drdisagree.teledrive.desktop.MainKt"
+        mainClass = "com.sabbirtop111.sabbircloud.desktop.MainKt"
         providers.gradleProperty("desktopJavaHome").orNull?.let { javaHome = it }
 
         nativeDistributions {
             targetFormats(TargetFormat.Msi, TargetFormat.Exe, TargetFormat.Deb, TargetFormat.Dmg)
             appResourcesRootDir.set(layout.buildDirectory.dir("appResources"))
 
-            packageName = if (ciBuild) "TeleDrive CI" else "TeleDrive"
+            packageName = if (ciBuild) "SABBIR-Cloud CI" else "SABBIR-Cloud"
             packageVersion = libs.versions.appVersion.get()
                 .split(".")
                 .let { parts -> (parts + List(3) { "0" }).take(3) }
@@ -327,13 +327,13 @@ compose.desktop {
                 "jdk.unsupported"
             )
 
-            vendor = "DrDisagree"
+            vendor = "SABBIR-Cloud"
             licenseFile.set(rootProject.file("LICENSE"))
 
             windows {
-                iconFile.set(project.file("icons/TeleDrive.ico"))
+                iconFile.set(project.file("icons/SABBIR-Cloud.ico"))
                 perUserInstall = true
-                menuGroup = "TeleDrive"
+                menuGroup = "SABBIR-Cloud"
                 shortcut = true
                 dirChooser = true
 
@@ -345,17 +345,17 @@ compose.desktop {
             }
 
             linux {
-                iconFile.set(project.file("icons/TeleDrive.png"))
+                iconFile.set(project.file("icons/SABBIR-Cloud.png"))
                 shortcut = true
-                packageName = "teledrive"
+                packageName = "sabbircloud"
                 appCategory = "Network"
                 menuGroup = "Network"
                 debMaintainer = debMaintainerValue.get()
             }
 
             macOS {
-                iconFile.set(project.file("icons/TeleDrive.icns"))
-                bundleID = "com.drdisagree.teledrive"
+                iconFile.set(project.file("icons/SABBIR-Cloud.icns"))
+                bundleID = "com.sabbirtop111.sabbircloud"
             }
         }
     }
@@ -385,13 +385,13 @@ val packageDebUser = tasks.register("packageDebUser") {
     dependsOn("createDistributable")
     notCompatibleWithConfigurationCache("runs jpackage and dpkg-deb from a doLast closure")
 
-    val appImage = layout.buildDirectory.dir("compose/binaries/main/app/TeleDrive")
+    val appImage = layout.buildDirectory.dir("compose/binaries/main/app/SABBIR-Cloud")
     val destDir = layout.buildDirectory.dir("deb")
     val workDir = layout.buildDirectory.dir("debwork")
     val javaHome = providers.gradleProperty("desktopJavaHome").orNull
     val jpackage = javaHome?.let { File(it, "bin/jpackage") }
         ?: File(System.getProperty("java.home"), "bin/jpackage")
-    val debFile = destDir.map { it.file("teledrive_${debVersion}_amd64.deb") }
+    val debFile = destDir.map { it.file("sabbircloud_${debVersion}_amd64.deb") }
 
     inputs.dir(appImage)
     outputs.file(debFile)
@@ -402,10 +402,10 @@ val packageDebUser = tasks.register("packageDebUser") {
                 jpackage.absolutePath,
                 "--type", "deb",
                 "--app-image", appImage.get().asFile.absolutePath,
-                "--name", "TeleDrive",
+                "--name", "SABBIR-Cloud",
                 "--app-version", debVersion,
-                "--vendor", "DrDisagree",
-                "--linux-package-name", "teledrive",
+                "--vendor", "SABBIR-Cloud",
+                "--linux-package-name", "sabbircloud",
                 "--linux-package-deps", DEB_DEPENDS,
                 "--linux-shortcut",
                 "--linux-app-category", "Network",
@@ -457,7 +457,7 @@ val packageRpmUser = tasks.register("packageRpmUser") {
     dependsOn("createDistributable")
     notCompatibleWithConfigurationCache("runs jpackage from a doLast closure")
 
-    val appImage = layout.buildDirectory.dir("compose/binaries/main/app/TeleDrive")
+    val appImage = layout.buildDirectory.dir("compose/binaries/main/app/SABBIR-Cloud")
     val destDir = layout.buildDirectory.dir("rpm")
     val javaHome = providers.gradleProperty("desktopJavaHome").orNull
     val jpackage = javaHome?.let { File(it, "bin/jpackage") }
@@ -474,10 +474,10 @@ val packageRpmUser = tasks.register("packageRpmUser") {
                 jpackage.absolutePath,
                 "--type", "rpm",
                 "--app-image", appImage.get().asFile.absolutePath,
-                "--name", "TeleDrive",
+                "--name", "SABBIR-Cloud",
                 "--app-version", debVersion,
-                "--vendor", "DrDisagree",
-                "--linux-package-name", "teledrive",
+                "--vendor", "SABBIR-Cloud",
+                "--linux-package-name", "sabbircloud",
                 "--linux-package-deps", RPM_DEPENDS,
                 "--linux-rpm-license-type", "Apache-2.0",
                 "--linux-shortcut",
@@ -487,25 +487,25 @@ val packageRpmUser = tasks.register("packageRpmUser") {
             )
         }.result.get()
 
-        val built = File(destDir.get().asFile, "teledrive-$debVersion-1.x86_64.rpm")
-        check(built.renameTo(File(destDir.get().asFile, "teledrive-$debVersion.x86_64.rpm"))) {
+        val built = File(destDir.get().asFile, "sabbircloud-$debVersion-1.x86_64.rpm")
+        check(built.renameTo(File(destDir.get().asFile, "sabbircloud-$debVersion.x86_64.rpm"))) {
             "Could not rename ${built.name}"
         }
     }
 }
 
 val ROBUST_POSTINST = """#!/bin/sh
-# postinst script for teledrive
+# postinst script for sabbircloud
 set -e
 case "${'$'}1" in
     configure)
-        desktop=/opt/teledrive/lib/teledrive-TeleDrive.desktop
+        desktop=/opt/sabbircloud/lib/sabbircloud-SABBIR-Cloud.desktop
         if [ ! -f "${'$'}desktop" ]; then exit 0; fi
         if xdg-desktop-menu install "${'$'}desktop" 2>/dev/null; then
             :
         else
             mkdir -p /usr/share/applications
-            cp "${'$'}desktop" /usr/share/applications/teledrive.desktop
+            cp "${'$'}desktop" /usr/share/applications/sabbircloud.desktop
         fi
         ;;
     abort-upgrade|abort-remove|abort-deconfigure)
@@ -519,12 +519,12 @@ exit 0
 """
 
 val ROBUST_POSTRM = """#!/bin/sh
-# postrm script for teledrive
+# postrm script for sabbircloud
 set -e
 case "${'$'}1" in
     remove|purge)
-        rm -f /usr/share/applications/teledrive.desktop
-        xdg-desktop-menu uninstall /opt/teledrive/lib/teledrive-TeleDrive.desktop 2>/dev/null || true
+        rm -f /usr/share/applications/sabbircloud.desktop
+        xdg-desktop-menu uninstall /opt/sabbircloud/lib/sabbircloud-SABBIR-Cloud.desktop 2>/dev/null || true
         ;;
     upgrade|failed-upgrade|abort-install|abort-upgrade|disappear)
         ;;
@@ -544,11 +544,11 @@ val packageAppImage = tasks.register("packageAppImage") {
     group = "distribution"
     dependsOn("createDistributable")
 
-    val appImage = layout.buildDirectory.dir("compose/binaries/main/app/TeleDrive").map { it.asFile }
+    val appImage = layout.buildDirectory.dir("compose/binaries/main/app/SABBIR-Cloud").map { it.asFile }
     val packaging = layout.projectDirectory.dir("packaging/linux")
     val script = packaging.file("build-appimage.sh").asFile
-    val icon = layout.projectDirectory.file("icons/TeleDrive.png").asFile
-    val output = layout.buildDirectory.file("appimage/TeleDrive-${debVersion}-x86_64.AppImage").map { it.asFile }
+    val icon = layout.projectDirectory.file("icons/SABBIR-Cloud.png").asFile
+    val output = layout.buildDirectory.file("appimage/SABBIR-Cloud-${debVersion}-x86_64.AppImage").map { it.asFile }
     val tools = mapOf("APPIMAGETOOL" to appImageTool, "LINUXDEPLOY" to linuxDeployTool)
 
     inputs.dir(appImage)

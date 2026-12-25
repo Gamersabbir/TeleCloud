@@ -2,9 +2,9 @@
 
 <div align="center">
 
-<img src="../android/src/main/res/mipmap-xxxhdpi/ic_launcher.webp" width="120" alt="TeleDrive icon">
+<img src="../android/src/main/res/mipmap-xxxhdpi/ic_launcher.webp" width="120" alt="SABBIR-Cloud icon">
 
-# TeleDrive
+# SABBIR-Cloud
 
 使用私有 Telegram 频道作为存储，备份并浏览你的文件。
 
@@ -14,11 +14,9 @@
 [![macOS](https://img.shields.io/badge/macOS-Apple%20Silicon-111111?style=for-the-badge&logo=apple&logoColor=white)](#系统要求)
 [![Kotlin](https://img.shields.io/badge/Kotlin-2.5-7F52FF?style=for-the-badge&logo=kotlin&logoColor=white)](https://kotlinlang.org)
 [![Compose](https://img.shields.io/badge/Compose%20Multiplatform-Material%203-4285F4?style=for-the-badge&logo=jetpackcompose&logoColor=white)](https://www.jetbrains.com/compose-multiplatform/)
-[![Release](https://img.shields.io/github/v/release/Mahmud0808/TeleDrive?style=for-the-badge&logo=github&logoColor=white&color=1F883D)](https://github.com/Mahmud0808/TeleDrive/releases/latest)
-[![Downloads](https://img.shields.io/github/downloads/Mahmud0808/TeleDrive/total?style=for-the-badge&logo=github&logoColor=white&color=D97706)](https://github.com/Mahmud0808/TeleDrive/releases)
+[![Release](https://img.shields.io/github/v/release/Gamersabbir/TeleCloud?style=for-the-badge&logo=github&logoColor=white&color=1F883D)](https://github.com/Gamersabbir/TeleCloud/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/Gamersabbir/TeleCloud/total?style=for-the-badge&logo=github&logoColor=white&color=D97706)](https://github.com/Gamersabbir/TeleCloud/releases)
 [![License](https://img.shields.io/badge/license-Apache%202.0-6750A4?style=for-the-badge&logo=apache&logoColor=white)](../LICENSE)
-<br><br>
-<a href="https://www.buymeacoffee.com/DrDisagree"><img src="https://raw.githubusercontent.com/Mahmud0808/ColorBlendr/master/.github/resources/bmc-button.png" width="30%" alt="Buy me a coffee" /></a>
 </div>
 
 ---
@@ -36,7 +34,7 @@
 
 ## 关于
 
-TeleDrive 把你的文件存放在你自己账号下的私有 Telegram 频道里。没有 TeleDrive 服务器，也不用在我们这里注册账号。应用在本地保留一份索引，因此浏览和搜索保持快速，并且可以离线使用。
+SABBIR-Cloud 把你的文件存放在你自己账号下的私有 Telegram 频道里。没有 SABBIR-Cloud 服务器，也不用在我们这里注册账号。应用在本地保留一份索引，因此浏览和搜索保持快速，并且可以离线使用。
 
 同一套 Compose Multiplatform 代码库构建出 Android 应用，以及 Windows、Linux x86_64 和 macOS 桌面应用。它们共用存储引擎、加密、传输和整个 UI 层，并且都浏览同一个云盘。
 
@@ -64,7 +62,7 @@ TeleDrive 把你的文件存放在你自己账号下的私有 Telegram 频道里
 
 ### Windows
 
-从[发布页](../../../releases)下载 `TeleDrive-<version>.msi` / `TeleDrive-<version>.exe` 并运行。它按用户安装，无需管理员权限，会添加开始菜单和桌面快捷方式，并可在 Windows 设置中卸载。你的会话和设置保存在 `%APPDATA%\TeleDrive`，重新安装后依然保留。
+从[发布页](../../../releases)下载 `SABBIR-Cloud-<version>.msi` / `SABBIR-Cloud-<version>.exe` 并运行。它按用户安装，无需管理员权限，会添加开始菜单和桌面快捷方式，并可在 Windows 设置中卸载。你的会话和设置保存在 `%APPDATA%\SABBIR-Cloud`，重新安装后依然保留。
 
 ### Linux (x86_64)
 
@@ -72,37 +70,37 @@ TeleDrive 把你的文件存放在你自己账号下的私有 Telegram 频道里
 
 **AppImage**（2022 年及以后的大多数发行版）
 
-1. 下载 `TeleDrive-<version>-x86_64.AppImage`。
-2. 赋予可执行权限：右键 → **属性** → **允许作为程序执行文件**，或运行 `chmod +x TeleDrive-<version>-x86_64.AppImage`。
+1. 下载 `SABBIR-Cloud-<version>-x86_64.AppImage`。
+2. 赋予可执行权限：右键 → **属性** → **允许作为程序执行文件**，或运行 `chmod +x SABBIR-Cloud-<version>-x86_64.AppImage`。
 3. 双击运行。
 
 **.deb**（Ubuntu 24.04、Debian 13 或更新版本）
 
 ```bash
-sudo apt install ./teledrive_<version>_amd64.deb
+sudo apt install ./sabbircloud_<version>_amd64.deb
 ```
 
 **.rpm** (Fedora)
 
 ```bash
-sudo dnf install ./teledrive-<version>.x86_64.rpm
+sudo dnf install ./sabbircloud-<version>.x86_64.rpm
 ```
 
-然后从应用程序菜单打开 TeleDrive。
+然后从应用程序菜单打开 SABBIR-Cloud。
 
-你的会话和设置保存在 `~/.local/share/TeleDrive`。
+你的会话和设置保存在 `~/.local/share/SABBIR-Cloud`。
 
 ### macOS (Apple Silicon)
 
-从[发布页](../../../releases)下载 `TeleDrive-<version>.dmg`，打开后把 TeleDrive 拖到“应用程序”。该构建仅支持 Apple Silicon，因为 TeleDrive 使用的 Telegram 原生库没有 Intel Mac 版本。
+从[发布页](../../../releases)下载 `SABBIR-Cloud-<version>.dmg`，打开后把 SABBIR-Cloud 拖到“应用程序”。该构建仅支持 Apple Silicon，因为 SABBIR-Cloud 使用的 Telegram 原生库没有 Intel Mac 版本。
 
 应用没有使用 Apple Developer ID 签名，所以 Gatekeeper 会在首次启动时拦截它。清除一次隔离标记，之后就能正常打开：
 
 ```bash
-xattr -dr com.apple.quarantine /Applications/TeleDrive.app
+xattr -dr com.apple.quarantine /Applications/SABBIR-Cloud.app
 ```
 
-你的会话和设置保存在 `~/Library/Application Support/TeleDrive`。
+你的会话和设置保存在 `~/Library/Application Support/SABBIR-Cloud`。
 
 媒体预览开箱即用。和 Windows 版一样，应用自带 libVLC，无需再安装其他东西。如果它加载失败，会改用 `/Applications` 中的 VLC；若也没有，应用仍可打开、浏览、上传和下载，只是预览会退而用默认应用打开文件。
 
@@ -112,11 +110,11 @@ xattr -dr com.apple.quarantine /Applications/TeleDrive.app
 
 | APK | 适用情况 |
 | --- | --- |
-| `TeleDrive-<version>-arm64-v8a-release.apk` | 近几年的几乎所有手机 |
-| `TeleDrive-<version>-armeabi-v7a-release.apk` | 较旧的 32 位设备 |
-| `TeleDrive-<version>-x86_64-release.apk` | 64 位模拟器和 x86 Chromebook |
-| `TeleDrive-<version>-x86-release.apk` | 32 位 x86，除较旧的模拟器外很少见 |
-| `TeleDrive-<version>-universal-release.apk` | 你不确定选哪个，或在特殊环境中侧载 |
+| `SABBIR-Cloud-<version>-arm64-v8a-release.apk` | 近几年的几乎所有手机 |
+| `SABBIR-Cloud-<version>-armeabi-v7a-release.apk` | 较旧的 32 位设备 |
+| `SABBIR-Cloud-<version>-x86_64-release.apk` | 64 位模拟器和 x86 Chromebook |
+| `SABBIR-Cloud-<version>-x86-release.apk` | 32 位 x86，除较旧的模拟器外很少见 |
+| `SABBIR-Cloud-<version>-universal-release.apk` | 你不确定选哪个，或在特殊环境中侧载 |
 
 通用版同时包含所有架构，所以除非需要兜底，否则请优先选择对应架构的版本。它的大部分体积来自 TDLib，也就是应用所基于的 Telegram 官方库。
 
@@ -124,27 +122,36 @@ xattr -dr com.apple.quarantine /Applications/TeleDrive.app
 
 - Android 8.0（API 26）或更高版本，64 位 Windows 10+，Linux x86_64，或 Apple Silicon 上的 macOS
 - 一个 Telegram 账号
-- 你自己的 Telegram API 凭据，可在 [my.telegram.org](https://my.telegram.org) 的 *API development tools* 下免费获取
+- Nothing extra: the app ships with its own Telegram API credentials. Your own
+  keys from [my.telegram.org](https://my.telegram.org) are optional via
+  **Use My API** on the login screen
 
-获取凭据的方法：登录 [my.telegram.org](https://my.telegram.org)，打开 *API development tools*，填写应用名称和简称。任何合理的内容都可以，平台和描述无关紧要。页面随后会显示 **api_id** 和 **api_hash**，也就是 TeleDrive 首次启动时要求输入的内容。
+Sign-in works out of the box: SABBIR-Cloud configures its built-in API
+credentials automatically and takes you straight to the login screen. Prefer
+your own keys? Choose **Use My API** under the login form and enter the
+**api_id** and **api_hash** from [my.telegram.org](https://my.telegram.org)
+(open *API development tools* and fill in any app name) — they replace the
+built-in ones.
 
-API ID 和 hash 在运行时输入，并加密保存在设备上。它们不会被打包进应用、写入日志，也不会发送到 Telegram 以外的任何地方。由于它们属于你自己而非共享，你的用量不会与其他人合并，别人触发的频率限制也不会影响你。
+Keys you enter are stored encrypted on device. They are never written to logs
+or sent anywhere except Telegram. Because they are yours rather than shared,
+your usage is never pooled with anyone else's, and a rate limit on someone
+else cannot affect you.
 
 ## 快速开始
 
 ```bash
-git clone https://github.com/Mahmud0808/TeleDrive.git
-cd TeleDrive
+git clone https://github.com/Gamersabbir/TeleCloud.git
+cd TeleCloud
 ./gradlew :android:installDebug  # Android
 ./gradlew :desktop:run           # Windows, Linux and macOS desktop
 ```
 
 然后在应用中：
 
-1. 输入你的 API ID 和 hash。
-2. 登录，可以使用手机号和登录验证码，也可以选择**通过二维码登录**。如果同一设备上装有 Telegram，二维码这一步会改为提供**在 Telegram 中确认**按钮，无需扫描。
-3. 选择要备份的文件夹。
-4. 可选：启用**加密上传**并设置恢复口令。
+1. 登录，可以使用手机号和登录验证码，也可以选择**通过二维码登录**。如果同一设备上装有 Telegram，二维码这一步会改为提供**在 Telegram 中确认**按钮，无需扫描。
+2. 选择要备份的文件夹。
+3. 可选：启用**加密上传**并设置恢复口令。
 
 TDLib 原生库在所有平台上都是预编译的：Android 上通过 JitPack 使用 [`tdlibx/td`](https://github.com/tdlibx/td) AAR，桌面端（Windows、Linux 和 Apple Silicon macOS）使用 [tdlight](https://github.com/tdlight-team/tdlight-java)，因此不需要原生工具链。构建会选取与主机匹配的原生库，所以安装包不会带上用不到的那一套。
 
@@ -162,20 +169,20 @@ TDLib 原生库在所有平台上都是预编译的：Android 上通过 JitPack 
 ./gradlew :desktop:createDistributable  # portable app folder
 ```
 
-`packageDebUser` 会生成 `desktop/build/deb/teledrive_<version>_amd64.deb`。它通过 jlink 内嵌 JVM 运行时，并声明了 Debian 依赖，所以最终用户只需运行 `sudo apt install ./teledrive_<version>_amd64.deb`。Linux 上不打包 libVLC，而是作为软件包依赖安装。
+`packageDebUser` 会生成 `desktop/build/deb/sabbircloud_<version>_amd64.deb`。它通过 jlink 内嵌 JVM 运行时，并声明了 Debian 依赖，所以最终用户只需运行 `sudo apt install ./sabbircloud_<version>_amd64.deb`。Linux 上不打包 libVLC，而是作为软件包依赖安装。
 
-`packageAppImage` 会基于同一个应用文件夹生成 `desktop/build/appimage/TeleDrive-<version>-x86_64.AppImage`，并打包构建机器上已安装的 libVLC 及其插件所需的库。它运行 [`desktop/packaging/linux/build-appimage.sh`](../desktop/packaging/linux/build-appimage.sh)，该脚本需要 `patchelf`、`desktop-file-utils`、`libvlc5`、`libvlccore9`、`vlc-plugin-base` 和 `vlc-plugin-video-output` 软件包、[linuxdeploy](https://github.com/linuxdeploy/linuxdeploy) 以及 [appimagetool](https://github.com/AppImage/appimagetool)。把最后两个放进 `PATH`，或传入 `-Plinuxdeploy=/path/to/linuxdeploy` 和 `-Pappimagetool=/path/to/appimagetool`。请在你想支持的最旧发行版上构建，因为打包的库决定了最低 glibc 版本；发布构建使用 Ubuntu 22.04。
+`packageAppImage` 会基于同一个应用文件夹生成 `desktop/build/appimage/SABBIR-Cloud-<version>-x86_64.AppImage`，并打包构建机器上已安装的 libVLC 及其插件所需的库。它运行 [`desktop/packaging/linux/build-appimage.sh`](../desktop/packaging/linux/build-appimage.sh)，该脚本需要 `patchelf`、`desktop-file-utils`、`libvlc5`、`libvlccore9`、`vlc-plugin-base` 和 `vlc-plugin-video-output` 软件包、[linuxdeploy](https://github.com/linuxdeploy/linuxdeploy) 以及 [appimagetool](https://github.com/AppImage/appimagetool)。把最后两个放进 `PATH`，或传入 `-Plinuxdeploy=/path/to/linuxdeploy` 和 `-Pappimagetool=/path/to/appimagetool`。请在你想支持的最旧发行版上构建，因为打包的库决定了最低 glibc 版本；发布构建使用 Ubuntu 22.04。
 
 ## 导入已有文件
 
-频道、群组或“已保存的消息”里已经有文件了？把它们转发到 TeleDrive 创建的云盘，下次同步后就会出现在应用中。转发在 Telegram 服务器上完成，所以不会重新下载或上传，任意大小的文件几秒钟就能转过来。
+频道、群组或“已保存的消息”里已经有文件了？把它们转发到 SABBIR-Cloud 创建的云盘，下次同步后就会出现在应用中。转发在 Telegram 服务器上完成，所以不会重新下载或上传，任意大小的文件几秒钟就能转过来。
 
-在 Telegram 应用中选中消息，转发到你的 TeleDrive 频道，然后在 TeleDrive 中下拉刷新。
+在 Telegram 应用中选中消息，转发到你的 SABBIR-Cloud 频道，然后在 SABBIR-Cloud 中下拉刷新。
 
 转发文件的注意事项：
 
 - 只有**以文档形式**发送的消息会被收录。以普通方式发送的照片或视频已被 Telegram 压缩成媒体消息，这类消息会被跳过。请转发原始文件版本。
-- **说明文字会被替换。**TeleDrive 把每个文件的名称、文件夹和标记存放在说明文字里，所以第一次重命名、移动或移入回收站时，会覆盖消息原有的文字。
+- **说明文字会被替换。**SABBIR-Cloud 把每个文件的名称、文件夹和标记存放在说明文字里，所以第一次重命名、移动或移入回收站时，会覆盖消息原有的文字。
 - **不会记录校验和**，因为文件从未在本地读取。重复检测无法匹配转发的文件，所以之后再上传同一个文件会产生第二份副本。
 - 文件会放在云盘根目录且保持未加密，因为它们本来就是这样存储的。之后请在应用中把它们移入文件夹。
 
@@ -213,7 +220,7 @@ desktop/              # Desktop shell: window, tray, ciphers, schedulers, packag
 
 ## 须知
 
-- 超过 Telegram 单文件上限的文件会存为多条消息，所以在 Telegram 应用中打开它只会看到各个部分，而不是完整文件。只有 TeleDrive 会把它重新拼合。
+- 超过 Telegram 单文件上限的文件会存为多条消息，所以在 Telegram 应用中打开它只会看到各个部分，而不是完整文件。只有 SABBIR-Cloud 会把它重新拼合。
 - 流式播放只验证它所播放的帧，而不是整个文件。下载会验证全部内容，所以当完整性比起步快更重要时请使用下载。
 - Telegram 无法重命名已发送消息中的文档，所以重命名会更新说明文字清单，重建时读取的正是它。
 - TDLib 无法续传单次上传，所以暂停一个能放进单条消息的上传会让它重新开始。分片上传会从最后一个完成的分片继续，下载则始终可以继续。
@@ -241,5 +248,5 @@ TDLib 为 BSL-1.0。预编译的 Android 封装（`tdlibx/td`）为 Apache-2.0�
 ---
 
 <div align="center">
-<sub>TeleDrive 是一个独立项目，与 Telegram 无关联，也未获得 Telegram 的认可。</sub>
+<sub>SABBIR-Cloud 是一个独立项目，与 Telegram 无关联，也未获得 Telegram 的认可。</sub>
 </div>
