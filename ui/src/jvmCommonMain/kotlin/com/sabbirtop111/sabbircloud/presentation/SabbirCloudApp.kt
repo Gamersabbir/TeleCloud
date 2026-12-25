@@ -1,5 +1,14 @@
 package com.sabbirtop111.sabbircloud.presentation
 
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import com.sabbirtop111.sabbircloud.core.files.AppStoragePaths
+import com.sabbirtop111.sabbircloud.core.update.downloadApkAsset
+import kotlinx.coroutines.launch
+import org.koin.compose.koinInject
+import java.io.File
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -54,6 +63,7 @@ fun SabbirCloudApp(
     notificationTarget: NotificationTarget? = null,
     onTargetHandled: () -> Unit = {},
     onSplashReady: () -> Unit = {},
+    apkInstaller: ((File) -> Unit)? = null,
     viewModel: AppViewModel = koinViewModel()
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -83,6 +93,35 @@ fun SabbirCloudApp(
     val forcedRelease = forcedUpdate?.takeIf { state.onboardingComplete }
     SideEffect {
         if (!state.loading) onSplashReady()
+    }
+
+    val storagePaths = if (apkInstaller != null) koinInject<AppStoragePaths>() else null
+    var downloadState by remember {
+        mutableStateOf<UpdateDownloadUiState>(UpdateDownloadUiState.Idle)
+    }
+    var downloadedApk by remember { mutableStateOf<File?>(null) }
+    val downloadScope = rememberCoroutineScope()
+    val startForcedDownload: () -> Unit = {
+        val release = forcedRelease
+        val url = release?.apkUrl
+        val paths = storagePaths
+        if (release != null && url != null && paths != null) {
+            downloadScope.launch {
+                downloadState = UpdateDownloadUiState.Downloading(0f)
+                val dest = File(paths.cacheDir, "update-${release.version}.apk")
+                runCatching {
+                    if (dest.exists()) dest.delete()
+                    downloadApkAsset(url, dest) { fraction ->
+                        downloadState = UpdateDownloadUiState.Downloading(fraction)
+                    }
+                }.onSuccess {
+                    downloadedApk = dest
+                    downloadState = UpdateDownloadUiState.Ready
+                }.onFailure {
+                    downloadState = UpdateDownloadUiState.Failed
+                }
+            }
+        }
     }
     val sessionBroken by viewModel.sessionBroken.collectAsStateWithLifecycle()
     val sessionRevoked by viewModel.sessionRevoked.collectAsStateWithLifecycle()
@@ -155,7 +194,10 @@ fun SabbirCloudApp(
                     forcedRelease != null -> ForceUpdateScreen(
                         release = forcedRelease,
                         currentVersion = LocalAppVersion.current,
-                        onUpdate = { urlOpener.open(forcedRelease.pageUrl) }
+                        onUpdate = { urlOpener.open(forcedRelease.pageUrl) },
+                        downloadState = downloadState,
+                        onStartDownload = if (apkInstaller != null) startForcedDownload else null,
+                        onInstallDownloaded = { downloadedApk?.let { apkInstaller?.invoke(it) } }
                     )
 
                     else -> MainScaffold(
