@@ -33,6 +33,8 @@ import com.sabbirtop111.sabbircloud.data.remote.telegram.RemoteFileManifest
 import com.sabbirtop111.sabbircloud.data.repository.FileBase
 import com.sabbirtop111.sabbircloud.data.repository.FolderPathResolver
 import com.sabbirtop111.sabbircloud.domain.model.BackupState
+import com.sabbirtop111.sabbircloud.core.media.PhotoOcrIndexer
+import com.sabbirtop111.sabbircloud.domain.model.FileCategory
 import com.sabbirtop111.sabbircloud.domain.model.TransferStage
 import com.sabbirtop111.sabbircloud.domain.model.TransferState
 import com.sabbirtop111.sabbircloud.domain.model.TransferType
@@ -80,7 +82,8 @@ class TransferExecutor(
     private val previewUploader: PreviewUploader,
     private val localCopyDeleter: LocalCopyDeleter,
     private val uploadVerifier: UploadVerifier,
-    private val publishScheduler: PublishScheduler
+    private val publishScheduler: PublishScheduler,
+    private val photoOcrIndexer: PhotoOcrIndexer? = null
 ) {
 
     /**
@@ -318,6 +321,11 @@ class TransferExecutor(
                             encrypted = encrypt
                         )
                         fileDao.setRemoteBase(entity.id, FileBase.of(manifest).toText())
+
+                        if (!encrypt && entity.category == FileCategory.IMAGE) {
+                            val ocrPath = entity.localPath ?: localPath
+                            runCatching { photoOcrIndexer?.indexPath(entity.id, ocrPath) }
+                        }
                         publishChangesMadeDuringUpload(entity.id, manifest)
 
                         if (transfer.type == TransferType.BACKUP) {

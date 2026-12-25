@@ -2,6 +2,7 @@ package com.sabbirtop111.sabbircloud.presentation.settings.sections
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Archive
+import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.BatterySaver
 import androidx.compose.material.icons.filled.BlurOn
 import androidx.compose.material.icons.filled.Brightness6
@@ -67,6 +68,8 @@ import com.sabbirtop111.sabbircloud.resources.settings_liquid_glass_summary
 import com.sabbirtop111.sabbircloud.resources.settings_pure_black
 import com.sabbirtop111.sabbircloud.resources.settings_pure_black_summary
 import com.sabbirtop111.sabbircloud.resources.settings_recent_files
+import com.sabbirtop111.sabbircloud.resources.settings_on_this_day_summary
+import com.sabbirtop111.sabbircloud.resources.settings_on_this_day
 import com.sabbirtop111.sabbircloud.resources.settings_recent_files_subtitle
 import com.sabbirtop111.sabbircloud.resources.settings_shows_archived_collection_home
 import com.sabbirtop111.sabbircloud.resources.settings_shows_hidden_collection_home
@@ -331,6 +334,16 @@ internal fun AppearanceSection(state: SettingsUiState, viewModel: SettingsViewMo
                 subtitle = stringResource(Res.string.settings_recent_files_subtitle),
                 checked = prefs.showRecentFiles,
                 onChange = { value -> viewModel.update { it.copy(showRecentFiles = value) } }
+            )
+        }
+
+        add {
+            SettingsSwitchRow(
+                icon = Icons.Filled.Favorite,
+                title = stringResource(Res.string.settings_on_this_day),
+                subtitle = stringResource(Res.string.settings_on_this_day_summary),
+                checked = prefs.showOnThisDay,
+                onChange = { value -> viewModel.update { it.copy(showOnThisDay = value) } }
             )
         }
 

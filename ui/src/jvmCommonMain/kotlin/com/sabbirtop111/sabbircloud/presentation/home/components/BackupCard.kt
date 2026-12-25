@@ -70,6 +70,7 @@ import com.sabbirtop111.sabbircloud.resources.home_backup_nothing_to_back_up
 import com.sabbirtop111.sabbircloud.resources.home_backup_paused
 import com.sabbirtop111.sabbircloud.resources.home_backup_waiting_charger
 import com.sabbirtop111.sabbircloud.resources.home_backup_waiting_wifi
+import com.sabbirtop111.sabbircloud.resources.home_backup_waiting_quiet
 import com.sabbirtop111.sabbircloud.resources.home_choose_folders
 import com.sabbirtop111.sabbircloud.resources.home_failed_count
 import com.sabbirtop111.sabbircloud.resources.home_not_backed_up_count
@@ -170,6 +171,7 @@ internal fun BackupCard(
                                     when (state.backupHold) {
                                         BackupHold.CHARGER -> Res.string.home_backup_waiting_charger
                                         BackupHold.WIFI -> Res.string.home_backup_waiting_wifi
+                                        BackupHold.QUIET_HOURS -> Res.string.home_backup_waiting_quiet
                                         null -> Res.string.home_backing_up
                                     }
                                 )

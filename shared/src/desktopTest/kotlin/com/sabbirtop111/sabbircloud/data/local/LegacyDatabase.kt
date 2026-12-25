@@ -24,6 +24,7 @@ import com.sabbirtop111.sabbircloud.data.local.database.MIGRATION_28_29
 import com.sabbirtop111.sabbircloud.data.local.database.MIGRATION_29_30
 import com.sabbirtop111.sabbircloud.data.local.database.MIGRATION_30_31
 import com.sabbirtop111.sabbircloud.data.local.database.MIGRATION_31_32
+import com.sabbirtop111.sabbircloud.data.local.database.MIGRATION_32_33
 import com.sabbirtop111.sabbircloud.data.local.database.SabbirCloudDatabase
 import java.io.File
 import kotlinx.coroutines.Dispatchers
@@ -85,7 +86,8 @@ fun openMigrated(file: File): SabbirCloudDatabase =
             MIGRATION_28_29,
             MIGRATION_29_30,
             MIGRATION_30_31,
-            MIGRATION_31_32
+            MIGRATION_31_32,
+            MIGRATION_32_33
         )
         .setDriver(BundledSQLiteDriver())
         .setQueryCoroutineContext(Dispatchers.IO)

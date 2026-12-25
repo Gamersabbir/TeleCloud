@@ -22,6 +22,7 @@ data class HomeUiState(
     val notBackedUpCount: Int = 0,
     val failedCount: Int = 0,
     val recentFiles: List<DriveFile> = emptyList(),
+    val onThisDayFiles: List<DriveFile> = emptyList(),
     val favoriteFolders: List<DriveFolder> = emptyList(),
     val activeBackup: BackupSession? = null,
     val missingPermissions: List<AppPermission> = emptyList(),

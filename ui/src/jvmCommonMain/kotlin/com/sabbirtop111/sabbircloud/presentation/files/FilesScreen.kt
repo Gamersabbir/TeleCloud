@@ -26,6 +26,7 @@ import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material.icons.filled.Deselect
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.DriveFileRenameOutline
+import androidx.compose.material.icons.filled.DriveFileMove
 import androidx.compose.material.icons.filled.DriveFolderUpload
 import androidx.compose.material.icons.filled.EditNote
 import androidx.compose.material.icons.filled.FolderOpen
@@ -105,6 +106,7 @@ import com.sabbirtop111.sabbircloud.presentation.components.PointerMenu
 import com.sabbirtop111.sabbircloud.presentation.components.RefreshAction
 import com.sabbirtop111.sabbircloud.presentation.components.RefreshableContent
 import com.sabbirtop111.sabbircloud.presentation.components.RenameDialog
+import com.sabbirtop111.sabbircloud.presentation.components.ChoiceDialog
 import com.sabbirtop111.sabbircloud.presentation.components.SortMenu
 import com.sabbirtop111.sabbircloud.presentation.components.glass.GlassAlertDialog
 import com.sabbirtop111.sabbircloud.presentation.components.glass.GlassScaffold
@@ -182,6 +184,10 @@ import com.sabbirtop111.sabbircloud.resources.files_move_to
 import com.sabbirtop111.sabbircloud.resources.files_new_folder
 import com.sabbirtop111.sabbircloud.resources.files_nothing_here_yet
 import com.sabbirtop111.sabbircloud.resources.files_download_zip
+import com.sabbirtop111.sabbircloud.resources.files_bulk_rename
+import com.sabbirtop111.sabbircloud.resources.files_copy_to_drive
+import com.sabbirtop111.sabbircloud.resources.files_move_to_drive
+import com.sabbirtop111.sabbircloud.resources.files_choose_drive
 import com.sabbirtop111.sabbircloud.resources.files_only_files_verified_telegram
 import com.sabbirtop111.sabbircloud.resources.files_paste
 import com.sabbirtop111.sabbircloud.resources.files_rename_file
@@ -236,6 +242,9 @@ fun FilesScreen(
     var showSortMenu by remember { mutableStateOf(false) }
     var showMovePicker by remember { mutableStateOf(false) }
     var showCopyPicker by remember { mutableStateOf(false) }
+    var showBulkRename by remember { mutableStateOf(false) }
+    val otherDrives by viewModel.otherDrives.collectAsStateWithLifecycle()
+    var drivePickerMode by remember { mutableStateOf<String?>(null) }
     var iconTarget by remember { mutableStateOf<DriveFolder?>(null) }
     var showSelectionOverflow by remember { mutableStateOf(false) }
     var confirmTrash by remember { mutableStateOf(false) }
@@ -404,6 +413,15 @@ fun FilesScreen(
                 )
             }
 
+            if (filesOnly && state.selectionCount > 1) {
+                add(
+                    MenuAction(
+                        label = stringResource(Res.string.files_bulk_rename),
+                        icon = Icons.Filled.DriveFileRenameOutline
+                    ) { showBulkRename = true }
+                )
+            }
+
             val soleFolder = state.folderSelection.singleOrNull()
                 ?.takeIf { state.selectionCount == 1 }
                 ?.let { id -> state.folders.firstOrNull { it.id == id } }
@@ -422,6 +440,22 @@ fun FilesScreen(
                         label = stringResource(Res.string.files_copy),
                         icon = Icons.Filled.ContentCopy
                     ) { showCopyPicker = true }
+                )
+            }
+
+            if (filesOnly && otherDrives.isNotEmpty()) {
+                add(
+                    MenuAction(
+                        label = stringResource(Res.string.files_copy_to_drive),
+                        icon = Icons.Filled.ContentCopy
+                    ) { drivePickerMode = "copy" }
+                )
+
+                add(
+                    MenuAction(
+                        label = stringResource(Res.string.files_move_to_drive),
+                        icon = Icons.Filled.DriveFileMove
+                    ) { drivePickerMode = "move" }
                 )
             }
 
@@ -1090,6 +1124,34 @@ fun FilesScreen(
             confirmLabel = stringResource(Res.string.common_rename),
             onConfirm = viewModel::confirmRename,
             onDismiss = viewModel::dismissRename
+        )
+    }
+
+    if (showBulkRename) {
+        BulkRenameDialog(
+            onConfirm = { find, replace, prefix, suffix, numbering ->
+                showBulkRename = false
+                viewModel.bulkRenameSelected(find, replace, prefix, suffix, numbering)
+            },
+            onDismiss = { showBulkRename = false }
+        )
+    }
+
+    if (drivePickerMode != null && otherDrives.isNotEmpty()) {
+        val moving = drivePickerMode == "move"
+        ChoiceDialog(
+            title = stringResource(Res.string.files_choose_drive),
+            options = otherDrives.map { it.chatId to it.displayName },
+            selected = otherDrives.first().chatId,
+            onSelect = { chatId ->
+                drivePickerMode = null
+                if (moving) {
+                    viewModel.moveSelectedToDrive(chatId)
+                } else {
+                    viewModel.copySelectedToDrive(chatId)
+                }
+            },
+            onDismiss = { drivePickerMode = null }
         )
     }
 

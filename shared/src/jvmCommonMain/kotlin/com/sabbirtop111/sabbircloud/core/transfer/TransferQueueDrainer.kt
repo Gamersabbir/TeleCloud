@@ -74,7 +74,7 @@ class TransferQueueDrainer(
                                 return@launch
                             }
 
-                            val hold = BackupGate.hold(prefs, status, powerMonitor.isCharging())
+                            val hold = BackupGate.hold(prefs, status, powerMonitor.isCharging(), localMinutesNow())
                             val next = claimNextQueued(includeBackups = hold == null)
                             if (next == null) {
                                 if (hold != null && transferDao.hasQueued(TransferType.BACKUP)) {
@@ -125,11 +125,27 @@ class TransferQueueDrainer(
     }
 
     private fun currentHold(prefs: UserPreferences) =
-        BackupGate.hold(prefs, networkMonitor.currentStatus(), powerMonitor.isCharging())
+        BackupGate.hold(prefs, networkMonitor.currentStatus(), powerMonitor.isCharging(), localMinutesNow())
+
+    private fun localMinutesNow(): Int {
+        val now = java.util.Calendar.getInstance()
+        return now.get(java.util.Calendar.HOUR_OF_DAY) * 60 + now.get(java.util.Calendar.MINUTE)
+    }
+
+    private fun quietDelayMs(prefs: UserPreferences): Long {
+        val remainingMinutes = BackupGate.quietRemainingMinutes(prefs, localMinutesNow())
+        if (remainingMinutes <= 0) return 0L
+        val now = java.util.Calendar.getInstance()
+        val intoMinuteMs = now.get(java.util.Calendar.SECOND) * 1000L +
+            now.get(java.util.Calendar.MILLISECOND)
+        return (remainingMinutes.toLong() * 60_000 - intoMinuteMs).coerceAtLeast(1_000L)
+    }
 
     private suspend fun scheduleResume() {
         val prefs = settingsRepository.preferences.first()
         backupResumeScheduler.resumeWhen(prefs.backupChargingOnly, prefs.backupWifiOnly)
+        val quietDelay = quietDelayMs(prefs)
+        if (quietDelay > 0) backupResumeScheduler.resumeAfterDelay(quietDelay)
     }
 
     private fun concurrencyOf(prefs: UserPreferences): Int =

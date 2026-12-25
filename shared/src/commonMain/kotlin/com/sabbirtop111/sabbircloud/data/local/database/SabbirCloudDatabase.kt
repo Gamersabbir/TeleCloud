@@ -51,7 +51,7 @@ import com.sabbirtop111.sabbircloud.data.local.entity.TransferEntity
         PlaybackPositionEntity::class,
         CaptionOverrideEntity::class
     ],
-    version = 32,
+    version = 33,
     exportSchema = true
 )
 @ConstructedBy(SabbirCloudDatabaseConstructor::class)

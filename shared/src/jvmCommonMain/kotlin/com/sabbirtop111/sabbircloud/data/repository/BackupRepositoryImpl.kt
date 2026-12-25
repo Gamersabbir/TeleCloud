@@ -29,6 +29,8 @@ import com.sabbirtop111.sabbircloud.domain.model.BackupTrigger
 import com.sabbirtop111.sabbircloud.domain.model.DriveChannel
 import com.sabbirtop111.sabbircloud.domain.model.ExclusionType
 import com.sabbirtop111.sabbircloud.domain.model.FileCategory
+import com.sabbirtop111.sabbircloud.domain.model.BackupFolderFilter
+import com.sabbirtop111.sabbircloud.domain.model.backupFolderFiltersMap
 import com.sabbirtop111.sabbircloud.domain.model.TransferState
 import com.sabbirtop111.sabbircloud.domain.repository.BackupRepository
 import com.sabbirtop111.sabbircloud.domain.repository.ChannelRepository
@@ -80,6 +82,10 @@ class BackupRepositoryImpl(
 
     override fun observeLastBackupAt(chatId: Long?): Flow<Long?> = backupDao.observeLastBackupAt(chatId)
 
+
+    private fun categoryOf(file: File): FileCategory =
+        FileCategory.fromMimeType(MimeTypes.fromFileName(file.name))
+
     override suspend fun startBackup(trigger: BackupTrigger): AppResult<List<String>> =
         withContext(dispatchers.io) { scanLock.withLock { runBackup(trigger) } }
 
@@ -123,11 +129,19 @@ class BackupRepositoryImpl(
                     continue
                 }
 
+                val folderFilter = prefs.backupFolderFiltersMap[folderPath]
+
                 root.walkTopDown()
                     .onEnter { dir ->
                         dir == root || (!dir.isWithin(downloads) && (!skipHidden || !isHiddenName(dir)))
                     }
                     .filter { it.isFile && it.length() > 0 }
+                    .filter { file ->
+                        folderFilter == null || folderFilter.allows(
+                            categoryOf(file),
+                            file.length()
+                        )
+                    }
                     .forEach { file ->
                         val candidate = file to channel.chatId
                         candidates.add(candidate)

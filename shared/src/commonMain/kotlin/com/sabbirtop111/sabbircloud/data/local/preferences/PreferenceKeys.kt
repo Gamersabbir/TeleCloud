@@ -87,4 +87,9 @@ object PreferenceKeys {
     val ALLOW_METERED_TRANSFERS = booleanPreferencesKey("allow_metered_transfers")
     val DEBUG_LOGGING = booleanPreferencesKey("debug_logging")
     val STRIP_PHOTO_LOCATION = booleanPreferencesKey("strip_photo_location")
+    val SHOW_ON_THIS_DAY = booleanPreferencesKey("show_on_this_day")
+    val QUIET_HOURS_ENABLED = booleanPreferencesKey("quiet_hours_enabled")
+    val QUIET_START_MINUTES = intPreferencesKey("quiet_start_minutes")
+    val QUIET_END_MINUTES = intPreferencesKey("quiet_end_minutes")
+    val BACKUP_FOLDER_FILTERS = stringSetPreferencesKey("backup_folder_filters")
 }

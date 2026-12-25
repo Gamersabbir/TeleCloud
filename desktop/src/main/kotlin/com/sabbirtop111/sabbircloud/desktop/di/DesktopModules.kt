@@ -72,6 +72,7 @@ import com.sabbirtop111.sabbircloud.data.local.database.MIGRATION_1_2
 import com.sabbirtop111.sabbircloud.data.local.database.MIGRATION_29_30
 import com.sabbirtop111.sabbircloud.data.local.database.MIGRATION_30_31
 import com.sabbirtop111.sabbircloud.data.local.database.MIGRATION_31_32
+import com.sabbirtop111.sabbircloud.data.local.database.MIGRATION_32_33
 import com.sabbirtop111.sabbircloud.data.local.database.MIGRATION_2_3
 import com.sabbirtop111.sabbircloud.data.local.database.MIGRATION_3_4
 import com.sabbirtop111.sabbircloud.data.local.database.MIGRATION_4_5
@@ -125,6 +126,8 @@ import java.io.File
 import kotlinx.coroutines.Dispatchers
 import okio.Path.Companion.toOkioPath
 import org.koin.core.module.dsl.singleOf
+import com.sabbirtop111.sabbircloud.core.media.PhotoTextRecognizer
+import com.sabbirtop111.sabbircloud.core.media.NoOpPhotoTextRecognizer
 import org.koin.dsl.bind
 import org.koin.dsl.module
 
@@ -140,6 +143,7 @@ val desktopModule = module {
     )
 
     singleOf(::DesktopStoragePaths) bind AppStoragePaths::class
+    single<PhotoTextRecognizer> { NoOpPhotoTextRecognizer }
 
     single<CredentialCipher> {
         val os = System.getProperty("os.name").orEmpty().lowercase()
@@ -238,7 +242,8 @@ val desktopModule = module {
                 MIGRATION_28_29,
                 MIGRATION_29_30,
                 MIGRATION_30_31,
-                MIGRATION_31_32
+                MIGRATION_31_32,
+                MIGRATION_32_33
             )
             .setDriver(BundledSQLiteDriver())
             .setQueryCoroutineContext(Dispatchers.IO)

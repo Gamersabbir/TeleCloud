@@ -29,6 +29,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.sabbirtop111.sabbircloud.presentation.common.UiText
+import com.sabbirtop111.sabbircloud.domain.model.BackupFolderFilter
 import com.sabbirtop111.sabbircloud.presentation.components.ChoiceDialog
 import com.sabbirtop111.sabbircloud.presentation.components.ConfirmDialog
 import com.sabbirtop111.sabbircloud.presentation.platform.LocalFolderPicker
@@ -72,6 +73,10 @@ import com.sabbirtop111.sabbircloud.resources.settings_group_schedule
 import com.sabbirtop111.sabbircloud.resources.settings_no_folders_selected
 import com.sabbirtop111.sabbircloud.resources.settings_only_charging
 import com.sabbirtop111.sabbircloud.resources.settings_remove
+import com.sabbirtop111.sabbircloud.resources.settings_quiet_end
+import com.sabbirtop111.sabbircloud.resources.settings_quiet_start
+import com.sabbirtop111.sabbircloud.resources.settings_quiet_hours_summary
+import com.sabbirtop111.sabbircloud.resources.settings_quiet_hours
 import com.sabbirtop111.sabbircloud.resources.settings_remove_backup_folder
 import com.sabbirtop111.sabbircloud.resources.settings_skip_files_larger_than
 import com.sabbirtop111.sabbircloud.resources.settings_start_with_computer
@@ -93,6 +98,8 @@ internal fun BackupSection(
 
     var folderToRemove by remember { mutableStateOf<String?>(null) }
     var folderToEdit by remember { mutableStateOf<String?>(null) }
+    var showQuietStartDialog by remember { mutableStateOf(false) }
+    var showQuietEndDialog by remember { mutableStateOf(false) }
     var folderJustAdded by remember { mutableStateOf(false) }
 
     val addFolder: (String) -> Unit = { path ->
@@ -143,6 +150,32 @@ internal fun BackupSection(
         )
     }
 
+    if (showQuietStartDialog) {
+        ChoiceDialog(
+            title = stringResource(Res.string.settings_quiet_start),
+            options = quietHourOptions.map { it to "%02d:00".format(it / 60) },
+            selected = prefs.quietStartMinutes,
+            onSelect = { minutes ->
+                showQuietStartDialog = false
+                viewModel.update { it.copy(quietStartMinutes = minutes) }
+            },
+            onDismiss = { showQuietStartDialog = false }
+        )
+    }
+
+    if (showQuietEndDialog) {
+        ChoiceDialog(
+            title = stringResource(Res.string.settings_quiet_end),
+            options = quietHourOptions.map { it to "%02d:00".format(it / 60) },
+            selected = prefs.quietEndMinutes,
+            onSelect = { minutes ->
+                showQuietEndDialog = false
+                viewModel.update { it.copy(quietEndMinutes = minutes) }
+            },
+            onDismiss = { showQuietEndDialog = false }
+        )
+    }
+
     if (confirmDeleteAfterUpload) {
         ConfirmDialog(
             title = stringResource(Res.string.settings_delete_after_upload_confirm),
@@ -161,6 +194,8 @@ internal fun BackupSection(
 
     folderToEdit?.let { folder ->
         val standard = LocalStandardFolders.current.firstOrNull { it.path == folder }
+        val folderFilters = BackupFolderFilter.parse(prefs.backupFolderFilters)
+        val currentFilter = folderFilters[folder]
 
         BackupFolderDialog(
             title = standard?.let { stringResource(it.label) } ?: folderName(folder),
@@ -169,6 +204,24 @@ internal fun BackupSection(
                 folderToEdit = null
                 folderJustAdded = false
                 viewModel.setBackupFolderReplacing(folder, replacing)
+            },
+            filterMode = currentFilter?.mode?.name ?: "ALL",
+            onSelectFilterMode = { mode ->
+                folderToEdit = null
+                folderJustAdded = false
+                val base = folderFilters[folder] ?: BackupFolderFilter()
+                val updated = if (mode == base.mode.name) base else base.copy(
+                    mode = runCatching { BackupFolderFilter.Mode.valueOf(mode) }
+                        .getOrDefault(BackupFolderFilter.Mode.ALL)
+                )
+                val entries = folderFilters.filterKeys { it != folder } +
+                    if (updated.isDefault) emptyMap() else
+                        mapOf(folder to updated)
+                viewModel.update { it.copy(
+                    backupFolderFilters = entries.map { (path, f) ->
+                        BackupFolderFilter.encode(path, f)
+                    }.toSet()
+                ) }
             },
             onRemove = if (standard == null && !folderJustAdded) {
                 {
@@ -292,6 +345,34 @@ internal fun BackupSection(
                 title = stringResource(Res.string.settings_skip_files_larger_than),
                 subtitle = sizeLimitLabel(prefs.backupMaxFileSizeMb),
                 onClick = { showSizeLimitDialog = true }
+            )
+        }
+
+        add(visible = capabilities.supportsBackupConditions) {
+            SettingsSwitchRow(
+                icon = Icons.Filled.Schedule,
+                title = stringResource(Res.string.settings_quiet_hours),
+                subtitle = stringResource(Res.string.settings_quiet_hours_summary),
+                checked = prefs.quietHoursEnabled,
+                onChange = { value -> viewModel.update { it.copy(quietHoursEnabled = value) } }
+            )
+        }
+
+        add(visible = capabilities.supportsBackupConditions && prefs.quietHoursEnabled) {
+            SettingsClickRow(
+                icon = Icons.Filled.Schedule,
+                title = stringResource(Res.string.settings_quiet_start),
+                subtitle = "%02d:%02d".format(prefs.quietStartMinutes / 60, prefs.quietStartMinutes % 60),
+                onClick = { folderToEdit = null; showQuietStartDialog = true }
+            )
+        }
+
+        add(visible = capabilities.supportsBackupConditions && prefs.quietHoursEnabled) {
+            SettingsClickRow(
+                icon = Icons.Filled.Schedule,
+                title = stringResource(Res.string.settings_quiet_end),
+                subtitle = "%02d:%02d".format(prefs.quietEndMinutes / 60, prefs.quietEndMinutes % 60),
+                onClick = { showQuietEndDialog = true }
             )
         }
 
@@ -447,6 +528,8 @@ private fun intervalLabel(hours: Int): String =
     labelFor(Res.array.backup_interval_labels, intervalOptions, hours) { "$it h" }
 
 private val sizeLimitOptions = listOf(0, 100, 500, 1000, 2000, 4000)
+
+private val quietHourOptions: List<Int> = (0 until 24).map { it * 60 }
 
 @Composable
 private fun sizeLimitLabel(mb: Int): String =

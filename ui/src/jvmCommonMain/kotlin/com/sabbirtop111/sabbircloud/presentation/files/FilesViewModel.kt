@@ -23,6 +23,8 @@ import com.sabbirtop111.sabbircloud.domain.model.FileSortField
 import com.sabbirtop111.sabbircloud.domain.model.SortDirection
 import com.sabbirtop111.sabbircloud.domain.model.UserPreferences
 import com.sabbirtop111.sabbircloud.domain.repository.FileRepository
+import com.sabbirtop111.sabbircloud.domain.repository.ChannelRepository
+import com.sabbirtop111.sabbircloud.domain.model.DriveChannel
 import com.sabbirtop111.sabbircloud.domain.repository.SettingsRepository
 import com.sabbirtop111.sabbircloud.domain.repository.SyncRepository
 import com.sabbirtop111.sabbircloud.domain.repository.TransferRepository
@@ -41,6 +43,9 @@ import com.sabbirtop111.sabbircloud.presentation.components.zoomedOut
 import com.sabbirtop111.sabbircloud.presentation.navigation.Route
 import com.sabbirtop111.sabbircloud.resources.Res
 import com.sabbirtop111.sabbircloud.resources.files_copied_all
+import com.sabbirtop111.sabbircloud.resources.drive_copy_done
+import com.sabbirtop111.sabbircloud.resources.drive_copy_skipped
+import com.sabbirtop111.sabbircloud.resources.drive_move_done
 import com.sabbirtop111.sabbircloud.resources.files_copied_partial
 import com.sabbirtop111.sabbircloud.resources.files_cut_count
 import com.sabbirtop111.sabbircloud.resources.files_import_copied
@@ -56,6 +61,7 @@ import com.sabbirtop111.sabbircloud.resources.files_import_uploading_restored
 import com.sabbirtop111.sabbircloud.resources.files_kept_offline_copies
 import com.sabbirtop111.sabbircloud.resources.common_undo
 import com.sabbirtop111.sabbircloud.resources.files_moving_to_trash
+import com.sabbirtop111.sabbircloud.resources.files_renamed_count
 import com.sabbirtop111.sabbircloud.resources.files_download_zip
 import com.sabbirtop111.sabbircloud.resources.files_zip_done
 import com.sabbirtop111.sabbircloud.resources.files_zip_done_skipped
@@ -118,7 +124,8 @@ class FilesViewModel(
     private val clipboard: FileClipboard,
     private val notices: UserNotices,
     private val mergedFolders: MergedFolders,
-    private val folderZipper: FolderZipper
+    private val folderZipper: FolderZipper,
+    private val channelRepository: ChannelRepository
 ) : ViewModel() {
 
     private val folderId: String? = savedStateHandle.toRoute<Route.Files>().folderId
@@ -467,6 +474,39 @@ class FilesViewModel(
         }
     }
 
+    fun bulkRenameSelected(
+        find: String,
+        replace: String,
+        prefix: String,
+        suffix: String,
+        numbering: Boolean
+    ) {
+        val ids = selection.value.toList()
+        if (ids.isEmpty()) return
+
+        viewModelScope.launch {
+            var renamed = 0
+            ids.forEachIndexed { index, id ->
+                val file = fileRepository.getFile(id) ?: return@forEachIndexed
+                val dot = file.name.lastIndexOf('.')
+                val base = if (dot > 0) file.name.substring(0, dot) else file.name
+                val ext = if (dot > 0) file.name.substring(dot) else ""
+                var name = if (find.isEmpty()) base else base.replace(find, replace)
+                if (numbering) name = "$name ${index + 1}"
+                name = prefix + name + suffix
+                val newName = name + ext
+                if (newName != file.name &&
+                    fileRepository.renameFile(id, newName) is AppResult.Success
+                ) {
+                    renamed++
+                }
+            }
+            if (renamed > 0) {
+                _messages.tryEmit(UiText.Resource(Res.string.files_renamed_count, renamed))
+            }
+        }
+    }
+
     fun renameFolder(id: String, newName: String) {
         viewModelScope.launch {
             fileRepository.renameFolder(id, newName).let {
@@ -772,6 +812,74 @@ class FilesViewModel(
                         UiText.Resource(Res.string.files_copied_partial, result.value, ids.size)
                     }
                 )
+
+                is AppResult.Failure -> _messages.tryEmit(result.error.toUiText())
+            }
+
+            _copying.update { false }
+        }
+    }
+
+    val otherDrives: StateFlow<List<DriveChannel>> = channelRepository.observeChannels()
+        .map { channels -> channels.filter { !it.isActive } }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    fun copySelectedToDrive(targetChatId: Long) {
+        val ids = selection.value.toList()
+        clearSelection()
+        _copying.update { true }
+
+        viewModelScope.launch {
+            val targetName = channelRepository.observeChannels().first()
+                .firstOrNull { it.chatId == targetChatId }?.displayName.orEmpty()
+            when (val result = fileRepository.copyFilesToDrive(ids, targetChatId)) {
+                is AppResult.Success -> {
+                    val done = result.value
+                    val skipped = ids.size - done
+                    _messages.tryEmit(
+                        when {
+                            skipped == 0 -> UiText.Resource(
+                                Res.string.drive_copy_done, done, targetName
+                            )
+
+                            else -> UiText.Resource(
+                                Res.string.drive_copy_skipped, done, skipped
+                            )
+                        }
+                    )
+                }
+
+                is AppResult.Failure -> _messages.tryEmit(result.error.toUiText())
+            }
+
+            _copying.update { false }
+        }
+    }
+
+    fun moveSelectedToDrive(targetChatId: Long) {
+        val ids = selection.value.toList()
+        clearSelection()
+        _copying.update { true }
+
+        viewModelScope.launch {
+            val targetName = channelRepository.observeChannels().first()
+                .firstOrNull { it.chatId == targetChatId }?.displayName.orEmpty()
+            when (val result = fileRepository.moveFilesToDrive(ids, targetChatId)) {
+                is AppResult.Success -> {
+                    val done = result.value
+                    val skipped = ids.size - done
+                    _messages.tryEmit(
+                        when {
+                            skipped == 0 -> UiText.Resource(
+                                Res.string.drive_move_done, done, targetName
+                            )
+
+                            else -> UiText.Resource(
+                                Res.string.drive_copy_skipped, done, skipped
+                            )
+                        }
+                    )
+                }
 
                 is AppResult.Failure -> _messages.tryEmit(result.error.toUiText())
             }

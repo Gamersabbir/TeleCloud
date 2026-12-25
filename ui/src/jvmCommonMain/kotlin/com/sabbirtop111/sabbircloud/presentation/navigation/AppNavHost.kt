@@ -39,6 +39,8 @@ import com.sabbirtop111.sabbircloud.presentation.settings.SettingsSectionScreen
 import com.sabbirtop111.sabbircloud.presentation.settings.SettingsSectionType
 import com.sabbirtop111.sabbircloud.presentation.transfers.TransfersScreen
 import com.sabbirtop111.sabbircloud.presentation.trash.TrashScreen
+import com.sabbirtop111.sabbircloud.presentation.storage.LargestFilesScreen
+import com.sabbirtop111.sabbircloud.presentation.storage.DuplicatesScreen
 import com.sabbirtop111.sabbircloud.presentation.navigation.components.UnderBottomBar
 
 @Composable
@@ -302,6 +304,8 @@ fun AppNavHost(
                 onBack = { navController.popBackStackOnce() },
                 onOpenExclusions = { navController.navigateOnce(Route.Exclusions) },
                 onOpenProxy = { navController.navigateOnce(Route.Proxy) },
+                onOpenLargestFiles = { navController.navigateOnce(Route.LargestFiles) },
+                onOpenDuplicates = { navController.navigateOnce(Route.DuplicateFinder) },
                 onLoggedOut = {
                     navController.navigateOnce(Route.Onboarding) {
                         popUpTo(0) { inclusive = true }
@@ -316,6 +320,20 @@ fun AppNavHost(
 
         composable<Route.Proxy> {
             ProxyScreen(onBack = { navController.popBackStackOnce() })
+        }
+
+        composable<Route.LargestFiles> {
+            LargestFilesScreen(
+                onBack = { navController.popBackStackOnce() },
+                onOpenFile = { id -> navController.navigateOnce(Route.Preview(fileId = id)) }
+            )
+        }
+
+        composable<Route.DuplicateFinder> {
+            DuplicatesScreen(
+                onBack = { navController.popBackStackOnce() },
+                onOpenFile = { id -> navController.navigateOnce(Route.Preview(fileId = id)) }
+            )
         }
     }
 }

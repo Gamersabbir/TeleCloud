@@ -103,6 +103,7 @@ import com.sabbirtop111.sabbircloud.resources.home_open_drives
 import com.sabbirtop111.sabbircloud.resources.home_queued_uploads_discarded_files
 import com.sabbirtop111.sabbircloud.resources.home_section_favorites
 import com.sabbirtop111.sabbircloud.resources.home_section_recent
+import com.sabbirtop111.sabbircloud.resources.home_section_on_this_day
 import com.sabbirtop111.sabbircloud.resources.home_section_storage
 import com.sabbirtop111.sabbircloud.resources.home_see_all
 import org.jetbrains.compose.resources.stringResource
@@ -457,6 +458,74 @@ fun HomeScreen(
 
                                 HorizontalScrollbar(
                                     recentState,
+                                    Modifier.padding(start = 16.dp, top = 6.dp, end = 16.dp)
+                                )
+                            }
+                        }
+                    }
+                }
+
+                if (state.onThisDayFiles.isNotEmpty()) {
+                    item(key = "on-this-day") {
+                        Column(Modifier.animateItem()) {
+                            SectionHeader(stringResource(Res.string.home_section_on_this_day))
+                            Spacer(Modifier.height(8.dp))
+
+                            val dayState = rememberLazyListState()
+                            val dayKeyboard = rememberKeyboardCollection(dayState, horizontal = true)
+
+                            Column(Modifier.horizontalBleed(16.dp)) {
+                                LazyRow(
+                                    state = dayState,
+                                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                    contentPadding = PaddingValues(horizontal = 16.dp),
+                                    modifier = Modifier
+                                        .horizontalFadingEdges(dayState, 24.dp)
+                                        .keyboardCollection(
+                                            dayKeyboard,
+                                            state.onThisDayFiles.size,
+                                            label = stringResource(Res.string.home_section_on_this_day)
+                                        )
+                                ) {
+                                    itemsIndexed(state.onThisDayFiles, key = { _, it -> it.id }) { index, file ->
+                                        Column(
+                                            modifier = Modifier
+                                                .keyboardCollectionItem(dayKeyboard, index)
+                                                .width(112.dp)
+                                                .clip(MaterialTheme.shapes.large)
+                                                .background(MaterialTheme.colorScheme.surfaceContainer)
+                                                .clickable(role = Role.Button) {
+                                                    onOpenFile(
+                                                        file.id,
+                                                        PreviewSequence(
+                                                            sortField = FileSortField.DATE_ADDED,
+                                                            sortDirection = SortDirection.DESCENDING
+                                                        )
+                                                    )
+                                                }
+                                                .padding(6.dp)
+                                        ) {
+                                            FileThumbnail(
+                                                file = file,
+                                                contentDescription = null,
+                                                modifier = Modifier
+                                                    .size(100.dp)
+                                                    .clip(MaterialTheme.shapes.medium)
+                                            )
+                                            Spacer(Modifier.height(6.dp))
+                                            Text(
+                                                text = file.name,
+                                                style = MaterialTheme.typography.bodySmall,
+                                                maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis,
+                                                modifier = Modifier.padding(horizontal = 2.dp)
+                                            )
+                                        }
+                                    }
+                                }
+
+                                HorizontalScrollbar(
+                                    dayState,
                                     Modifier.padding(start = 16.dp, top = 6.dp, end = 16.dp)
                                 )
                             }

@@ -17,6 +17,7 @@ import com.sabbirtop111.sabbircloud.domain.repository.TelegramAuthRepository
 import com.sabbirtop111.sabbircloud.domain.repository.TransferRepository
 import com.sabbirtop111.sabbircloud.domain.repository.TrashRepository
 import com.sabbirtop111.sabbircloud.core.files.FolderZipper
+import com.sabbirtop111.sabbircloud.core.media.PhotoOcrIndexer
 import com.sabbirtop111.sabbircloud.core.files.MergedFolders
 import org.koin.core.module.dsl.singleOf
 import org.koin.dsl.bind
@@ -30,6 +31,7 @@ val repositoryModule = module {
     singleOf(::FolderOwnershipRepair)
     singleOf(::FileManifestPublisher)
     singleOf(::FolderPathResolver)
+    singleOf(::PhotoOcrIndexer)
     singleOf(::EmptyBackupFolders)
     singleOf(::MergedFolders)
     singleOf(::FolderMerger)

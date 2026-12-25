@@ -43,6 +43,8 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
+import com.sabbirtop111.sabbircloud.data.mapper.toDomain
+import com.sabbirtop111.sabbircloud.domain.model.DriveFile
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -53,6 +55,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
@@ -161,7 +164,10 @@ class HomeViewModel(
 
     val uiState: StateFlow<HomeUiState> = combine(
         countsAndStorage,
-        fileRepository.observeRecent(12),
+        combine(
+            fileRepository.observeRecent(12),
+            observeOnThisDay()
+        ) { recents, onThisDay -> recents to onThisDay },
         fileRepository.observeFavoriteFolders(),
         transfers,
         combine(
@@ -191,10 +197,14 @@ class HomeViewModel(
                 prefs.showArchivedFiles,
                 prefs.showHiddenFiles,
                 prefs.showRecentFiles,
-                BackupGate.hold(prefs, network, charging)
+                BackupGate.hold(prefs, network, charging, run {
+                    val now = java.util.Calendar.getInstance()
+                    now.get(java.util.Calendar.HOUR_OF_DAY) * 60 + now.get(java.util.Calendar.MINUTE)
+                })
             )
         }
-    ) { countsWithStorage, recents, favorites, transferState, misc ->
+    ) { countsWithStorage, recentsPair, favorites, transferState, misc ->
+        val (recents, onThisDay) = recentsPair
         val (progress, failedTransfers) = transferState
         val (counts, storage, lastBackupAt) = countsWithStorage
         val (syncing, session, connection, network, missing, drive) = misc
@@ -214,6 +224,7 @@ class HomeViewModel(
             notBackedUpCount = counts.notBackedUp,
             failedCount = counts.failed,
             recentFiles = recents,
+            onThisDayFiles = onThisDay,
             favoriteFolders = favorites,
             activeBackup = session,
             missingPermissions = missing,
@@ -234,6 +245,32 @@ class HomeViewModel(
             backupHold = misc.backupHold
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HomeUiState())
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private fun observeOnThisDay(): Flow<List<DriveFile>> =
+        combine(
+            settingsRepository.preferences.map { it.showOnThisDay }.distinctUntilChanged(),
+            activeChannel.observe()
+        ) { enabled, chatId -> enabled to chatId }
+            .flatMapLatest { (enabled, chatId) ->
+                if (!enabled) {
+                    flowOf(emptyList())
+                } else {
+                    val now = java.util.Calendar.getInstance()
+                    val monthDay = "%02d-%02d".format(
+                        now.get(java.util.Calendar.MONTH) + 1,
+                        now.get(java.util.Calendar.DAY_OF_MONTH)
+                    )
+                    val dayStart = now.apply {
+                        set(java.util.Calendar.HOUR_OF_DAY, 0)
+                        set(java.util.Calendar.MINUTE, 0)
+                        set(java.util.Calendar.SECOND, 0)
+                        set(java.util.Calendar.MILLISECOND, 0)
+                    }.timeInMillis
+                    fileDao.observeOnThisDay(chatId, monthDay, dayStart, 12)
+                        .map { entities -> entities.map { it.toDomain() } }
+                }
+            }
 
     /** A folder scan never reaches files added by hand, or canceled or failed on their way up. */
     fun backUpPending() {
