@@ -39,16 +39,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v6
 
       - name: Run tests
-        shell: bash
-        run: |
-          set -o pipefail
-          ./gradlew :shared:desktopTest :ui:desktopTest :desktop:test testDebugUnitTest 2>&1 | tee gradle-test.log || status=$?
-          if [ "${status:-0}" != "0" ]; then
-            { grep -n -E "What went wrong|FAILURE:|^e: |error:|FAILED" gradle-test.log | tail -n 40; echo "=== LAST 150 LINES ==="; tail -n 150 gradle-test.log; } > fail-block.txt
-            msg=$(sed -e 's/%/%%/g' fail-block.txt | awk '{printf "%s%%0A", $0}')
-            echo "::error::Gradle exit ${status} :: ${msg}"
-            exit "${status}"
-          fi
+        run: ./gradlew :shared:desktopTest :ui:desktopTest :desktop:test testDebugUnitTest
 
       - uses: actions/upload-artifact@v7
         if: failure()
