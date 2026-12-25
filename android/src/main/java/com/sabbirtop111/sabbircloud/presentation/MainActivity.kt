@@ -1,5 +1,8 @@
 package com.sabbirtop111.sabbircloud.presentation
 
+import android.provider.Settings
+import androidx.core.content.FileProvider
+
 import android.content.Intent
 import android.content.res.Configuration
 import android.graphics.Color
@@ -203,7 +206,31 @@ class MainActivity : FragmentActivity() {
                         pendingShare = pendingShare,
                         notificationTarget = notificationTarget.collectAsStateWithLifecycle().value,
                         onTargetHandled = ::clearNotificationTarget,
-                        onSplashReady = { splashReady = true }
+                        onSplashReady = { splashReady = true },
+                        apkInstaller = { file ->
+                            if (packageManager.canRequestPackageInstalls()) {
+                                val uri = FileProvider.getUriForFile(
+                                    this@MainActivity,
+                                    "$packageName.fileprovider",
+                                    file
+                                )
+                                val intent = Intent(Intent.ACTION_VIEW).apply {
+                                    setDataAndType(
+                                        uri,
+                                        "application/vnd.android.package-archive"
+                                    )
+                                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                                }
+                                startActivity(intent)
+                            } else {
+                                startActivity(
+                                    Intent(
+                                        Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                                        Uri.parse("package:$packageName")
+                                    )
+                                )
+                            }
+                        }
                     )
                 }
             }

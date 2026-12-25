@@ -29,13 +29,29 @@ class UpdateChecker(
         val latest = release.tag.removePrefix("v").trim()
         if (!isNewer(latest, currentVersion)) return@withContext Result.success(null)
 
+        val asset = release.apkAsset()
         Result.success(
             AppRelease(
                 version = latest,
                 notes = release.body.orEmpty().trim(),
-                pageUrl = release.pageUrl
+                pageUrl = release.pageUrl,
+                apkUrl = asset?.url,
+                apkSizeBytes = asset?.size ?: 0
             )
         )
+    }
+
+    private fun GitHubRelease.apkAsset(): GitHubReleaseAsset? {
+        val arch = System.getProperty("os.arch")?.lowercase().orEmpty()
+        val abi = when {
+            arch.contains("aarch64") -> "arm64-v8a"
+            arch.contains("arm") -> "armeabi-v7a"
+            arch.contains("x86_64") || arch.contains("amd64") -> "x86_64"
+            arch.contains("x86") -> "x86"
+            else -> null
+        }
+        val byAbi = abi?.let { token -> assets.firstOrNull { it.name.contains("-$token-") } }
+        return byAbi ?: assets.firstOrNull { it.name.endsWith("-universal-release.apk") }
     }
 
     private fun fetchLatest(): String {
