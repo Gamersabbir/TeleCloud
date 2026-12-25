@@ -28,6 +28,8 @@ import com.sabbirtop111.sabbircloud.resources.Res
 import com.sabbirtop111.sabbircloud.resources.message_download_queued
 import com.sabbirtop111.sabbircloud.resources.message_file_deleted
 import com.sabbirtop111.sabbircloud.resources.message_moved_to_trash
+import com.sabbirtop111.sabbircloud.resources.common_undo
+import com.sabbirtop111.sabbircloud.resources.trash_restored
 import com.sabbirtop111.sabbircloud.resources.message_renamed
 import com.sabbirtop111.sabbircloud.resources.message_upload_queued
 import com.sabbirtop111.sabbircloud.resources.preview_added_favorites
@@ -411,7 +413,13 @@ class PreviewViewModel(
 
         viewModelScope.launch {
             trashRepository.moveFilesToTrash(listOf(file.id))
-            _messages.tryEmit(UiText.Resource(Res.string.message_moved_to_trash))
+            _messages.tryEmit(
+                UiText.Resource(
+                    Res.string.message_moved_to_trash,
+                    actionLabel = Res.string.common_undo,
+                    onAction = { restoreFromTrash(file.id) }
+                )
+            )
 
             val remaining = _uiState.value.files.filterNot { it.id == file.id }
             if (remaining.isEmpty()) {
@@ -419,6 +427,13 @@ class PreviewViewModel(
             } else {
                 _uiState.update { it.copy(files = remaining) }
             }
+        }
+    }
+
+    private fun restoreFromTrash(fileId: String) {
+        viewModelScope.launch {
+            trashRepository.restoreFiles(listOf(fileId))
+            _messages.tryEmit(UiText.Resource(Res.string.trash_restored, 1))
         }
     }
 

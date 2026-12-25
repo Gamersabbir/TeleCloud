@@ -86,4 +86,5 @@ object PreferenceKeys {
     val TRANSFER_RETRY_COUNT = intPreferencesKey("transfer_retry_count")
     val ALLOW_METERED_TRANSFERS = booleanPreferencesKey("allow_metered_transfers")
     val DEBUG_LOGGING = booleanPreferencesKey("debug_logging")
+    val STRIP_PHOTO_LOCATION = booleanPreferencesKey("strip_photo_location")
 }

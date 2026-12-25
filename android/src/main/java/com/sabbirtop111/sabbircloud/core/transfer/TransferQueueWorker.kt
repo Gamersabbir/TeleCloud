@@ -132,6 +132,15 @@ class TransferQueueWorker(
             .setContentText(text)
             .setSubText(subText)
             .setProgress(100, drive.percent, false)
+            .apply {
+                if (drive.uploading) {
+                    addAction(
+                        android.R.drawable.ic_media_pause,
+                        applicationContext.getString(R.string.notification_action_pause_backup),
+                        appNotifications.pauseBackupIntent(drive.chatId)
+                    )
+                }
+            }
     }
 
     private fun failureTitleOf(type: TransferType): String = applicationContext.getString(

@@ -181,6 +181,7 @@ import com.sabbirtop111.sabbircloud.resources.files_move_here
 import com.sabbirtop111.sabbircloud.resources.files_move_to
 import com.sabbirtop111.sabbircloud.resources.files_new_folder
 import com.sabbirtop111.sabbircloud.resources.files_nothing_here_yet
+import com.sabbirtop111.sabbircloud.resources.files_download_zip
 import com.sabbirtop111.sabbircloud.resources.files_only_files_verified_telegram
 import com.sabbirtop111.sabbircloud.resources.files_paste
 import com.sabbirtop111.sabbircloud.resources.files_rename_file
@@ -344,6 +345,15 @@ fun FilesScreen(
                         label = stringResource(Res.string.common_download),
                         icon = Icons.Filled.Download
                     ) { viewModel.downloadSelected() }
+                )
+            }
+
+            if (state.folderInSelection) {
+                add(
+                    MenuAction(
+                        label = stringResource(Res.string.files_download_zip),
+                        icon = Icons.Filled.Archive
+                    ) { viewModel.downloadSelectedAsZip() }
                 )
             }
 

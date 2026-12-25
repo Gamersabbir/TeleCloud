@@ -107,6 +107,8 @@ class SettingsRepositoryImpl(
             encryptFiles = this[PreferenceKeys.ENCRYPT_FILES] ?: defaults.encryptFiles,
             deleteAfterUpload = this[PreferenceKeys.DELETE_AFTER_UPLOAD]
                 ?: defaults.deleteAfterUpload,
+            stripPhotoLocation = this[PreferenceKeys.STRIP_PHOTO_LOCATION]
+                ?: defaults.stripPhotoLocation,
             encryptThumbnails = this[PreferenceKeys.ENCRYPT_THUMBNAILS]
                 ?: defaults.encryptThumbnails,
             folderOwnershipRepaired = this[PreferenceKeys.FOLDER_OWNERSHIP_REPAIRED]
@@ -231,6 +233,7 @@ class SettingsRepositoryImpl(
         this[PreferenceKeys.AUTO_LOCK_TIMEOUT_MINUTES] = prefs.autoLockTimeoutMinutes
         this[PreferenceKeys.ENCRYPT_FILES] = prefs.encryptFiles
         this[PreferenceKeys.DELETE_AFTER_UPLOAD] = prefs.deleteAfterUpload
+        this[PreferenceKeys.STRIP_PHOTO_LOCATION] = prefs.stripPhotoLocation
         this[PreferenceKeys.ENCRYPT_THUMBNAILS] = prefs.encryptThumbnails
         this[PreferenceKeys.KEY_BACKUP_CREATED] = prefs.keyBackupCreated
         this[PreferenceKeys.FOLDER_OWNERSHIP_REPAIRED] = prefs.folderOwnershipRepaired

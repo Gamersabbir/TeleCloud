@@ -1,6 +1,8 @@
 package com.sabbirtop111.sabbircloud.presentation.common
 
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.rememberCoroutineScope
@@ -17,8 +19,23 @@ fun CollectSnackbarMessages(messages: Flow<UiText>, hostState: SnackbarHostState
     LaunchedEffect(messages, hostState) {
         messages.collect { message ->
             val text = message.load()
+            val actionLabel = message.loadActionLabel()
             hostState.currentSnackbarData?.dismiss()
-            scope.launch { hostState.showSnackbar(text) }
+            scope.launch {
+                val result = if (actionLabel != null) {
+                    hostState.showSnackbar(
+                        message = text,
+                        actionLabel = actionLabel,
+                        duration = SnackbarDuration.Long,
+                        withDismissAction = true
+                    )
+                } else {
+                    hostState.showSnackbar(text)
+                }
+                if (result == SnackbarResult.ActionPerformed) {
+                    message.actionCallback()?.invoke()
+                }
+            }
         }
     }
 }

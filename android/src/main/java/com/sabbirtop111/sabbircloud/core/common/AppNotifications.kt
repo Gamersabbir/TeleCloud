@@ -17,6 +17,7 @@ import androidx.core.content.ContextCompat
 import com.sabbirtop111.sabbircloud.R
 import com.sabbirtop111.sabbircloud.presentation.MainActivity
 import com.sabbirtop111.sabbircloud.core.update.UpdateSkipReceiver
+import com.sabbirtop111.sabbircloud.core.transfer.BackupControlReceiver
 
 class AppNotifications(
     private val context: Context
@@ -92,6 +93,53 @@ class AppNotifications(
     }
 
     private fun driveTag(chatId: Long?): String = "drive:$chatId"
+
+    @SuppressLint("MissingPermission")
+    fun notifyBackupPaused(title: String, message: String, chatId: Long?) {
+        if (!hasPermission()) return
+
+        val notification = NotificationCompat.Builder(context, CHANNEL_BACKUP)
+            .setSmallIcon(R.drawable.ic_notification)
+            .setContentTitle(title)
+            .setContentText(message)
+            .setContentIntent(screenIntent(DESTINATION_HOME, REQUEST_BACKUP_PAUSED_NOTIF, chatId))
+            .addAction(
+                android.R.drawable.ic_media_play,
+                context.getString(R.string.notification_action_resume_backup),
+                resumeBackupIntent(chatId)
+            )
+            .setOnlyAlertOnce(true)
+            .setAutoCancel(true)
+            .build()
+
+        runCatching {
+            NotificationManagerCompat.from(context)
+                .notify(driveTag(chatId), NOTIFICATION_ID_BACKUP_PAUSED, notification)
+        }
+    }
+
+    fun cancelBackupPaused(chatId: Long?) {
+        cancelForDrive(NOTIFICATION_ID_BACKUP_PAUSED, chatId)
+    }
+
+    fun pauseBackupIntent(chatId: Long?): PendingIntent =
+        backupControlIntent(ACTION_PAUSE_BACKUP, REQUEST_PAUSE_BACKUP, chatId)
+
+    fun resumeBackupIntent(chatId: Long?): PendingIntent =
+        backupControlIntent(ACTION_RESUME_BACKUP, REQUEST_RESUME_BACKUP, chatId)
+
+    private fun backupControlIntent(action: String, requestCode: Int, chatId: Long?): PendingIntent {
+        val intent = Intent(context, BackupControlReceiver::class.java).apply {
+            this.action = action
+            if (chatId != null) putExtra(EXTRA_CHAT_ID, chatId)
+        }
+        return PendingIntent.getBroadcast(
+            context,
+            requestCode,
+            intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+    }
 
     @SuppressLint("MissingPermission")
     fun notifyUpdate(title: String, message: String, version: String) {
@@ -204,6 +252,9 @@ class AppNotifications(
 
     companion object {
         const val ACTION_OPEN_DESTINATION = "com.sabbirtop111.sabbircloud.OPEN"
+        const val ACTION_BACKUP_NOW = "com.sabbirtop111.sabbircloud.BACKUP_NOW"
+        const val ACTION_PAUSE_BACKUP = "com.sabbirtop111.sabbircloud.PAUSE_BACKUP"
+        const val ACTION_RESUME_BACKUP = "com.sabbirtop111.sabbircloud.RESUME_BACKUP"
         const val EXTRA_DESTINATION = "destination"
         const val EXTRA_CHAT_ID = "chat_id"
         const val EXTRA_VERSION = "version"
@@ -219,6 +270,9 @@ class AppNotifications(
         private const val REQUEST_UPDATE = 4
         private const val REQUEST_SKIP = 5
         private const val REQUEST_BACKUP_ISSUE = 6
+        private const val REQUEST_PAUSE_BACKUP = 7
+        private const val REQUEST_RESUME_BACKUP = 8
+        private const val REQUEST_BACKUP_PAUSED_NOTIF = 9
         const val CHANNEL_TRANSFERS = "transfers"
         const val CHANNEL_BACKUP = "backup"
         const val CHANNEL_FAILURES = "failures"
@@ -233,5 +287,6 @@ class AppNotifications(
         const val NOTIFICATION_ID_FREE_UP_SPACE = 1007
         const val NOTIFICATION_ID_DRIVE_PROGRESS = 1008
         const val NOTIFICATION_ID_BACKUP_ISSUE = 1009
+        const val NOTIFICATION_ID_BACKUP_PAUSED = 1010
     }
 }

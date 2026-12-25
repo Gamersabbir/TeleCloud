@@ -1182,4 +1182,13 @@
     <string name="home_welcome_title">Welcome to SABBIR CLOUD</string>
     <string name="home_stat_backed_up">Backed up</string>
     <string name="home_stat_cloud_size">Cloud size</string>
+
+    <string name="common_undo">Undo</string>
+    <string name="settings_strip_location_title">Remove photo location</string>
+    <string name="settings_strip_location_summary">Strip GPS location from JPEG photos before upload. Encrypted uploads are already protected.</string>
+    <string name="files_download_zip">Download as ZIP</string>
+    <string name="files_zipping">Zipping %1$d of %2$d</string>
+    <string name="files_zip_done">Saved %1$s</string>
+    <string name="files_zip_done_skipped">Saved %1$s · %2$d files skipped</string>
+    <string name="files_zip_empty">No downloadable files to add</string>
 </resources>

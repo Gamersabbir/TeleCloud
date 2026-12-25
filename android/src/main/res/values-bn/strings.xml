@@ -71,4 +71,18 @@
     <string name="notification_channel_streaming_desc">অন্য অ্যাপে ভিডিও চলাকালীন দেখায়</string>
     <string name="notification_uploading_many">%2$dটি ফাইলের মধ্যে %1$dটি আপলোড হচ্ছে</string>
     <string name="notification_uploading_one">একটি ফাইল আপলোড হচ্ছে</string>
+
+    <string name="shortcut_upload">ফাইল আপলোড</string>
+    <string name="shortcut_transfers">ট্রান্সফার</string>
+    <string name="shortcut_backup_now">এখনই ব্যাকআপ</string>
+    <string name="notification_action_pause_backup">ব্যাকআপ থামান</string>
+    <string name="notification_action_resume_backup">ব্যাকআপ চালিয়ে যান</string>
+    <string name="notification_backup_paused_title">ব্যাকআপ থামানো আছে</string>
+    <string name="notification_backup_paused_message">চালিয়ে যেতে Resume চাপুন</string>
+    <string name="widget_title">SABBIR CLOUD</string>
+    <string name="widget_description">ব্যাকআপ অবস্থা</string>
+    <string name="widget_never">এখনো কোনো ব্যাকআপ হয়নি</string>
+    <string name="widget_last_backup">সর্বশেষ ব্যাকআপ %1$s</string>
+    <string name="widget_pending">%1$dটি ফাইল ব্যাকআপ হয়নি</string>
+    <string name="widget_all_done">সব ফাইল ব্যাকআপ হয়েছে</string>
 </resources>

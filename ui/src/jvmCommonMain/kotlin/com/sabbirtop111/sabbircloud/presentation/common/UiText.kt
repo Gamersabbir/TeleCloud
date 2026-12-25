@@ -8,7 +8,12 @@ sealed interface UiText {
 
     data class Plain(val value: String) : UiText
 
-    class Resource(val resource: StringResource, vararg val args: Any) : UiText
+    class Resource(
+        val resource: StringResource,
+        vararg val args: Any,
+        val actionLabel: StringResource? = null,
+        val onAction: (() -> Unit)? = null
+    ) : UiText
 
     class PluralResource(
         val resource: PluralStringResource,

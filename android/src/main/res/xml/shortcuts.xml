@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="upload"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_upload"
+        android:shortcutShortLabel="@string/shortcut_upload">
+        <intent
+            android:action="com.sabbirtop111.sabbircloud.OPEN"
+            android:targetPackage="com.sabbirtop111.sabbircloud"
+            android:targetClass="com.sabbirtop111.sabbircloud.presentation.MainActivity">
+            <extra
+                android:name="destination"
+                android:value="files" />
+        </intent>
+    </shortcut>
+
+    <shortcut
+        android:shortcutId="backup_now"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_backup"
+        android:shortcutShortLabel="@string/shortcut_backup_now">
+        <intent
+            android:action="com.sabbirtop111.sabbircloud.BACKUP_NOW"
+            android:targetPackage="com.sabbirtop111.sabbircloud"
+            android:targetClass="com.sabbirtop111.sabbircloud.presentation.MainActivity">
+            <extra
+                android:name="destination"
+                android:value="home" />
+        </intent>
+    </shortcut>
+
+    <shortcut
+        android:shortcutId="transfers"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_transfers"
+        android:shortcutShortLabel="@string/shortcut_transfers">
+        <intent
+            android:action="com.sabbirtop111.sabbircloud.OPEN"
+            android:targetPackage="com.sabbirtop111.sabbircloud"
+            android:targetClass="com.sabbirtop111.sabbircloud.presentation.MainActivity">
+            <extra
+                android:name="destination"
+                android:value="transfers" />
+        </intent>
+    </shortcut>
+</shortcuts>

@@ -1108,4 +1108,13 @@
     <string name="home_welcome_title">SABBIR CLOUD-এ স্বাগতম</string>
     <string name="home_stat_backed_up">ব্যাকআপ হয়েছে</string>
     <string name="home_stat_cloud_size">ক্লাউডের আকার</string>
+
+    <string name="common_undo">আনডু</string>
+    <string name="settings_strip_location_title">ছবির লোকেশন সরান</string>
+    <string name="settings_strip_location_summary">আপলোডের আগে JPEG ছবি থেকে GPS লোকেশন সরিয়ে ফেলে। এনক্রিপ্ট করা আপলোড ইতিমধ্যে সুরক্ষিত।</string>
+    <string name="files_download_zip">ZIP হিসেবে ডাউনলোড</string>
+    <string name="files_zipping">%2$dটির মধ্যে %1$dটি ZIP হচ্ছে</string>
+    <string name="files_zip_done">%1$s সংরক্ষিত হয়েছে</string>
+    <string name="files_zip_done_skipped">%1$s সংরক্ষিত · %2$dটি ফাইল এড়ানো হয়েছে</string>
+    <string name="files_zip_empty">যোগ করার মতো ডাউনলোডযোগ্য ফাইল নেই</string>
 </resources>

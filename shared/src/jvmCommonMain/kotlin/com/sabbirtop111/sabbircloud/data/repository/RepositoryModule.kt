@@ -16,6 +16,7 @@ import com.sabbirtop111.sabbircloud.domain.repository.SyncRepository
 import com.sabbirtop111.sabbircloud.domain.repository.TelegramAuthRepository
 import com.sabbirtop111.sabbircloud.domain.repository.TransferRepository
 import com.sabbirtop111.sabbircloud.domain.repository.TrashRepository
+import com.sabbirtop111.sabbircloud.core.files.FolderZipper
 import com.sabbirtop111.sabbircloud.core.files.MergedFolders
 import org.koin.core.module.dsl.singleOf
 import org.koin.dsl.bind
@@ -32,6 +33,7 @@ val repositoryModule = module {
     singleOf(::EmptyBackupFolders)
     singleOf(::MergedFolders)
     singleOf(::FolderMerger)
+    singleOf(::FolderZipper)
     singleOf(::IndexSnapshot)
     singleOf(::FolderStateSynchronizer)
     singleOf(::SettingsRepositoryImpl) bind SettingsRepository::class
