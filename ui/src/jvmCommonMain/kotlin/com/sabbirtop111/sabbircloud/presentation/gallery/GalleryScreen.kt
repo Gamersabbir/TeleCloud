@@ -800,7 +800,7 @@ fun GalleryScreen(
                                         selected = state.tab,
                                         onSelect = viewModel::setTab
                                     )
-                                    if (!state.selectionMode) {
+                                    if (!state.selectionMode && state.tab != GalleryTab.ALBUMS) {
                                         SmartStoriesRow(
                                             albums = state.albums,
                                             onOpenAlbum = onOpenAlbum,
