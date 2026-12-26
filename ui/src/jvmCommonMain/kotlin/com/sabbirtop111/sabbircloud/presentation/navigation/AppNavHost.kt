@@ -183,7 +183,8 @@ fun AppNavHost(
                         navController.navigate(Route.Files(survivorId)) {
                             popUpTo(filesRoute) { inclusive = true }
                         }
-                    }
+                    },
+                    onOpenCategory = { navController.navigateOnce(Route.Search(it.name)) }
                 )
             }
         }

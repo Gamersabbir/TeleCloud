@@ -82,12 +82,12 @@ import com.sabbirtop111.sabbircloud.presentation.components.keyboardCollection
 import com.sabbirtop111.sabbircloud.presentation.components.keyboardCollectionItem
 import com.sabbirtop111.sabbircloud.presentation.components.rememberKeyboardCollection
 import com.sabbirtop111.sabbircloud.presentation.home.components.BackupCard
+import com.sabbirtop111.sabbircloud.presentation.home.components.CloudCoreCard
 import com.sabbirtop111.sabbircloud.presentation.home.components.CollectionLinks
 import com.sabbirtop111.sabbircloud.presentation.home.components.PendingSyncCard
 import com.sabbirtop111.sabbircloud.presentation.home.components.SectionHeader
 import com.sabbirtop111.sabbircloud.presentation.home.components.StorageCard
 import com.sabbirtop111.sabbircloud.presentation.home.components.QuickActionsRow
-import com.sabbirtop111.sabbircloud.presentation.home.components.StatsStrip
 import com.sabbirtop111.sabbircloud.presentation.home.components.WelcomeHero
 import com.sabbirtop111.sabbircloud.presentation.navigation.LocalBottomBarInset
 import com.sabbirtop111.sabbircloud.presentation.platform.LocalPermissionRequester
@@ -325,12 +325,18 @@ fun HomeScreen(
                 }
 
                 if (state.totalFiles > 0) {
-                    item(key = "stats") {
+                    item(key = "cloud-core") {
                         Column(Modifier.animateItem()) {
-                            StatsStrip(
+                            CloudCoreCard(
+                                remoteBytes = state.remoteBytes,
                                 totalFiles = state.totalFiles,
                                 backedUpCount = state.backedUpCount,
-                                cloudBytes = state.storage.sumOf { it.totalBytes }
+                                pendingCount = state.pendingCount,
+                                scanning = scanning,
+                                showBackupAction = capabilities.supportsAutoBackup,
+                                onBackupNow = {
+                                    if (state.pendingCount > 0) viewModel.backUpPending() else viewModel.scanNow()
+                                }
                             )
                         }
                     }

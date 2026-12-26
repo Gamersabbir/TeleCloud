@@ -282,6 +282,14 @@ class FilesViewModel(
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), FilesUiState())
 
+    val storageByCategory: StateFlow<List<StorageSlice>> =
+        fileRepository.observeStorageByCategory()
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    val transferProgress: StateFlow<TransferProgress> =
+        transferRepository.observeActiveProgress()
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), TransferProgress())
+
     private var folderGoneNoticed = false
 
     suspend fun onFolderGone(): String? {

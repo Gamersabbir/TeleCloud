@@ -707,6 +707,7 @@ fun FilesScreen(
                                                         } else {
                                                             viewModel.selectAll()
                                                         }
+                                          }
                                                     }
                                                 ) {
                                                     Icon(
@@ -1227,6 +1228,12 @@ fun FilesScreen(
 }
 
 private const val FAB_SCROLL_THRESHOLD = 6f
+
+private const val FOCUS_PAGE_LIMIT = 15
+private const val FOCUS_WINDOW = 60
+private const val FOCUS_PAGE_WAIT_MS = 5_000L
+private const val FOCUS_HIGHLIGHT_MS = 1_800L
+ 6f
 
 private const val FOCUS_PAGE_LIMIT = 15
 private const val FOCUS_WINDOW = 60
