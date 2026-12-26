@@ -1,6 +1,7 @@
 package com.sabbirtop111.sabbircloud.domain.model
 
 enum class LauncherIcon {
+    PLASMA,
     CLASSIC,
     LIGHT,
     MIDNIGHT,
@@ -21,6 +22,5 @@ enum class LauncherIcon {
     COSMIC,
     CHROME,
     VERDANT,
-    PLASMA,
     PRISMATIC
 }

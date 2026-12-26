@@ -1117,6 +1117,7 @@
     </string-array>
     <string-array name="language_labels">
         <item>System default</item>
+        <item>বাংলা</item>
         <item>English</item>
         <item>Русский</item>
         <item>Português (Brasil)</item>
@@ -1136,9 +1137,9 @@
         <item>العربية</item>
         <item>فارسی</item>
         <item>עברית</item>
-        <item>বাংলা</item>
     </string-array>
     <string-array name="launcher_icon_labels">
+        <item>Plasma Burst</item>
         <item>Classic</item>
         <item>Light</item>
         <item>Midnight</item>
@@ -1159,7 +1160,6 @@
         <item>Cosmic Nebula</item>
         <item>Chrome</item>
         <item>Green-Gold</item>
-        <item>Plasma Burst</item>
         <item>Prismatic</item>
     </string-array>
     <string-array name="theme_color_labels">
@@ -1239,7 +1239,7 @@
     <string name="permission_auto_start_title">Auto-start &amp; background running</string>
     <string name="permission_auto_start_rationale">Keeps auto backup working after you close the app (needed on Oppo, Vivo and Xiaomi phones)</string>
     <string name="settings_keep_background_watch">Keep backup running in background</string>
-    <string name="settings_keep_background_watch_summary">Recommended on Oppo, Vivo and Xiaomi phones so backups continue while this app is closed. Shows a small permanent notification.</string>
+    <string name="settings_keep_background_watch_summary">For phones that kill background apps (Oppo, Vivo, Xiaomi): keeps watching your folders after you close this app. Shows a small permanent notification.</string>
     <string name="settings_last_background_check">Last background check: %1$s</string>
     <string name="about_update_cancel">Cancel</string>
     <string name="about_update_downloading">Downloading update… %1$d%%</string>

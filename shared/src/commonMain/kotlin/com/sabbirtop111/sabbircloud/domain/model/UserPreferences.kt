@@ -86,7 +86,7 @@ data class UserPreferences(
     val quietStartMinutes: Int = 23 * 60,
     val quietEndMinutes: Int = 7 * 60,
     val backupFolderFilters: Set<String> = emptySet(),
-    val keepBackgroundWatch: Boolean = true,
+    val keepBackgroundWatch: Boolean = false,
     val lastBackgroundCheckAt: Long = 0L
 )
 

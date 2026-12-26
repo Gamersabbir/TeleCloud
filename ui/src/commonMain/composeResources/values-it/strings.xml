@@ -1103,13 +1103,14 @@
     </string-array>
     <string-array name="language_labels">
         <item>Predefinito di sistema</item>
+        <item>বাংলা</item>
         <item>English</item>
         <item>Русский</item>
         <item>Português (Brasil)</item>
         <item>简体中文</item>
         <item>Español</item>
         <item>Bahasa Indonesia</item>
-		<item>Italiano</item>
+        <item>Italiano</item>
         <item>Türkçe</item>
         <item>Deutsch</item>
         <item>Français</item>
