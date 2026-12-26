@@ -11,12 +11,14 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -31,10 +33,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.unit.dp
 import com.sabbirtop111.sabbircloud.presentation.components.IconTooltip
+import coil3.compose.AsyncImage
 import com.sabbirtop111.sabbircloud.domain.model.AppTheme
 import com.sabbirtop111.sabbircloud.presentation.components.VerticalScrollbar
 import com.sabbirtop111.sabbircloud.presentation.components.glass.GlassScaffold
@@ -45,7 +50,6 @@ import com.sabbirtop111.sabbircloud.presentation.components.rememberToolbarLift
 import com.sabbirtop111.sabbircloud.presentation.navigation.LocalBottomBarInset
 import com.sabbirtop111.sabbircloud.presentation.platform.LocalPlatformCapabilities
 import com.sabbirtop111.sabbircloud.presentation.settings.components.SectionRow
-import com.sabbirtop111.sabbircloud.presentation.settings.components.AccountHeader
 import com.sabbirtop111.sabbircloud.resources.Res
 import com.sabbirtop111.sabbircloud.resources.common_back
 import com.sabbirtop111.sabbircloud.resources.settings
@@ -111,15 +115,72 @@ fun SettingsScreen(
                             containerColor = MaterialTheme.colorScheme.surfaceContainer
                         )
                     ) {
-                        AccountHeader(
-                            photoPath = user.photoPath,
-                            name = listOf(user.firstName, user.lastName)
-                                .filter(String::isNotBlank)
-                                .joinToString(" "),
-                            details = user.username?.let { "@$it" }
-                                ?: user.phoneNumber.takeIf(String::isNotBlank)?.let { "+$it" }
-                                ?: stringResource(Res.string.settings_connected_telegram)
-                        )
+                        val displayName = listOf(user.firstName, user.lastName)
+                            .filter(String::isNotBlank)
+                            .joinToString(" ")
+                        val details = user.username?.let { "@$it" }
+                            ?: user.phoneNumber.takeIf(String::isNotBlank)?.let { "+$it" }
+                            ?: stringResource(Res.string.settings_connected_telegram)
+                        val initials = displayName.split(" ")
+                            .filter(String::isNotBlank)
+                            .take(2)
+                            .joinToString("") { it.take(1).uppercase() }
+
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(16.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(56.dp)
+                                    .clip(CircleShape)
+                                    .background(MaterialTheme.colorScheme.primaryContainer),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                val photoPath = user.photoPath
+                                if (photoPath != null) {
+                                    AsyncImage(
+                                        model = photoPath,
+                                        contentDescription = null,
+                                        contentScale = ContentScale.Crop,
+                                        modifier = Modifier.fillMaxSize()
+                                    )
+                                } else {
+                                    Text(
+                                        text = initials,
+                                        style = MaterialTheme.typography.titleLarge,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = MaterialTheme.colorScheme.onPrimaryContainer
+                                    )
+                                }
+                            }
+
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = displayName,
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.SemiBold,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                                Text(
+                                    text = details,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
+
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
                     }
                     Spacer(Modifier.height(16.dp))
                 }

@@ -7,6 +7,9 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -23,6 +26,8 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Icon
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -39,11 +44,14 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.itemKey
 import com.sabbirtop111.sabbircloud.domain.model.DriveFile
+import com.sabbirtop111.sabbircloud.domain.model.DriveFolder
 import com.sabbirtop111.sabbircloud.domain.model.FileCategory
 import com.sabbirtop111.sabbircloud.domain.model.StorageSlice
 import com.sabbirtop111.sabbircloud.domain.model.TransferProgress
@@ -80,6 +88,11 @@ import com.sabbirtop111.sabbircloud.resources.Res
 import com.sabbirtop111.sabbircloud.resources.nav_files
 import com.sabbirtop111.sabbircloud.resources.file_count
 import com.sabbirtop111.sabbircloud.resources.files_browse_type
+import com.sabbirtop111.sabbircloud.resources.files_segment_vault
+import com.sabbirtop111.sabbircloud.resources.files_segment_telegram
+import com.sabbirtop111.sabbircloud.resources.files_segment_local
+import com.sabbirtop111.sabbircloud.resources.files_media_videos
+import com.sabbirtop111.sabbircloud.resources.files_folders_title
 import com.sabbirtop111.sabbircloud.resources.files_uploading_status
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.pluralStringResource
@@ -102,6 +115,9 @@ internal fun FilesContent(
     storageByCategory: List<StorageSlice>,
     transferProgress: TransferProgress,
     onOpenCategory: (FileCategory) -> Unit,
+    onOpenLocalBackup: () -> Unit,
+    onOpenVault: () -> Unit,
+    onOpenGallery: () -> Unit,
     viewModel: FilesViewModel
 ) {
     val columns = if (state.viewMode == ViewMode.GRID) state.gridSize else 1
@@ -238,7 +254,12 @@ internal fun FilesContent(
                 FilesRootHeader(
                     storageByCategory = storageByCategory,
                     transferProgress = transferProgress,
+                    folders = state.folders,
+                    onOpenFolder = onOpenFolder,
                     onOpenCategory = onOpenCategory,
+                    onOpenLocalBackup = onOpenLocalBackup,
+                    onOpenVault = onOpenVault,
+                    onOpenGallery = onOpenGallery,
                     modifier = Modifier.padding(top = padding.calculateTopPadding())
                 )
             }
@@ -401,7 +422,12 @@ internal fun FilesContent(
 private fun FilesRootHeader(
     storageByCategory: List<StorageSlice>,
     transferProgress: TransferProgress,
+    folders: List<DriveFolder>,
+    onOpenFolder: (String) -> Unit,
     onOpenCategory: (FileCategory) -> Unit,
+    onOpenLocalBackup: () -> Unit,
+    onOpenVault: () -> Unit,
+    onOpenGallery: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Column(
@@ -409,7 +435,200 @@ private fun FilesRootHeader(
             .fillMaxWidth()
             .padding(horizontal = 12.dp)
     ) {
+        // Source segmented control (mockup): Telegram Drive is this screen;
+        // the other two open their real screens.
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(CircleShape)
+                .background(MaterialTheme.colorScheme.surfaceContainerHighest)
+                .padding(4.dp),
+            horizontalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            SegmentChip(
+                modifier = Modifier.weight(1f),
+                label = stringResource(Res.string.files_segment_telegram),
+                selected = true,
+                onClick = {}
+            )
+            SegmentChip(
+                modifier = Modifier.weight(1f),
+                label = stringResource(Res.string.files_segment_local),
+                selected = false,
+                onClick = onOpenLocalBackup
+            )
+            SegmentChip(
+                modifier = Modifier.weight(1f),
+                label = stringResource(Res.string.files_segment_vault),
+                selected = false,
+                onClick = onOpenVault
+            )
+        }
+
+        if (storageByCategory.isNotEmpty()) {
+            Text(
+                text = stringResource(Res.string.files_browse_type),
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.SemiBold,
+                modifier = Modifier.padding(start = 4.dp, top = 14.dp, bottom = 8.dp)
+            )
+
+            val byCategory = storageByCategory.associateBy { it.category }
+            val mediaCount = (byCategory[FileCategory.IMAGE]?.fileCount ?: 0) +
+                (byCategory[FileCategory.VIDEO]?.fileCount ?: 0)
+            val restSlices = listOf(
+                FileCategory.BOOK,
+                FileCategory.ARCHIVE,
+                FileCategory.APP,
+                FileCategory.OTHER
+            ).mapNotNull { byCategory[it] }
+            val restCount = restSlices.sumOf { it.fileCount }
+
+            val cards = buildList {
+                byCategory[FileCategory.DOCUMENT]?.let { slice ->
+                    add(
+                        BentoCardData(
+                            title = slice.category.label(),
+                            count = slice.fileCount,
+                            bytes = slice.totalBytes,
+                            color = slice.category.chartColor(),
+                            icon = iconFor(slice.category),
+                            onClick = { onOpenCategory(slice.category) }
+                        )
+                    )
+                }
+                if (mediaCount > 0) {
+                    val mediaBytes = (byCategory[FileCategory.IMAGE]?.totalBytes ?: 0L) +
+                        (byCategory[FileCategory.VIDEO]?.totalBytes ?: 0L)
+                    add(
+                        BentoCardData(
+                            title = stringResource(Res.string.files_media_videos),
+                            count = mediaCount,
+                            bytes = mediaBytes,
+                            color = FileCategory.IMAGE.chartColor(),
+                            icon = iconFor(FileCategory.IMAGE),
+                            onClick = onOpenGallery
+                        )
+                    )
+                }
+                byCategory[FileCategory.AUDIO]?.let { slice ->
+                    add(
+                        BentoCardData(
+                            title = slice.category.label(),
+                            count = slice.fileCount,
+                            bytes = slice.totalBytes,
+                            color = slice.category.chartColor(),
+                            icon = iconFor(slice.category),
+                            onClick = { onOpenCategory(slice.category) }
+                        )
+                    )
+                }
+                if (restSlices.isNotEmpty()) {
+                    add(
+                        BentoCardData(
+                            title = FileCategory.OTHER.label(),
+                            count = restCount,
+                            bytes = restSlices.sumOf { it.totalBytes },
+                            color = FileCategory.OTHER.chartColor(),
+                            icon = iconFor(FileCategory.OTHER),
+                            onClick = { onOpenCategory(FileCategory.OTHER) }
+                        )
+                    )
+                }
+            }
+
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                cards.chunked(2).forEach { rowCards ->
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        rowCards.forEach { card ->
+                            BentoCategoryCard(
+                                card = card,
+                                modifier = Modifier.weight(1f)
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
+        if (folders.isNotEmpty()) {
+            Text(
+                text = stringResource(Res.string.files_folders_title),
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.SemiBold,
+                modifier = Modifier.padding(start = 4.dp, top = 14.dp, bottom = 8.dp)
+            )
+
+            val palette = listOf(
+                MaterialTheme.colorScheme.primaryContainer,
+                MaterialTheme.colorScheme.tertiaryContainer,
+                MaterialTheme.colorScheme.secondaryContainer,
+                MaterialTheme.colorScheme.surfaceContainerHighest
+            )
+
+            LazyRow(
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                items(folders.take(6), key = { "layered-folder-${it.id}" }) { folder ->
+                    val index = folders.indexOf(folder)
+                    val container = palette[index % palette.size]
+                    val countText = pluralStringResource(
+                        Res.plurals.file_count,
+                        folder.fileCount,
+                        folder.fileCount
+                    )
+
+                    Box(modifier = Modifier.size(width = 196.dp, height = 96.dp)) {
+                        Box(
+                            modifier = Modifier
+                                .align(Alignment.TopEnd)
+                                .offset(x = (-8).dp, y = 8.dp)
+                                .size(width = 168.dp, height = 80.dp)
+                                .clip(MaterialTheme.shapes.large)
+                                .background(container.copy(alpha = 0.55f))
+                        )
+                        Column(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .clip(MaterialTheme.shapes.large)
+                                .background(container)
+                                .clickable(role = Role.Button) { onOpenFolder(folder.id) }
+                                .semantics(mergeDescendants = true) {}
+                                .padding(14.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Filled.Folder,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(22.dp)
+                            )
+                            Spacer(Modifier.height(8.dp))
+                            Text(
+                                text = folder.name,
+                                style = MaterialTheme.typography.bodyMedium,
+                                fontWeight = FontWeight.SemiBold,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                            Text(
+                                text = countText,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
         if (transferProgress.count > 0) {
+            Spacer(Modifier.height(12.dp))
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -432,69 +651,95 @@ private fun FilesRootHeader(
                     modifier = Modifier.fillMaxWidth()
                 )
             }
-            Spacer(Modifier.height(12.dp))
         }
 
-        if (storageByCategory.isNotEmpty()) {
-            Text(
-                text = stringResource(Res.string.files_browse_type),
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.SemiBold,
-                modifier = Modifier.padding(start = 4.dp, bottom = 8.dp)
+        Spacer(Modifier.height(4.dp))
+    }
+}
+
+private data class BentoCardData(
+    val title: String,
+    val count: Int,
+    val bytes: Long,
+    val color: Color,
+    val icon: ImageVector,
+    val onClick: () -> Unit
+)
+
+@Composable
+private fun SegmentChip(
+    label: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Box(
+        modifier = modifier
+            .clip(CircleShape)
+            .background(
+                if (selected) MaterialTheme.colorScheme.primary
+                else Color.Transparent
             )
-            LazyRow(
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                items(storageByCategory, key = { "cat-${it.category.name}" }) { slice ->
-                    val color = slice.category.chartColor()
-                    val count = pluralStringResource(
-                        Res.plurals.file_count,
-                        slice.fileCount,
-                        slice.fileCount
-                    )
-                    Column(
-                        modifier = Modifier
-                            .width(132.dp)
-                            .clip(MaterialTheme.shapes.large)
-                            .background(color.copy(alpha = 0.13f))
-                            .clickable(role = Role.Button) { onOpenCategory(slice.category) }
-                            .semantics(mergeDescendants = true) {}
-                            .padding(12.dp)
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .size(36.dp)
-                                .clip(MaterialTheme.shapes.medium)
-                                .background(color.copy(alpha = 0.2f)),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Icon(
-                                imageVector = iconFor(slice.category),
-                                contentDescription = null,
-                                tint = color,
-                                modifier = Modifier.size(20.dp)
-                            )
-                        }
-                        Spacer(Modifier.height(8.dp))
-                        Text(
-                            text = slice.category.label(),
-                            style = MaterialTheme.typography.bodyMedium,
-                            fontWeight = FontWeight.SemiBold,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                        Text(
-                            text = "$count · ${Formatters.bytes(slice.totalBytes)}",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    }
-                }
-            }
-            Spacer(Modifier.height(4.dp))
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(vertical = 8.dp, horizontal = 6.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelMedium,
+            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+            color = if (selected) {
+                MaterialTheme.colorScheme.onPrimary
+            } else {
+                MaterialTheme.colorScheme.onSurfaceVariant
+            },
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+    }
+}
+
+@Composable
+private fun BentoCategoryCard(
+    card: BentoCardData,
+    modifier: Modifier = Modifier
+) {
+    val countText = pluralStringResource(Res.plurals.file_count, card.count, card.count)
+
+    Box(
+        modifier = modifier
+            .height(96.dp)
+            .clip(MaterialTheme.shapes.large)
+            .background(card.color.copy(alpha = 0.14f))
+            .clickable(role = Role.Button, onClick = card.onClick)
+            .semantics(mergeDescendants = true) {}
+            .padding(12.dp)
+    ) {
+        Icon(
+            imageVector = card.icon,
+            contentDescription = null,
+            tint = card.color.copy(alpha = 0.55f),
+            modifier = Modifier
+                .align(Alignment.BottomEnd)
+                .size(44.dp)
+        )
+        Column(
+            modifier = Modifier.align(Alignment.BottomStart)
+        ) {
+            Text(
+                text = card.title,
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            Text(
+                text = "$countText · ${Formatters.bytes(card.bytes)}",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
         }
     }
 }

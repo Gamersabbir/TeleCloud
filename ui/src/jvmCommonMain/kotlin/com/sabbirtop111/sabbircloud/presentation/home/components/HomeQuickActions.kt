@@ -1,6 +1,10 @@
 package com.sabbirtop111.sabbircloud.presentation.home.components
 
 import androidx.compose.foundation.background
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.Path
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -27,6 +31,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
@@ -73,6 +78,7 @@ fun QuickActionsRow(
         ) {
             QuickActionTile(
                 modifier = Modifier.weight(1f),
+                variant = BentoVariant.Primary,
                 icon = Icons.Filled.Upload,
                 label = stringResource(Res.string.common_upload),
                 subtitle = stringResource(Res.string.home_bento_upload_sub),
@@ -80,6 +86,7 @@ fun QuickActionsRow(
             )
             QuickActionTile(
                 modifier = Modifier.weight(1f),
+                variant = BentoVariant.Mint,
                 icon = Icons.Filled.CloudUpload,
                 label = stringResource(Res.string.home_quick_backup),
                 subtitle = stringResource(Res.string.home_bento_backup_sub),
@@ -94,6 +101,7 @@ fun QuickActionsRow(
         ) {
             QuickActionTile(
                 modifier = Modifier.weight(1f),
+                variant = BentoVariant.Plain,
                 icon = Icons.Filled.SwapVert,
                 label = stringResource(Res.string.transfers),
                 subtitle = if (activeTransferCount > 0) {
@@ -105,6 +113,7 @@ fun QuickActionsRow(
             )
             QuickActionTile(
                 modifier = Modifier.weight(1f),
+                variant = BentoVariant.Dark,
                 icon = Icons.Filled.Lock,
                 label = stringResource(Res.string.trash),
                 subtitle = stringResource(Res.string.home_bento_vault_sub),
@@ -114,19 +123,64 @@ fun QuickActionsRow(
     }
 }
 
+private enum class BentoVariant { Primary, Mint, Plain, Dark }
+
 @Composable
 private fun QuickActionTile(
     modifier: Modifier = Modifier,
+    variant: BentoVariant,
     icon: ImageVector,
     label: String,
     subtitle: String,
     loading: Boolean = false,
     onClick: () -> Unit
 ) {
+    val scheme = MaterialTheme.colorScheme
+    val tileBrush: Brush? = if (variant == BentoVariant.Primary) {
+        Brush.horizontalGradient(listOf(scheme.primary, scheme.tertiary))
+    } else {
+        null
+    }
+    val tileColor = when (variant) {
+        BentoVariant.Primary -> Color.Transparent
+        BentoVariant.Mint -> scheme.tertiaryContainer
+        BentoVariant.Plain -> scheme.surfaceContainer
+        BentoVariant.Dark -> scheme.inverseSurface
+    }
+    val titleColor = when (variant) {
+        BentoVariant.Primary -> Color.White
+        BentoVariant.Mint -> scheme.onTertiaryContainer
+        BentoVariant.Plain -> scheme.onSurface
+        BentoVariant.Dark -> scheme.inverseOnSurface
+    }
+    val subtitleColor = when (variant) {
+        BentoVariant.Primary -> Color.White.copy(alpha = 0.85f)
+        BentoVariant.Mint -> scheme.onTertiaryContainer.copy(alpha = 0.75f)
+        BentoVariant.Plain -> scheme.onSurfaceVariant
+        BentoVariant.Dark -> scheme.inverseOnSurface.copy(alpha = 0.75f)
+    }
+    val chipColor = when (variant) {
+        BentoVariant.Primary -> Color.White.copy(alpha = 0.22f)
+        BentoVariant.Mint -> scheme.surface.copy(alpha = 0.55f)
+        BentoVariant.Plain -> scheme.primaryContainer
+        BentoVariant.Dark -> Color.White.copy(alpha = 0.16f)
+    }
+    val iconTint = when (variant) {
+        BentoVariant.Primary -> Color.White
+        BentoVariant.Mint -> scheme.tertiary
+        BentoVariant.Plain -> scheme.primary
+        BentoVariant.Dark -> scheme.inverseOnSurface
+    }
+
     Box(
         modifier = modifier
             .clip(MaterialTheme.shapes.extraLarge)
-            .background(MaterialTheme.colorScheme.surfaceContainer)
+            .then(
+                when {
+                    tileBrush != null -> Modifier.background(tileBrush)
+                    else -> Modifier.background(tileColor)
+                }
+            )
             .clickable(role = Role.Button, onClick = onClick)
             .padding(16.dp)
     ) {
@@ -135,20 +189,20 @@ private fun QuickActionTile(
                 modifier = Modifier
                     .size(40.dp)
                     .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.primaryContainer),
+                    .background(chipColor),
                 contentAlignment = Alignment.Center
             ) {
                 if (loading) {
                     CircularProgressIndicator(
                         modifier = Modifier.size(20.dp),
                         strokeWidth = 2.dp,
-                        color = MaterialTheme.colorScheme.primary
+                        color = if (variant == BentoVariant.Primary) Color.White else scheme.primary
                     )
                 } else {
                     Icon(
                         icon,
                         contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
+                        tint = iconTint,
                         modifier = Modifier.size(22.dp)
                     )
                 }
@@ -158,6 +212,7 @@ private fun QuickActionTile(
                 text = label,
                 style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.SemiBold,
+                color = titleColor,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
@@ -165,10 +220,37 @@ private fun QuickActionTile(
             Text(
                 text = subtitle,
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = subtitleColor,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis
             )
+
+            if (variant == BentoVariant.Plain) {
+                Spacer(Modifier.height(8.dp))
+                Canvas(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(22.dp)
+                ) {
+                    val w = size.width
+                    val h = size.height
+                    val path = Path().apply {
+                        moveTo(0f, h * 0.5f)
+                        var x = 0f
+                        val step = w / 24f
+                        while (x <= w) {
+                            val u = x / w
+                            lineTo(x, h * 0.5f + kotlin.math.sin(u * 6.28318f) * h * 0.32f)
+                            x += step
+                        }
+                    }
+                    drawPath(
+                        path = path,
+                        color = scheme.primary.copy(alpha = 0.55f),
+                        style = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round)
+                    )
+                }
+            }
         }
     }
 }

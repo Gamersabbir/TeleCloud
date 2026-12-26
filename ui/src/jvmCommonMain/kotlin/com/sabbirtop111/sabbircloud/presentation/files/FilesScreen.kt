@@ -229,6 +229,9 @@ fun FilesScreen(
     onBack: (() -> Unit)?,
     onReplaceFolder: (String) -> Unit,
     onOpenCategory: (FileCategory) -> Unit,
+    onOpenLocalBackup: () -> Unit,
+    onOpenVault: () -> Unit,
+    onOpenGallery: () -> Unit,
     viewModel: FilesViewModel = koinViewModel()
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -895,6 +898,9 @@ fun FilesScreen(
                                     storageByCategory = storageByCategory,
                                     transferProgress = transferProgress,
                                     onOpenCategory = onOpenCategory,
+                                    onOpenLocalBackup = onOpenLocalBackup,
+                                    onOpenVault = onOpenVault,
+                                    onOpenGallery = onOpenGallery,
                                     viewModel = viewModel
                                 )
 

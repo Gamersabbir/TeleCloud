@@ -147,7 +147,8 @@ fun AppNavHost(
                         navController.navigateOnce(
                             Route.SettingsSection(SettingsSectionType.SECURITY.name)
                         )
-                    }
+                    },
+                    onOpenSearch = { navController.navigateOnce(Route.Search()) }
                 )
             }
         }
@@ -184,7 +185,14 @@ fun AppNavHost(
                             popUpTo(filesRoute) { inclusive = true }
                         }
                     },
-                    onOpenCategory = { navController.navigateOnce(Route.Search(it.name)) }
+                    onOpenCategory = { navController.navigateOnce(Route.Search(it.name)) },
+                    onOpenLocalBackup = {
+                        navController.navigateOnce(
+                            Route.SettingsSection(SettingsSectionType.BACKUP.name)
+                        )
+                    },
+                    onOpenVault = { navController.navigateOnce(Route.Trash) },
+                    onOpenGallery = { navController.navigateOnce(Route.Gallery) }
                 )
             }
         }
