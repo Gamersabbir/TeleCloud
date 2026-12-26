@@ -40,9 +40,13 @@ jobs:
 
       - name: Run tests
         run: |
-          ./gradlew :shared:desktopTest :ui:desktopTest :desktop:test testDebugUnitTest > /tmp/testlog.txt 2>&1; code=$?
-          grep -m 25 -E "^e: |error:|FAILED" /tmp/testlog.txt | while IFS= read -r line; do echo "::error::$line"; done
-          exit $code
+          for t in :shared:desktopTest :ui:desktopTest :desktop:test testDebugUnitTest; do
+            ./gradlew $t > /tmp/t.txt 2>&1; c=$?
+            echo "::error::TASK $t exit=$c loglines=$(wc -l < /tmp/t.txt)"
+            sed -n '/What went wrong/,+10p' /tmp/t.txt | head -12 | while IFS= read -r l; do echo "::error::$l"; done
+            grep -m 8 -iE "e: file|unresolved|FAILED|exception|error:" /tmp/t.txt | while IFS= read -r l; do echo "::error::$l"; done
+            if [ $c -ne 0 ]; then exit $c; fi
+          done
 
       - uses: actions/upload-artifact@v7
         if: failure()
