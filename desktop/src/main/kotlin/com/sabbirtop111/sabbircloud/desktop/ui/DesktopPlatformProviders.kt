@@ -34,6 +34,8 @@ import com.sabbirtop111.sabbircloud.presentation.platform.LocalStandardFolders
 import com.sabbirtop111.sabbircloud.presentation.platform.LocalSystemScreens
 import com.sabbirtop111.sabbircloud.presentation.platform.LocalTelegramLinkOpener
 import com.sabbirtop111.sabbircloud.presentation.platform.LocalUrlOpener
+import com.sabbirtop111.sabbircloud.presentation.platform.AppUpdater
+import com.sabbirtop111.sabbircloud.presentation.platform.LocalAppUpdater
 import com.sabbirtop111.sabbircloud.presentation.platform.MultiFilePicker
 import com.sabbirtop111.sabbircloud.presentation.platform.PermissionRequester
 import com.sabbirtop111.sabbircloud.presentation.platform.PickResult
@@ -42,6 +44,8 @@ import com.sabbirtop111.sabbircloud.presentation.platform.StandardFolderOption
 import com.sabbirtop111.sabbircloud.presentation.platform.SystemScreens
 import com.sabbirtop111.sabbircloud.presentation.platform.UrlOpener
 import com.sabbirtop111.sabbircloud.resources.Res
+import com.sabbirtop111.sabbircloud.desktop.resources.Res as DesktopRes
+import com.sabbirtop111.sabbircloud.desktop.resources.launcher_icon_plasma
 import com.sabbirtop111.sabbircloud.resources.backup_folder_documents
 import com.sabbirtop111.sabbircloud.resources.backup_folder_downloads
 import com.sabbirtop111.sabbircloud.resources.backup_folder_pictures
@@ -191,7 +195,7 @@ fun ProvideDesktopPlatformActions(content: @Composable () -> Unit) {
 
     val appIcon: @Composable (Modifier) -> Unit = { modifier ->
         Image(
-            painter = painterResource(Res.drawable.ic_launcher),
+            painter = painterResource(DesktopRes.drawable.launcher_icon_plasma),
             contentDescription = null,
             modifier = modifier
         )
@@ -201,6 +205,21 @@ fun ProvideDesktopPlatformActions(content: @Composable () -> Unit) {
         LocalAppIcon provides appIcon,
         LocalStandardFolders provides standardFolders,
         LocalUrlOpener provides urlOpener,
+        LocalAppUpdater provides remember {
+            object : AppUpdater {
+                override fun download(
+                    apkUrl: String,
+                    onProgress: (Float) -> Unit,
+                    onComplete: () -> Unit,
+                    onError: () -> Unit
+                ) {
+                    urlOpener.open(apkUrl)
+                    onComplete()
+                }
+
+                override fun cancel() = Unit
+            }
+        },
         LocalTelegramLinkOpener provides telegramLinkOpener,
         LocalFolderPicker provides folderPicker,
         LocalFilePicker provides filePicker,

@@ -24,7 +24,11 @@ import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -44,6 +48,7 @@ import com.sabbirtop111.sabbircloud.resources.about_tagline
 import com.sabbirtop111.sabbircloud.resources.about_telegram
 import com.sabbirtop111.sabbircloud.resources.about_telegram_summary
 import com.sabbirtop111.sabbircloud.resources.about_update_ready
+import com.sabbirtop111.sabbircloud.resources.about_update_download_failed
 import com.sabbirtop111.sabbircloud.resources.about_discord
 import com.sabbirtop111.sabbircloud.resources.about_discord_summary
 import com.sabbirtop111.sabbircloud.resources.about_website
@@ -51,7 +56,9 @@ import com.sabbirtop111.sabbircloud.resources.about_website_summary
 import com.sabbirtop111.sabbircloud.resources.about_version
 import com.sabbirtop111.sabbircloud.resources.app_name
 import com.sabbirtop111.sabbircloud.core.update.AppLinks
+import com.sabbirtop111.sabbircloud.presentation.common.UiText
 import com.sabbirtop111.sabbircloud.presentation.platform.LocalAppIcon
+import com.sabbirtop111.sabbircloud.presentation.platform.LocalAppUpdater
 import com.sabbirtop111.sabbircloud.presentation.platform.LocalAppVersion
 import com.sabbirtop111.sabbircloud.presentation.platform.LocalUrlOpener
 import com.sabbirtop111.sabbircloud.presentation.components.UpdateDialog
@@ -60,8 +67,18 @@ import com.sabbirtop111.sabbircloud.presentation.components.UpdateDialog
 @Composable
 fun AboutSection(state: SettingsUiState, viewModel: SettingsViewModel) {
     val urlOpener = LocalUrlOpener.current
+    val appUpdater = LocalAppUpdater.current
     val updateState by viewModel.updateState.collectAsStateWithLifecycle()
     val checking = updateState is UpdateState.Checking
+    var updateProgress by remember { mutableStateOf<Float?>(null) }
+    var updateDownloadFailed by remember { mutableStateOf(false) }
+
+    LaunchedEffect(updateDownloadFailed) {
+        if (updateDownloadFailed) {
+            viewModel.notify(UiText.Resource(Res.string.about_update_download_failed))
+            updateDownloadFailed = false
+        }
+    }
 
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -175,10 +192,40 @@ fun AboutSection(state: SettingsUiState, viewModel: SettingsViewModel) {
             onOpenUrl = urlOpener::open,
             release = available.release,
             onDownload = {
-                viewModel.dismissUpdate()
-                urlOpener.open(available.release.pageUrl)
+                val release = available.release
+                val apkUrl = release.apkUrl
+                if (apkUrl != null) {
+                    updateDownloadFailed = false
+                    updateProgress = -1f
+                    appUpdater.download(
+                        apkUrl = apkUrl,
+                        onProgress = { updateProgress = it },
+                        onComplete = {
+                            updateProgress = null
+                            viewModel.dismissUpdate()
+                        },
+                        onError = {
+                            updateProgress = null
+                            updateDownloadFailed = true
+                        }
+                    )
+                } else {
+                    viewModel.dismissUpdate()
+                    urlOpener.open(release.pageUrl)
+                }
             },
-            onDismiss = viewModel::dismissUpdate
+            progress = updateProgress,
+            onCancelDownload = {
+                appUpdater.cancel()
+                updateProgress = null
+            },
+            onDismiss = {
+                if (updateProgress != null) {
+                    appUpdater.cancel()
+                    updateProgress = null
+                }
+                viewModel.dismissUpdate()
+            }
         )
     }
 }

@@ -24,7 +24,8 @@ class MediaSweepWorker(
     private val backupRepository: BackupRepository,
     private val telegramAuthRepository: TelegramAuthRepository,
     private val settingsRepository: SettingsRepository,
-    private val mediaTriggerScheduler: MediaTriggerScheduler
+    private val mediaTriggerScheduler: MediaTriggerScheduler,
+    private val maintenanceScheduler: MaintenanceScheduler
 ) : CoroutineWorker(appContext, params) {
 
     override suspend fun doWork(): Result {
@@ -32,6 +33,7 @@ class MediaSweepWorker(
         if (!prefs.autoBackupEnabled) return Result.success()
 
         if (prefs.instantBackupEnabled) mediaTriggerScheduler.schedule()
+        maintenanceScheduler.setBackgroundWatch(prefs.keepBackgroundWatch)
 
         val started = telegramAuthRepository.startFromStoredCredentials()
         if (started is AppResult.Failure || started.getOrNull() != true) return Result.success()

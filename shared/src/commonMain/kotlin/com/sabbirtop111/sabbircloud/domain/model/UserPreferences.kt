@@ -31,7 +31,7 @@ data class UserPreferences(
 
     val theme: AppTheme = AppTheme.SYSTEM,
     val language: AppLanguage = AppLanguage.SYSTEM,
-    val launcherIcon: LauncherIcon = LauncherIcon.CLASSIC,
+    val launcherIcon: LauncherIcon = LauncherIcon.PLASMA,
     val themeColor: ThemeColor? = null,
     val themeStyle: ThemeStyle = ThemeStyle.VIBRANT,
     val pureBlack: Boolean = false,

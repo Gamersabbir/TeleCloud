@@ -13,7 +13,7 @@ object LauncherIconSwitcher {
         get() = LauncherIcon.entries.filter { it != LauncherIcon.MONET || supportsMonet }
 
     fun apply(context: Context, icon: LauncherIcon) {
-        val target = if (icon in supportedIcons) icon else LauncherIcon.CLASSIC
+        val target = if (icon in supportedIcons) icon else LauncherIcon.PLASMA
         val packageManager = context.packageManager
         val ordered = listOf(target) + LauncherIcon.entries.filter { it != target }
 
@@ -26,7 +26,7 @@ object LauncherIconSwitcher {
             }
 
             val current = when (val state = packageManager.getComponentEnabledSetting(component)) {
-                PackageManager.COMPONENT_ENABLED_STATE_DEFAULT -> if (entry == LauncherIcon.CLASSIC) {
+                PackageManager.COMPONENT_ENABLED_STATE_DEFAULT -> if (entry == LauncherIcon.PLASMA) {
                     PackageManager.COMPONENT_ENABLED_STATE_ENABLED
                 } else {
                     PackageManager.COMPONENT_ENABLED_STATE_DISABLED
