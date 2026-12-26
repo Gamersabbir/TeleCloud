@@ -42,8 +42,9 @@ jobs:
         run: |
           c=0; ./gradlew :ui:desktopTest > /tmp/t.txt 2>&1 || c=$?
           echo "::error::END exit=$c"
-          find ui/build/generated -name "*.kt" 2>/dev/null | sort | while read -r f; do echo "::error::ACC $f quiet=$(grep -c settings_quiet_hours "$f") newk=$(grep -c settings_keep_background_watch "$f")"; done || true
-          ls ui/build/generated/compose/resourceGenerator/preparedResources/commonMain/composeResources/values/ 2>/dev/null | head -5 | while read -r l; do echo "::error::PREP $l"; done || true
+          head -20 ui/build/generated/compose/resourceGenerator/kotlin/commonMainResourceAccessors/com/sabbirtop111/sabbircloud/resources/String0.commonMain.kt 2>/dev/null | while IFS= read -r l; do echo "::error::S0 $l"; done || true
+          echo "::error::CVR values newk=$(strings ui/build/generated/compose/resourceGenerator/preparedResources/commonMain/composeResources/values/strings.commonMain.cvr 2>/dev/null | grep -c keep_background) oldk=$(strings ui/build/generated/compose/resourceGenerator/preparedResources/commonMain/composeResources/values/strings.commonMain.cvr 2>/dev/null | grep -c settings_quiet_hours)"
+          echo "::error::ALLKT=$(grep -rl settings_quiet_hours ui/build --include='*.kt' 2>/dev/null | head -3)"
           exit $c
 
       - uses: actions/upload-artifact@v7
