@@ -3,6 +3,7 @@ package com.sabbirtop111.sabbircloud.presentation.onboarding
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.sabbirtop111.sabbircloud.core.common.AppError
+import com.sabbirtop111.sabbircloud.core.common.SafeLog
 import com.sabbirtop111.sabbircloud.core.common.AppResult
 import com.sabbirtop111.sabbircloud.core.telegram.BundledApiCredentials
 import com.sabbirtop111.sabbircloud.core.telegram.CodeDeliveryChannel
@@ -457,19 +458,25 @@ class OnboardingViewModel(
                 )
             }
 
-            maintenanceScheduler.scheduleAll(
-                backupEnabled = state.autoBackupEnabled,
-                backupIntervalHours = 24,
-                wifiOnly = state.wifiOnly,
-                chargingOnly = false,
-                instantBackup = state.autoBackupEnabled
-            )
+            runCatching {
+                maintenanceScheduler.scheduleAll(
+                    backupEnabled = state.autoBackupEnabled,
+                    backupIntervalHours = 24,
+                    wifiOnly = state.wifiOnly,
+                    chargingOnly = false,
+                    instantBackup = state.autoBackupEnabled
+                )
+            }.onFailure { SafeLog.w(TAG, "Scheduling from onboarding failed", it) }
 
-            syncRepository.fullResync()
-            channelRepository.refresh()
-            settingsRepository.preferences.first().storageChatId?.let { chatId ->
-                channelRepository.setBackupFolders(chatId, folders)
-            }
+            runCatching { syncRepository.fullResync() }
+                .onFailure { SafeLog.w(TAG, "Initial resync failed", it) }
+            runCatching { channelRepository.refresh() }
+                .onFailure { SafeLog.w(TAG, "Channel refresh failed", it) }
+            runCatching {
+                settingsRepository.preferences.first().storageChatId?.let { chatId ->
+                    channelRepository.setBackupFolders(chatId, folders)
+                }
+            }.onFailure { SafeLog.w(TAG, "Saving backup folders failed", it) }
 
             _uiState.update { it.copy(step = OnboardingStep.DONE, finishing = false) }
         }
@@ -488,6 +495,7 @@ class OnboardingViewModel(
     }
 
     private companion object {
+        const val TAG = "OnboardingViewModel"
         const val COUNTRY_LOAD_TIMEOUT_MS = 8_000L
         const val DEFAULT_DRIVE_LABEL = ""
     }

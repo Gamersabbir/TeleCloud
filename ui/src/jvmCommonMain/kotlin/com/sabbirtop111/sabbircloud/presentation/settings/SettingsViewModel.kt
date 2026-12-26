@@ -3,6 +3,7 @@ package com.sabbirtop111.sabbircloud.presentation.settings
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.sabbirtop111.sabbircloud.core.common.AppError
+import com.sabbirtop111.sabbircloud.core.common.SafeLog
 import com.sabbirtop111.sabbircloud.core.media.PhotoOcrIndexer
 import com.sabbirtop111.sabbircloud.core.common.AppResult
 import com.sabbirtop111.sabbircloud.core.files.DeleteConsentRequest
@@ -154,35 +155,39 @@ class SettingsViewModel(
             settingsRepository.update(transform)
             val current = settingsRepository.preferences.first()
 
-            if (current.linkPreviews != previous.linkPreviews) {
-                cacheRepository.clearLinkThumbnails()
-            }
+            // Side effects of a settings change must never crash the app.
+            runCatching {
+                if (current.linkPreviews != previous.linkPreviews) {
+                    cacheRepository.clearLinkThumbnails()
+                }
 
-            if (current.allowMeteredTransfers != previous.allowMeteredTransfers) {
-                transferScheduler.rekick(current.allowMeteredTransfers)
-            } else if (current.backupChargingOnly != previous.backupChargingOnly ||
-                current.backupWifiOnly != previous.backupWifiOnly ||
-                current.quietHoursEnabled != previous.quietHoursEnabled ||
-                current.quietStartMinutes != previous.quietStartMinutes ||
-                current.quietEndMinutes != previous.quietEndMinutes
-            ) {
-                val now = java.util.Calendar.getInstance()
-                val hold = BackupGate.hold(
-                    current,
-                    networkMonitor.currentStatus(),
-                    powerMonitor.isCharging(),
-                    now.get(java.util.Calendar.HOUR_OF_DAY) * 60 + now.get(java.util.Calendar.MINUTE)
-                )
+                if (current.allowMeteredTransfers != previous.allowMeteredTransfers) {
+                    transferScheduler.rekick(current.allowMeteredTransfers)
+                } else if (current.backupChargingOnly != previous.backupChargingOnly ||
+                    current.backupWifiOnly != previous.backupWifiOnly ||
+                    current.quietHoursEnabled != previous.quietHoursEnabled ||
+                    current.quietStartMinutes != previous.quietStartMinutes ||
+                    current.quietEndMinutes != previous.quietEndMinutes
+                ) {
+                    val now = java.util.Calendar.getInstance()
+                    val hold = BackupGate.hold(
+                        current,
+                        networkMonitor.currentStatus(),
+                        powerMonitor.isCharging(),
+                        now.get(java.util.Calendar.HOUR_OF_DAY) * 60 +
+                            now.get(java.util.Calendar.MINUTE)
+                    )
 
-                if (hold != null) transferRepository.requeueRunningBackups()
-                transferScheduler.kick(current.allowMeteredTransfers)
-            }
+                    if (hold != null) transferRepository.requeueRunningBackups()
+                    transferScheduler.kick(current.allowMeteredTransfers)
+                }
 
-            if (current.updateCheckEnabled != previous.updateCheckEnabled) {
-                maintenanceScheduler.scheduleUpdateCheck(current.updateCheckEnabled)
-            }
+                if (current.updateCheckEnabled != previous.updateCheckEnabled) {
+                    maintenanceScheduler.scheduleUpdateCheck(current.updateCheckEnabled)
+                }
 
-            backupRepository.syncActiveSessionsWithSelection()
+                backupRepository.syncActiveSessionsWithSelection()
+            }.onFailure { SafeLog.w(TAG, "Settings side effects failed", it) }
             if (current.scheduleKey() != previous.scheduleKey()) rescheduleWork()
         }
     }
@@ -196,7 +201,13 @@ class SettingsViewModel(
     )
 
     private suspend fun scanForNewBackupWork() {
-        when (val result = backupRepository.startBackup(BackupTrigger.MANUAL)) {
+        val result = runCatching { backupRepository.startBackup(BackupTrigger.MANUAL) }
+            .getOrElse {
+                SafeLog.w(TAG, "Scanning for new backup work failed", it)
+                return
+            }
+
+        when (result) {
             is AppResult.Success -> if (result.value.isNotEmpty()) {
                 _messages.tryEmit(UiText.Resource(Res.string.message_backing_up_new_folder))
             }
@@ -208,16 +219,22 @@ class SettingsViewModel(
     }
 
     private suspend fun rescheduleWork() {
-        val prefs = settingsRepository.preferences.first()
+        runCatching {
+            val prefs = settingsRepository.preferences.first()
 
-        maintenanceScheduler.scheduleAll(
-            backupEnabled = prefs.autoBackupEnabled && prefs.backupIntervalHours > 0,
-            backupIntervalHours = prefs.backupIntervalHours,
-            wifiOnly = prefs.backupWifiOnly,
-            chargingOnly = prefs.backupChargingOnly,
-            instantBackup = prefs.instantBackupEnabled,
-            updateChecks = prefs.updateCheckEnabled
-        )
+            maintenanceScheduler.scheduleAll(
+                backupEnabled = prefs.autoBackupEnabled && prefs.backupIntervalHours > 0,
+                backupIntervalHours = prefs.backupIntervalHours,
+                wifiOnly = prefs.backupWifiOnly,
+                chargingOnly = prefs.backupChargingOnly,
+                instantBackup = prefs.instantBackupEnabled,
+                updateChecks = prefs.updateCheckEnabled
+            )
+        }.onFailure { SafeLog.w(TAG, "Rescheduling work failed", it) }
+    }
+
+    private companion object {
+        const val TAG = "SettingsViewModel"
     }
 
     private val activeDrive = settingsRepository.preferences
@@ -261,26 +278,31 @@ class SettingsViewModel(
 
     fun setBackupFolderPaused(path: String, paused: Boolean) {
         viewModelScope.launch {
-            val chatId = settingsRepository.preferences.first().storageChatId ?: return@launch
+            runCatching {
+                val chatId = settingsRepository.preferences.first().storageChatId ?: return@runCatching
 
-            channelRepository.setBackupFolderPaused(chatId, path, paused)
-            backupRepository.syncActiveSessionsWithSelection()
-            rescheduleWork()
-            if (!paused) scanForNewBackupWork()
+                channelRepository.setBackupFolderPaused(chatId, path, paused)
+                backupRepository.syncActiveSessionsWithSelection()
+                rescheduleWork()
+                if (!paused) scanForNewBackupWork()
+            }.onFailure { SafeLog.w(TAG, "Updating backup folder pause failed", it) }
         }
     }
 
     private fun editBackupFolders(transform: (Set<String>) -> Set<String>) {
         viewModelScope.launch {
-            val chatId = settingsRepository.preferences.first().storageChatId ?: return@launch
-            val before = channelRepository.backupFolders(chatId)
-            val after = transform(before)
-            if (after == before) return@launch
+            runCatching {
+                val chatId = settingsRepository.preferences.first().storageChatId ?: return@runCatching
+                val before = channelRepository.backupFolders(chatId)
+                val after = transform(before)
+                if (after == before) return@runCatching
 
-            channelRepository.setBackupFolders(chatId, after)
-            backupRepository.syncActiveSessionsWithSelection()
-            rescheduleWork()
-            if ((after - before).isNotEmpty()) scanForNewBackupWork()
+                channelRepository.setBackupFolders(chatId, after)
+                runCatching { backupRepository.syncActiveSessionsWithSelection() }
+                    .onFailure { SafeLog.w(TAG, "Syncing backup sessions failed", it) }
+                rescheduleWork()
+                if ((after - before).isNotEmpty()) scanForNewBackupWork()
+            }.onFailure { SafeLog.w(TAG, "Editing backup folders failed", it) }
         }
     }
 
