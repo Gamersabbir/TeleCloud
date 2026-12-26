@@ -19,10 +19,13 @@ class UpdateChecker(
 
     suspend fun newerRelease(): Result<AppRelease?> = withContext(Dispatchers.IO) {
         val release = runCatching {
-            json.decodeFromString(GitHubRelease.serializer(), fetchLatest())
-        }.getOrElse {
-            SafeLog.w(TAG, "Update check failed", it)
-            return@withContext Result.failure(it)
+            json.decodeFromString(GitHubRelease.serializer(), fetchLatestWithRetry())
+        }.getOrElse { apiError ->
+            // The API host can be slow or unreachable on some networks while github.com
+            // itself works; fall back to the web redirect to at least detect the version.
+            SafeLog.w(TAG, "API check failed, trying web fallback", apiError)
+            return@withContext runCatching { fetchViaWebRedirect() }
+                .onFailure { SafeLog.w(TAG, "Update check failed", it) }
         }
 
         if (release.draft || release.preRelease) return@withContext Result.success(null)
@@ -39,6 +42,53 @@ class UpdateChecker(
                 apkSizeBytes = asset?.size ?: 0
             )
         )
+    }
+
+    private fun fetchLatestWithRetry(): String {
+        var failure: Throwable? = null
+        repeat(2) {
+            try {
+                return fetchLatest()
+            } catch (throwable: Throwable) {
+                failure = throwable
+            }
+        }
+        throw failure ?: IllegalStateException("Update check failed")
+    }
+
+    /**
+     * Follows the /releases/latest web redirect to the newest tag page. Detects the version
+     * only (no notes or direct APK link), which is enough to offer the release page.
+     */
+    private fun fetchViaWebRedirect(): AppRelease? {
+        val connection =
+            (URL(WEB_LATEST_URL).openConnection() as HttpURLConnection).apply {
+                requestMethod = "GET"
+                connectTimeout = TIMEOUT_MS
+                readTimeout = TIMEOUT_MS
+                instanceFollowRedirects = true
+                setRequestProperty("User-Agent", USER_AGENT)
+            }
+
+        try {
+            if (connection.responseCode != HttpURLConnection.HTTP_OK) {
+                error("HTTP ${connection.responseCode}")
+            }
+            val pageUrl = connection.url.toString()
+            val tag = pageUrl.substringAfter("/releases/tag/").trim().trimEnd('/')
+            val latest = tag.removePrefix("v").trim()
+            if (!isNewer(latest, currentVersion)) return null
+
+            return AppRelease(
+                version = latest,
+                notes = "",
+                pageUrl = pageUrl,
+                apkUrl = null,
+                apkSizeBytes = 0
+            )
+        } finally {
+            connection.disconnect()
+        }
     }
 
     private fun GitHubRelease.apkAsset(): GitHubReleaseAsset? {
@@ -96,6 +146,8 @@ class UpdateChecker(
         const val RELEASES_URL =
             "https://api.github.com/repos/Gamersabbir/TeleCloud/releases/latest"
         const val USER_AGENT = "SABBIR-Cloud"
-        const val TIMEOUT_MS = 15_000
+        const val TIMEOUT_MS = 30_000
+        const val WEB_LATEST_URL =
+            "https://github.com/Gamersabbir/TeleCloud/releases/latest"
     }
 }
