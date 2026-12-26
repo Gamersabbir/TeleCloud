@@ -39,7 +39,10 @@ jobs:
       - uses: gradle/actions/setup-gradle@v6
 
       - name: Run tests
-        run: ./gradlew :shared:desktopTest :ui:desktopTest :desktop:test testDebugUnitTest
+        run: |
+          ./gradlew :shared:desktopTest :ui:desktopTest :desktop:test testDebugUnitTest > /tmp/testlog.txt 2>&1; code=$?
+          grep -m 25 -E "^e: |error:|FAILED" /tmp/testlog.txt | while IFS= read -r line; do echo "::error::$line"; done
+          exit $code
 
       - uses: actions/upload-artifact@v7
         if: failure()
