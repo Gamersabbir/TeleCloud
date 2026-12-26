@@ -39,11 +39,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v6
 
       - name: Run tests
-        run: |
-          c=0; ./gradlew :ui:compileKotlinDesktop --info > /tmp/t.txt 2>&1 || c=$?
-          echo "::error::CHUNKS: $(grep 'Kotlin source files:' /tmp/t.txt | tail -1 | grep -o 'String[0-9]*\.commonMain\.kt' | sort | uniq -c | tr '\n' ';')"
-          echo "::error::END exit=$c"
-          exit $c
+        run: ./gradlew :shared:desktopTest :ui:desktopTest :desktop:test testDebugUnitTest
 
       - uses: actions/upload-artifact@v7
         if: failure()

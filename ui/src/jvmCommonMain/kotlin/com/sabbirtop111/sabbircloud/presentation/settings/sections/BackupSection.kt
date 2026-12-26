@@ -81,6 +81,9 @@ import com.sabbirtop111.sabbircloud.resources.settings_quiet_end
 import com.sabbirtop111.sabbircloud.resources.settings_quiet_start
 import com.sabbirtop111.sabbircloud.resources.settings_quiet_hours_summary
 import com.sabbirtop111.sabbircloud.resources.settings_quiet_hours
+import com.sabbirtop111.sabbircloud.resources.settings_keep_background_watch
+import com.sabbirtop111.sabbircloud.resources.settings_keep_background_watch_summary
+import com.sabbirtop111.sabbircloud.resources.settings_last_background_check
 import com.sabbirtop111.sabbircloud.resources.settings_remove_backup_folder
 import com.sabbirtop111.sabbircloud.resources.settings_skip_files_larger_than
 import com.sabbirtop111.sabbircloud.resources.settings_start_with_computer
