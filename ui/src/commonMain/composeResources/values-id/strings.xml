@@ -1105,6 +1105,7 @@
     </string-array>
     <string-array name="language_labels">
         <item>Sistem Default</item>
+        <item>বাংলা</item>
         <item>English</item>
         <item>Русский</item>
         <item>Português (Brasil)</item>

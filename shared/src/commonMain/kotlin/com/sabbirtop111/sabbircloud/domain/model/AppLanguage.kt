@@ -2,6 +2,7 @@ package com.sabbirtop111.sabbircloud.domain.model
 
 enum class AppLanguage(val code: String, val rightToLeft: Boolean = false) {
     SYSTEM("system"),
+    BENGALI("bn"),
     ENGLISH("en"),
     RUSSIAN("ru"),
     PORTUGUESE_BR("pt-BR"),
@@ -20,8 +21,7 @@ enum class AppLanguage(val code: String, val rightToLeft: Boolean = false) {
     HINDI("hi"),
     ARABIC("ar", rightToLeft = true),
     PERSIAN("fa", rightToLeft = true),
-    HEBREW("he", rightToLeft = true),
-    BENGALI("bn");
+    HEBREW("he", rightToLeft = true);
 
     companion object {
         private val LEGACY_CODES = mapOf("iw" to "he", "in" to "id")

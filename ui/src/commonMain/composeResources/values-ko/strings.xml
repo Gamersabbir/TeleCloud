@@ -1081,6 +1081,7 @@
     </string-array>
     <string-array name="language_labels">
         <item>시스템 기본값</item>
+        <item>বাংলা</item>
         <item>English</item>
         <item>Русский</item>
         <item>Português (Brasil)</item>

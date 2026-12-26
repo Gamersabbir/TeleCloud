@@ -1191,6 +1191,7 @@
     </string-array>
     <string-array name="language_labels">
         <item>افتراضي النظام</item>
+        <item>বাংলা</item>
         <item>English</item>
         <item>Русский</item>
         <item>Português (Brasil)</item>
