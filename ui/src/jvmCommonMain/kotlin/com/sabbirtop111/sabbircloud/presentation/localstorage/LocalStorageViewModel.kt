@@ -1,6 +1,7 @@
 package com.sabbirtop111.sabbircloud.presentation.localstorage
 
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.sabbirtop111.sabbircloud.presentation.platform.LocalMediaItem
 import com.sabbirtop111.sabbircloud.presentation.platform.LocalMediaScanner
@@ -72,4 +73,13 @@ class LocalStorageViewModel(
         }
         return result
     }
+}
+
+class LocalStorageViewModelFactory(
+    private val scanner: LocalMediaScanner
+) : ViewModelProvider.Factory {
+
+    @Suppress("UNCHECKED_CAST")
+    override fun <T : ViewModel> create(modelClass: Class<T>): T =
+        LocalStorageViewModel(scanner) as T
 }

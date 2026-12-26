@@ -7,14 +7,12 @@ import com.sabbirtop111.sabbircloud.presentation.files.FileClipboard
 import com.sabbirtop111.sabbircloud.presentation.files.FilesViewModel
 import com.sabbirtop111.sabbircloud.presentation.gallery.GalleryViewModel
 import com.sabbirtop111.sabbircloud.presentation.home.HomeViewModel
-import com.sabbirtop111.sabbircloud.presentation.localstorage.LocalStorageViewModel
 import com.sabbirtop111.sabbircloud.presentation.onboarding.OnboardingViewModel
 import com.sabbirtop111.sabbircloud.presentation.note.NoteEditorViewModel
 import com.sabbirtop111.sabbircloud.presentation.preview.PreviewContentResolver
 import com.sabbirtop111.sabbircloud.presentation.preview.PreviewViewModel
 import com.sabbirtop111.sabbircloud.presentation.proxy.ProxyViewModel
 import com.sabbirtop111.sabbircloud.presentation.search.SearchViewModel
-import com.sabbirtop111.sabbircloud.presentation.platform.LocalMediaScanner
 import com.sabbirtop111.sabbircloud.presentation.settings.ExclusionsViewModel
 import com.sabbirtop111.sabbircloud.presentation.settings.SettingsViewModel
 import com.sabbirtop111.sabbircloud.presentation.transfers.TransfersViewModel
@@ -42,7 +40,6 @@ val sharedUiModule = module {
     viewModelOf(::NoteEditorViewModel)
     viewModelOf(::ProxyViewModel)
     viewModelOf(::SearchViewModel)
-    viewModel { params -> LocalStorageViewModel(params.get()) }
     viewModelOf(::SettingsViewModel)
     viewModelOf(::ExclusionsViewModel)
     viewModelOf(::TransfersViewModel)

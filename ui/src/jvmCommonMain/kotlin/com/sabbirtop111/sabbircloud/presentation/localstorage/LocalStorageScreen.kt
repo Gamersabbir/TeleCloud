@@ -63,16 +63,16 @@ import com.sabbirtop111.sabbircloud.resources.localstorage_empty_title
 import com.sabbirtop111.sabbircloud.resources.localstorage_filtered_count
 import com.sabbirtop111.sabbircloud.resources.localstorage_title
 import org.jetbrains.compose.resources.stringResource
-import org.koin.compose.viewmodel.koinViewModel
-import org.koin.core.parameter.parametersOf
 import java.io.File
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LocalStorageScreen(onBack: () -> Unit) {
     val scanner = LocalLocalMediaScanner.current
-    val viewModel: LocalStorageViewModel = koinViewModel(
-        parameters = { parametersOf(scanner) }
+    val viewModel: LocalStorageViewModel = androidx.lifecycle.viewmodel.compose.viewModel(
+        factory = androidx.compose.runtime.remember(scanner) {
+            LocalStorageViewModelFactory(scanner)
+        }
     )
     val state by viewModel.uiState.collectAsStateWithLifecycle()
 
