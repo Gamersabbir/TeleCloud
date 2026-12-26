@@ -41,8 +41,8 @@ jobs:
       - name: Run tests
         run: |
           c=0; ./gradlew :ui:desktopTest > /tmp/t.txt 2>&1 || c=$?
-          echo "::error::NEW: $(grep -rn settings_keep_background_watch ui/build/generated/compose/resourceGenerator/kotlin/ 2>/dev/null | head -8 | cut -c1-150 | tr '\n' ';')"
-          echo "::error::OLD: $(grep -rn settings_quiet_hours ui/build/generated/compose/resourceGenerator/kotlin/ 2>/dev/null | head -4 | cut -c1-150 | tr '\n' ';')"
+          echo "::error::DECL: $(grep -rh -o 'val Res\.string\.[a-z_]*' ui/build/generated/compose/resourceGenerator/kotlin/commonMainResourceAccessors/ 2>/dev/null | grep -E 'keep_background|quiet_hours' | tr '\n' ';')"
+          echo "::error::CTX: $(sed -n '1895,1910p' ui/build/generated/compose/resourceGenerator/kotlin/commonMainResourceAccessors/com/sabbirtop111/sabbircloud/resources/String7.commonMain.kt 2>/dev/null | cut -c1-140 | tr '\n' ';')"
           exit $c
 
       - uses: actions/upload-artifact@v7
