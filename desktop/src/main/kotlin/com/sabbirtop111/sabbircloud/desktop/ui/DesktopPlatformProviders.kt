@@ -36,6 +36,7 @@ import com.sabbirtop111.sabbircloud.presentation.platform.LocalTelegramLinkOpene
 import com.sabbirtop111.sabbircloud.presentation.platform.LocalUrlOpener
 import com.sabbirtop111.sabbircloud.presentation.platform.AppUpdater
 import com.sabbirtop111.sabbircloud.presentation.platform.LocalAppUpdater
+import com.sabbirtop111.sabbircloud.presentation.platform.LocalLocalMediaScanner
 import com.sabbirtop111.sabbircloud.presentation.platform.MultiFilePicker
 import com.sabbirtop111.sabbircloud.presentation.platform.PermissionRequester
 import com.sabbirtop111.sabbircloud.presentation.platform.PickResult
@@ -203,6 +204,7 @@ fun ProvideDesktopPlatformActions(content: @Composable () -> Unit) {
 
     CompositionLocalProvider(
         LocalAppIcon provides appIcon,
+        LocalLocalMediaScanner provides remember { DesktopLocalMediaScanner() },
         LocalStandardFolders provides standardFolders,
         LocalUrlOpener provides urlOpener,
         LocalAppUpdater provides remember {

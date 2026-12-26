@@ -1,5 +1,6 @@
 package com.sabbirtop111.sabbircloud.presentation.navigation
 
+import com.sabbirtop111.sabbircloud.presentation.localstorage.LocalStorageScreen
 import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
@@ -186,11 +187,7 @@ fun AppNavHost(
                         }
                     },
                     onOpenCategory = { navController.navigateOnce(Route.Search(it.name)) },
-                    onOpenLocalBackup = {
-                        navController.navigateOnce(
-                            Route.SettingsSection(SettingsSectionType.BACKUP.name)
-                        )
-                    },
+                    onOpenLocalStorage = { navController.navigateOnce(Route.LocalStorage) },
                     onOpenVault = { navController.navigateOnce(Route.Trash) },
                     onOpenGallery = { navController.navigateOnce(Route.Gallery) }
                 )
@@ -335,6 +332,12 @@ fun AppNavHost(
             LargestFilesScreen(
                 onBack = { navController.popBackStackOnce() },
                 onOpenFile = { id -> navController.navigateOnce(Route.Preview(fileId = id)) }
+            )
+        }
+
+        composable<Route.LocalStorage> {
+            LocalStorageScreen(
+                onBack = { navController.popBackStackOnce() }
             )
         }
 

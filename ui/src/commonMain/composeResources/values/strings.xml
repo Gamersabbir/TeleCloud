@@ -1263,8 +1263,19 @@
     <string name="home_search_hint">Search files, videos, links...</string>
     <string name="home_recent_activity">Recent Activity</string>
     <string name="files_segment_telegram">Telegram Drive</string>
-    <string name="files_segment_local">Local Backup</string>
+    <string name="files_segment_local">Local Storage</string>
     <string name="files_segment_vault">Shared Vault</string>
     <string name="files_folders_title">Folders</string>
     <string name="files_media_videos">Media &amp; Videos</string>
+    <string name="localstorage_title">Local Storage</string>
+    <string name="localstorage_filtered_count">%1$d photos · %2$d videos</string>
+    <string name="localstorage_all">All</string>
+    <string name="localstorage_empty_title">No photos or videos found</string>
+    <string name="localstorage_empty_desc">Photos and videos from anywhere on this device will appear here.</string>
+    <string name="search_recent_title">Recent searches</string>
+    <string name="search_size_any">Any size</string>
+    <string name="search_size_1mb">1 MB+</string>
+    <string name="search_size_10mb">10 MB+</string>
+    <string name="search_size_100mb">100 MB+</string>
+    <string name="search_results_count">%1$d results</string>
 </resources>

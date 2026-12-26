@@ -13,6 +13,7 @@ data class SearchUiState(
     val selectedFiles: List<DriveFile> = emptyList(),
     val scopeName: String? = null,
     val scoped: Boolean = false
+    val recentSearches: List<String> = emptyList()
 ) {
     val selectionMode: Boolean get() = selection.isNotEmpty()
     val capabilities: SelectionCapabilities get() = SelectionCapabilities.of(selectedFiles)

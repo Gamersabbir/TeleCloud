@@ -14,6 +14,8 @@ import com.sabbirtop111.sabbircloud.domain.model.DriveFolder
 import com.sabbirtop111.sabbircloud.domain.model.FileCategory
 import com.sabbirtop111.sabbircloud.domain.model.FileQuerySpec
 import com.sabbirtop111.sabbircloud.domain.repository.FileRepository
+import com.sabbirtop111.sabbircloud.domain.repository.SettingsRepository
+import com.sabbirtop111.sabbircloud.domain.model.UserPreferences
 import com.sabbirtop111.sabbircloud.domain.usecase.MakeAvailableOfflineUseCase
 import com.sabbirtop111.sabbircloud.presentation.common.UserNotices
 import com.sabbirtop111.sabbircloud.presentation.platform.FileSharer
@@ -50,6 +52,11 @@ class SearchPagingTest {
 
     private val matches = (1..600).map { file("report-$it.txt", "f$it") }
 
+    private val settings = object : SettingsRepository by unused() {
+        override val preferences = flowOf(UserPreferences())
+        override suspend fun update(transform: (UserPreferences) -> UserPreferences) = Unit
+    }
+
     private val files = object : FileRepository by unused() {
         override fun observeFolderPath(folderId: String) = flowOf(emptyList<DriveFolder>())
         override fun searchFolders(
@@ -72,7 +79,8 @@ class SearchPagingTest {
             unused(),
             unused(),
             MakeAvailableOfflineUseCase(files, unused()),
-            UserNotices()
+            UserNotices(),
+            settings
         )
 
         rule.setContent {

@@ -48,6 +48,8 @@ sealed interface Route {
     ) : Route
 
     @Serializable
+    data object LocalStorage : Route
+
     data object Transfers : Route
 
     @Serializable

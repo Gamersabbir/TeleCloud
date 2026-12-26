@@ -115,7 +115,7 @@ internal fun FilesContent(
     storageByCategory: List<StorageSlice>,
     transferProgress: TransferProgress,
     onOpenCategory: (FileCategory) -> Unit,
-    onOpenLocalBackup: () -> Unit,
+    onOpenLocalStorage: () -> Unit,
     onOpenVault: () -> Unit,
     onOpenGallery: () -> Unit,
     viewModel: FilesViewModel
@@ -257,7 +257,7 @@ internal fun FilesContent(
                     folders = state.folders,
                     onOpenFolder = onOpenFolder,
                     onOpenCategory = onOpenCategory,
-                    onOpenLocalBackup = onOpenLocalBackup,
+                    onOpenLocalStorage = onOpenLocalStorage,
                     onOpenVault = onOpenVault,
                     onOpenGallery = onOpenGallery,
                     modifier = Modifier.padding(top = padding.calculateTopPadding())
@@ -425,7 +425,7 @@ private fun FilesRootHeader(
     folders: List<DriveFolder>,
     onOpenFolder: (String) -> Unit,
     onOpenCategory: (FileCategory) -> Unit,
-    onOpenLocalBackup: () -> Unit,
+    onOpenLocalStorage: () -> Unit,
     onOpenVault: () -> Unit,
     onOpenGallery: () -> Unit,
     modifier: Modifier = Modifier
@@ -455,7 +455,7 @@ private fun FilesRootHeader(
                 modifier = Modifier.weight(1f),
                 label = stringResource(Res.string.files_segment_local),
                 selected = false,
-                onClick = onOpenLocalBackup
+                onClick = onOpenLocalStorage
             )
             SegmentChip(
                 modifier = Modifier.weight(1f),
