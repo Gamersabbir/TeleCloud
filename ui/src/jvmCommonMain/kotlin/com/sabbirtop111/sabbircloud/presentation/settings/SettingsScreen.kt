@@ -1,5 +1,10 @@
 package com.sabbirtop111.sabbircloud.presentation.settings
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -15,9 +20,6 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.IconButton
@@ -25,6 +27,9 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -135,26 +140,44 @@ fun SettingsScreen(
                             fontWeight = FontWeight.SemiBold
                         )
                         Spacer(Modifier.height(12.dp))
-                        SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-                            AppTheme.entries.forEachIndexed { index, theme ->
-                                SegmentedButton(
-                                    selected = state.preferences.theme == theme,
-                                    onClick = { viewModel.update { copy(theme = theme) } },
-                                    shape = SegmentedButtonDefaults.itemShape(
-                                        index = index,
-                                        count = AppTheme.entries.size
-                                    ),
-                                    icon = {},
-                                    label = {
-                                        Text(
-                                            text = when (theme) {
-                                                AppTheme.LIGHT -> stringResource(Res.string.theme_light)
-                                                AppTheme.DARK -> stringResource(Res.string.theme_dark)
-                                                AppTheme.SYSTEM -> stringResource(Res.string.theme_system)
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            AppTheme.entries.forEach { theme ->
+                                val selected = state.preferences.theme == theme
+                                Box(
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .clip(CircleShape)
+                                        .background(
+                                            if (selected) {
+                                                MaterialTheme.colorScheme.primary
+                                            } else {
+                                                MaterialTheme.colorScheme.surfaceContainerHighest
                                             }
                                         )
-                                    }
-                                )
+                                        .clickable(role = Role.Button) {
+                                            viewModel.update { copy(theme = theme) }
+                                        }
+                                        .padding(vertical = 10.dp),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Text(
+                                        text = when (theme) {
+                                            AppTheme.LIGHT -> stringResource(Res.string.theme_light)
+                                            AppTheme.DARK -> stringResource(Res.string.theme_dark)
+                                            AppTheme.SYSTEM -> stringResource(Res.string.theme_system)
+                                        },
+                                        style = MaterialTheme.typography.labelLarge,
+                                        fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+                                        color = if (selected) {
+                                            MaterialTheme.colorScheme.onPrimary
+                                        } else {
+                                            MaterialTheme.colorScheme.onSurfaceVariant
+                                        }
+                                    )
+                                }
                             }
                         }
                     }
