@@ -306,20 +306,23 @@ internal fun BackupSection(
                 prefs.instantBackupEnabled &&
                 capabilities.supportsBackupConditions
         ) {
+            val watchSummary = stringResource(Res.string.settings_keep_background_watch_summary)
+            val lastCheckText = if (lastBackgroundCheckLabel != null) {
+                stringResource(
+                    Res.string.settings_last_background_check,
+                    lastBackgroundCheckLabel
+                )
+            } else {
+                null
+            }
+
             SettingsSwitchRow(
                 icon = Icons.Filled.WatchLater,
                 title = stringResource(Res.string.settings_keep_background_watch),
-                subtitle = buildString {
-                    append(stringResource(Res.string.settings_keep_background_watch_summary))
-                    if (lastBackgroundCheckLabel != null) {
-                        append("\n")
-                        append(
-                            stringResource(
-                                Res.string.settings_last_background_check,
-                                lastBackgroundCheckLabel
-                            )
-                        )
-                    }
+                subtitle = if (lastCheckText == null) {
+                    watchSummary
+                } else {
+                    watchSummary + "\n" + lastCheckText
                 },
                 checked = prefs.keepBackgroundWatch,
                 onChange = { value ->
