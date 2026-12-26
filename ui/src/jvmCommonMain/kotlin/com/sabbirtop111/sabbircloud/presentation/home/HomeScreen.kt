@@ -15,6 +15,7 @@ import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -29,6 +30,7 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -48,6 +50,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import java.time.LocalTime
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.semantics.Role
@@ -98,6 +101,11 @@ import com.sabbirtop111.sabbircloud.resources.app_name
 import com.sabbirtop111.sabbircloud.resources.files_add_files
 import com.sabbirtop111.sabbircloud.resources.home_cancel_backup_action
 import com.sabbirtop111.sabbircloud.resources.home_cancel_backup_title
+import com.sabbirtop111.sabbircloud.resources.home_greeting_afternoon
+import com.sabbirtop111.sabbircloud.resources.home_greeting_evening
+import com.sabbirtop111.sabbircloud.resources.home_greeting_morning
+import com.sabbirtop111.sabbircloud.resources.home_search_hint
+import com.sabbirtop111.sabbircloud.resources.home_recent_activity
 import com.sabbirtop111.sabbircloud.resources.home_lock_app
 import com.sabbirtop111.sabbircloud.resources.home_open_drives
 import com.sabbirtop111.sabbircloud.resources.home_queued_uploads_discarded_files
@@ -122,6 +130,7 @@ fun HomeScreen(
     onOpenCategory: (FileCategory) -> Unit,
     onOpenBackupSettings: () -> Unit,
     onOpenSecuritySettings: () -> Unit,
+    onOpenSearch: () -> Unit,
     viewModel: HomeViewModel = koinViewModel()
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -297,6 +306,50 @@ fun HomeScreen(
                     }
                 }
 
+                item(key = "greeting") {
+                    Column(Modifier.animateItem()) {
+                        val hour = LocalTime.now().hour
+                        val greeting = stringResource(
+                            when {
+                                hour < 12 -> Res.string.home_greeting_morning
+                                hour < 17 -> Res.string.home_greeting_afternoon
+                                else -> Res.string.home_greeting_evening
+                            }
+                        )
+                        val displayName = state.activeChannel?.title?.takeIf { it.isNotBlank() }
+                        Text(
+                            text = if (displayName != null) "$greeting, $displayName" else greeting,
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.ExtraBold
+                        )
+                        Spacer(Modifier.height(12.dp))
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(CircleShape)
+                                .background(MaterialTheme.colorScheme.surfaceContainerHighest)
+                                .clickable(role = Role.Button, onClick = onOpenSearch)
+                                .padding(horizontal = 16.dp, vertical = 13.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Icon(
+                                imageVector = Icons.Filled.Search,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.size(20.dp)
+                            )
+                            Spacer(Modifier.width(10.dp))
+                            Text(
+                                text = stringResource(Res.string.home_search_hint),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                    }
+                }
+
                 val showWelcome = state.totalFiles == 0 && !state.rebuilding && state.favoriteFolders.isEmpty()
 
                 if (showWelcome) {
@@ -406,66 +459,54 @@ fun HomeScreen(
                 if (state.showRecentSection && state.recentFiles.isNotEmpty()) {
                     item(key = "recent") {
                         Column(Modifier.animateItem()) {
-                            SectionHeader(stringResource(Res.string.home_section_recent))
+                            SectionHeader(stringResource(Res.string.home_recent_activity))
                             Spacer(Modifier.height(8.dp))
 
-                            val recentState = rememberLazyListState()
-                            val recentKeyboard = rememberKeyboardCollection(recentState, horizontal = true)
-
-                            Column(Modifier.horizontalBleed(16.dp)) {
-                                LazyRow(
-                                    state = recentState,
-                                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                                    contentPadding = PaddingValues(horizontal = 16.dp),
-                                    modifier = Modifier
-                                        .horizontalFadingEdges(recentState, 24.dp)
-                                        .keyboardCollection(
-                                            recentKeyboard,
-                                            state.recentFiles.size,
-                                            label = stringResource(Res.string.home_section_recent)
-                                        )
-                                ) {
-                                    itemsIndexed(state.recentFiles, key = { _, it -> it.id }) { index, file ->
-                                        Column(
-                                            modifier = Modifier
-                                                .keyboardCollectionItem(recentKeyboard, index)
-                                                .width(112.dp)
-                                                .clip(MaterialTheme.shapes.large)
-                                                .background(MaterialTheme.colorScheme.surfaceContainer)
-                                                .clickable(role = Role.Button) {
-                                                    onOpenFile(
-                                                        file.id,
-                                                        PreviewSequence(
-                                                            sortField = FileSortField.DATE_ADDED,
-                                                            sortDirection = SortDirection.DESCENDING
-                                                        )
+                            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                state.recentFiles.take(4).forEach { file ->
+                                    Row(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .clip(MaterialTheme.shapes.large)
+                                            .background(MaterialTheme.colorScheme.surfaceContainer)
+                                            .clickable(role = Role.Button) {
+                                                onOpenFile(
+                                                    file.id,
+                                                    PreviewSequence(
+                                                        sortField = FileSortField.DATE_ADDED,
+                                                        sortDirection = SortDirection.DESCENDING
                                                     )
-                                                }
-                                                .padding(6.dp)
-                                        ) {
-                                            FileThumbnail(
-                                                file = file,
-                                                contentDescription = null,
-                                                modifier = Modifier
-                                                    .size(100.dp)
-                                                    .clip(MaterialTheme.shapes.medium)
-                                            )
-                                            Spacer(Modifier.height(6.dp))
+                                                )
+                                            }
+                                            .padding(8.dp),
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        FileThumbnail(
+                                            file = file,
+                                            contentDescription = file.name,
+                                            modifier = Modifier
+                                                .size(width = 76.dp, height = 54.dp)
+                                                .clip(MaterialTheme.shapes.medium)
+                                        )
+                                        Spacer(Modifier.width(12.dp))
+                                        Column(modifier = Modifier.weight(1f)) {
                                             Text(
                                                 text = file.name,
-                                                style = MaterialTheme.typography.bodySmall,
+                                                style = MaterialTheme.typography.bodyMedium,
+                                                fontWeight = FontWeight.Medium,
                                                 maxLines = 1,
-                                                overflow = TextOverflow.Ellipsis,
-                                                modifier = Modifier.padding(horizontal = 2.dp)
+                                                overflow = TextOverflow.Ellipsis
+                                            )
+                                            Text(
+                                                text = "${Formatters.bytes(file.sizeBytes)} · ${Formatters.date(file.addedAt)}",
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis
                                             )
                                         }
                                     }
                                 }
-
-                                HorizontalScrollbar(
-                                    recentState,
-                                    Modifier.padding(start = 16.dp, top = 6.dp, end = 16.dp)
-                                )
                             }
                         }
                     }

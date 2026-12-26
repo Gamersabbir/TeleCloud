@@ -2,6 +2,7 @@ package com.sabbirtop111.sabbircloud.presentation.home.components
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -16,7 +17,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CloudUpload
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -25,23 +25,27 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.sabbirtop111.sabbircloud.presentation.common.Formatters
 import com.sabbirtop111.sabbircloud.resources.Res
 import com.sabbirtop111.sabbircloud.resources.file_count
 import com.sabbirtop111.sabbircloud.resources.home_backup_now
-import com.sabbirtop111.sabbircloud.resources.home_cloudcore_title
 import com.sabbirtop111.sabbircloud.resources.home_pending_label
 import com.sabbirtop111.sabbircloud.resources.home_scanning
 import com.sabbirtop111.sabbircloud.resources.home_stat_backed_up
-import com.sabbirtop111.sabbircloud.resources.home_waiting_count
 import com.sabbirtop111.sabbircloud.resources.nav_files
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
+import kotlin.math.PI
+import kotlin.math.sin
 
 @Composable
 internal fun CloudCoreCard(
@@ -54,135 +58,140 @@ internal fun CloudCoreCard(
     modifier: Modifier = Modifier,
     showBackupAction: Boolean = true
 ) {
-    val primary = MaterialTheme.colorScheme.primary
-    val tertiary = MaterialTheme.colorScheme.tertiary
+    val scheme = MaterialTheme.colorScheme
 
     Box(
         modifier = modifier
             .fillMaxWidth()
             .clip(MaterialTheme.shapes.extraLarge)
-            .background(Brush.horizontalGradient(listOf(primary, tertiary)))
+            .background(
+                Brush.linearGradient(
+                    listOf(
+                        scheme.primaryContainer.copy(alpha = 0.55f),
+                        scheme.tertiaryContainer.copy(alpha = 0.4f),
+                        scheme.surfaceContainer
+                    )
+                )
+            )
+            .border(
+                width = 1.dp,
+                color = scheme.primary.copy(alpha = 0.18f),
+                shape = MaterialTheme.shapes.extraLarge
+            )
+            .padding(20.dp)
     ) {
-        Wave(
-            modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .fillMaxWidth()
-                .height(84.dp)
-        )
-
-        Column(modifier = Modifier.padding(20.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
+        Column {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                // Glass bubble with the real cloud size (mockup's "40.1 MB" bubble).
                 Box(
                     modifier = Modifier
-                        .size(36.dp)
+                        .size(118.dp)
                         .clip(CircleShape)
-                        .background(Color.White.copy(alpha = 0.18f)),
+                        .background(scheme.surface.copy(alpha = 0.65f))
+                        .border(
+                            width = 1.5.dp,
+                            color = scheme.primary.copy(alpha = 0.28f),
+                            shape = CircleShape
+                        ),
                     contentAlignment = Alignment.Center
                 ) {
-                    Icon(
-                        imageVector = Icons.Filled.CloudUpload,
-                        contentDescription = null,
-                        tint = Color.White,
-                        modifier = Modifier.size(19.dp)
-                    )
-                }
-                Spacer(Modifier.width(10.dp))
-                Text(
-                    text = stringResource(Res.string.home_cloudcore_title),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    color = Color.White
-                )
-
-                Spacer(Modifier.weight(1f))
-
-                if (pendingCount > 0) {
-                    Box(
-                        modifier = Modifier
-                            .clip(CircleShape)
-                            .background(Color.White.copy(alpha = 0.18f))
-                            .padding(horizontal = 10.dp, vertical = 5.dp)
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        modifier = Modifier.padding(horizontal = 10.dp)
                     ) {
                         Text(
-                            text = stringResource(Res.string.home_waiting_count, pendingCount),
-                            style = MaterialTheme.typography.labelMedium,
-                            fontWeight = FontWeight.Medium,
-                            color = Color.White
+                            text = Formatters.bytes(remoteBytes),
+                            style = MaterialTheme.typography.headlineSmall,
+                            fontWeight = FontWeight.ExtraBold,
+                            color = scheme.onSurface,
+                            maxLines = 1
+                        )
+                        Text(
+                            text = pluralStringResource(
+                                Res.plurals.file_count,
+                                totalFiles,
+                                totalFiles
+                            ),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = scheme.onSurfaceVariant,
+                            textAlign = TextAlign.Center,
+                            maxLines = 2
                         )
                     }
                 }
-            }
 
-            Spacer(Modifier.height(16.dp))
+                Spacer(Modifier.width(12.dp))
 
-            Text(
-                text = Formatters.bytes(remoteBytes),
-                style = MaterialTheme.typography.headlineLarge,
-                fontWeight = FontWeight.ExtraBold,
-                color = Color.White
-            )
-            Text(
-                text = pluralStringResource(Res.plurals.file_count, totalFiles, totalFiles),
-                style = MaterialTheme.typography.bodyMedium,
-                color = Color.White.copy(alpha = 0.85f)
-            )
-
-            Spacer(Modifier.height(16.dp))
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                CoreStat(
-                    modifier = Modifier.weight(1f),
-                    value = totalFiles.toString(),
-                    label = stringResource(Res.string.nav_files)
-                )
-                CoreStat(
-                    modifier = Modifier.weight(1f),
-                    value = backedUpCount.toString(),
-                    label = stringResource(Res.string.home_stat_backed_up)
-                )
-                CoreStat(
-                    modifier = Modifier.weight(1f),
-                    value = pendingCount.toString(),
-                    label = stringResource(Res.string.home_pending_label)
-                )
-            }
-
-            if (showBackupAction) {
-            Spacer(Modifier.height(16.dp))
-
-            Button(
-                onClick = onBackupNow,
-                enabled = !scanning,
-                modifier = Modifier.fillMaxWidth(),
-                shape = CircleShape,
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = Color.White,
-                    contentColor = primary,
-                    disabledContainerColor = Color.White.copy(alpha = 0.7f),
-                    disabledContentColor = primary.copy(alpha = 0.6f)
-                )
-            ) {
-                if (scanning) {
-                    CircularProgressIndicator(
-                        modifier = Modifier.size(16.dp),
-                        strokeWidth = 2.dp,
-                        color = primary
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(118.dp)
+                ) {
+                    WaveLines(
+                        primary = scheme.primary,
+                        tertiary = scheme.tertiary,
+                        modifier = Modifier.fillMaxWidth().height(118.dp)
                     )
-                    Spacer(Modifier.width(8.dp))
-                    Text(
-                        text = stringResource(Res.string.home_scanning),
-                        fontWeight = FontWeight.SemiBold
-                    )
-                } else {
-                    Text(
-                        text = stringResource(Res.string.home_backup_now),
-                        fontWeight = FontWeight.SemiBold
+                    Icon(
+                        imageVector = Icons.Filled.CloudUpload,
+                        contentDescription = null,
+                        tint = scheme.primary,
+                        modifier = Modifier
+                            .align(Alignment.TopEnd)
+                            .size(20.dp)
                     )
                 }
             }
+
+            Spacer(Modifier.height(18.dp))
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                if (showBackupAction) {
+                    Button(
+                        onClick = onBackupNow,
+                        enabled = !scanning,
+                        shape = CircleShape
+                    ) {
+                        if (scanning) {
+                            CircularProgressIndicator(
+                                modifier = Modifier.size(16.dp),
+                                strokeWidth = 2.dp
+                            )
+                            Spacer(Modifier.width(8.dp))
+                            Text(
+                                text = stringResource(Res.string.home_scanning),
+                                fontWeight = FontWeight.SemiBold
+                            )
+                        } else {
+                            Text(
+                                text = stringResource(Res.string.home_backup_now),
+                                fontWeight = FontWeight.SemiBold
+                            )
+                        }
+                    }
+                    Spacer(Modifier.weight(1f))
+                }
+
+                CoreStat(
+                    value = totalFiles.toString(),
+                    label = stringResource(Res.string.nav_files)
+                )
+                Spacer(Modifier.width(18.dp))
+                CoreStat(
+                    value = backedUpCount.toString(),
+                    label = stringResource(Res.string.home_stat_backed_up)
+                )
+                Spacer(Modifier.width(18.dp))
+                CoreStat(
+                    value = pendingCount.toString(),
+                    label = stringResource(Res.string.home_pending_label)
+                )
             }
         }
     }
@@ -195,28 +204,29 @@ private fun CoreStat(
     modifier: Modifier = Modifier
 ) {
     Column(
-        modifier = modifier
-            .clip(MaterialTheme.shapes.large)
-            .background(Color.White.copy(alpha = 0.16f))
-            .padding(vertical = 10.dp),
+        modifier = modifier,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Text(
             text = value,
             style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.Bold,
-            color = Color.White
+            fontWeight = FontWeight.ExtraBold,
+            color = MaterialTheme.colorScheme.onSurface
         )
         Text(
             text = label,
             style = MaterialTheme.typography.labelSmall,
-            color = Color.White.copy(alpha = 0.85f)
+            color = MaterialTheme.colorScheme.onSurfaceVariant
         )
     }
 }
 
 @Composable
-private fun Wave(modifier: Modifier = Modifier) {
+private fun WaveLines(
+    primary: Color,
+    tertiary: Color,
+    modifier: Modifier = Modifier
+) {
     Canvas(modifier = modifier) {
         val width = size.width
         val height = size.height
@@ -224,24 +234,36 @@ private fun Wave(modifier: Modifier = Modifier) {
         fun wavePath(amplitude: Float, phase: Float, baseY: Float): Path = Path().apply {
             moveTo(0f, baseY)
             var x = 0f
-            val step = width / 24f
+            val step = width / 32f
             while (x <= width) {
-                val y = baseY + kotlin.math.sin(x / width * 6.28318f + phase) * amplitude
+                val u = x / width
+                val taper = sin(u * PI.toFloat()).coerceAtLeast(0.15f)
+                val y = baseY + sin(u * (2 * PI).toFloat() + phase) * amplitude * taper
                 lineTo(x, y)
                 x += step
             }
-            lineTo(width, height)
-            lineTo(0f, height)
-            close()
         }
 
         drawPath(
-            path = wavePath(height * 0.22f, 0.6f, height * 0.45f),
-            color = Color.White.copy(alpha = 0.10f)
+            path = wavePath(height * 0.2f, 0.4f, height * 0.42f),
+            color = primary.copy(alpha = 0.75f),
+            style = Stroke(width = 3.dp.toPx(), cap = StrokeCap.Round)
         )
         drawPath(
-            path = wavePath(height * 0.18f, 2.4f, height * 0.62f),
-            color = Color.White.copy(alpha = 0.14f)
+            path = wavePath(height * 0.16f, 2.1f, height * 0.66f),
+            color = tertiary.copy(alpha = 0.7f),
+            style = Stroke(width = 3.dp.toPx(), cap = StrokeCap.Round)
+        )
+        drawCircle(
+            color = primary.copy(alpha = 0.9f),
+            radius = 4.dp.toPx(),
+            center = androidx.compose.ui.geometry.Offset(width * 0.72f, height * 0.3f)
+        )
+        drawRoundRect(
+            color = primary.copy(alpha = 0.9f),
+            topLeft = androidx.compose.ui.geometry.Offset(width * 0.62f, height * 0.62f),
+            size = androidx.compose.ui.geometry.Size(14.dp.toPx(), 14.dp.toPx()),
+            cornerRadius = CornerRadius(4.dp.toPx(), 4.dp.toPx())
         )
     }
 }
