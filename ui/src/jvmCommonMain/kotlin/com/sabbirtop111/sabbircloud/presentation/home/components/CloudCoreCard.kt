@@ -28,9 +28,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.role
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.sabbirtop111.sabbircloud.presentation.common.Formatters
@@ -159,9 +156,7 @@ internal fun CloudCoreCard(
             Button(
                 onClick = onBackupNow,
                 enabled = !scanning,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .semantics { role(Role.Button) },
+                modifier = Modifier.fillMaxWidth(),
                 shape = CircleShape,
                 colors = ButtonDefaults.buttonColors(
                     containerColor = Color.White,

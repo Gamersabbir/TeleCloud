@@ -158,7 +158,7 @@ fun SettingsScreen(
                                             }
                                         )
                                         .clickable(role = Role.Button) {
-                                            viewModel.update { copy(theme = theme) }
+                                            viewModel.update { prefs -> prefs.copy(theme = theme) }
                                         }
                                         .padding(vertical = 10.dp),
                                     contentAlignment = Alignment.Center
