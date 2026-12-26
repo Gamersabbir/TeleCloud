@@ -3,6 +3,7 @@ package com.sabbirtop111.sabbircloud.presentation
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.sabbirtop111.sabbircloud.core.common.AppResult
+import com.sabbirtop111.sabbircloud.core.common.SafeLog
 import com.sabbirtop111.sabbircloud.core.security.AppLockManager
 import com.sabbirtop111.sabbircloud.core.telegram.TelegramAuthState
 import com.sabbirtop111.sabbircloud.core.transfer.DamagedUploads
@@ -17,6 +18,7 @@ import com.sabbirtop111.sabbircloud.domain.repository.ChannelRepository
 import com.sabbirtop111.sabbircloud.domain.repository.SettingsRepository
 import com.sabbirtop111.sabbircloud.domain.repository.SyncRepository
 import com.sabbirtop111.sabbircloud.domain.repository.TelegramAuthRepository
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
@@ -29,6 +31,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filter
@@ -107,14 +110,24 @@ class AppViewModel(
             compactLayout = prefs.layoutDensity == LayoutDensity.COMPACT,
             locked = locked
         )
+    }.catch { error ->
+        if (error is CancellationException) throw error
+        SafeLog.e(TAG, "UI state flow failed", error)
+        emit(AppUiState())
     }.stateIn(viewModelScope, SharingStarted.Eagerly, AppUiState())
 
     init {
         viewModelScope.launch {
-            appLockManager.onAppStarted()
-            backupRepository.refreshActiveSessions()
-            val started = telegramAuthRepository.startFromStoredCredentials()
-            if (started is AppResult.Failure) _sessionBroken.value = true
+            try {
+                appLockManager.onAppStarted()
+                backupRepository.refreshActiveSessions()
+                val started = telegramAuthRepository.startFromStoredCredentials()
+                if (started is AppResult.Failure) _sessionBroken.value = true
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Throwable) {
+                SafeLog.e(TAG, "Session start failed", e)
+            }
         }
 
         checkForUpdate()
@@ -124,10 +137,18 @@ class AppViewModel(
                 _forcedUpdate.value = release
                 _pendingUpdate.value = release
             }
+            .catch { error ->
+                if (error is CancellationException) throw error
+                SafeLog.e(TAG, "Update notices failed", error)
+            }
             .launchIn(viewModelScope)
 
         telegramAuthRepository.sessionRevoked
             .onEach { if (uiState.value.onboardingComplete) _sessionRevoked.value = true }
+            .catch { error ->
+                if (error is CancellationException) throw error
+                SafeLog.e(TAG, "Session revoked observation failed", error)
+            }
             .launchIn(viewModelScope)
 
         combine(telegramAuthRepository.authState, uiState) { auth, ui ->
@@ -135,6 +156,10 @@ class AppViewModel(
         }
             .filter { it }
             .onEach { _sessionRevoked.value = true }
+            .catch { error ->
+                if (error is CancellationException) throw error
+                SafeLog.e(TAG, "Auth observation failed", error)
+            }
             .launchIn(viewModelScope)
 
         combine(
@@ -143,25 +168,49 @@ class AppViewModel(
         ) { ready, onboarded -> ready && onboarded }
             .distinctUntilChanged()
             .onEach { ready ->
-                if (!ready) {
-                    driveReady = false
-                    stopFollowing()
+                try {
+                    if (!ready) {
+                        driveReady = false
+                        stopFollowing()
+                    }
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Throwable) {
+                    SafeLog.e(TAG, "Drive readiness reset failed", e)
                 }
             }
             .filter { it }
             .onEach {
-                channelRepository.refreshKnown()
+                try {
+                    channelRepository.refreshKnown()
 
-                if (channelRepository.activeDriveMissing()) {
-                    _driveMissing.tryEmit(Unit)
-                    return@onEach
+                    if (channelRepository.activeDriveMissing()) {
+                        _driveMissing.tryEmit(Unit)
+                        return@onEach
+                    }
+
+                    driveReady = true
+                    syncRepository.syncOnStart()
+                    catchUpBackup()
+                    viewModelScope.launch {
+                        try {
+                            syncRepository.catchUpWithRemote()
+                        } catch (e: CancellationException) {
+                            throw e
+                        } catch (e: Throwable) {
+                            SafeLog.e(TAG, "Remote catch-up failed", e)
+                        }
+                    }
+                    startFollowing()
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Throwable) {
+                    SafeLog.e(TAG, "Drive start sync failed", e)
                 }
-
-                driveReady = true
-                syncRepository.syncOnStart()
-                catchUpBackup()
-                viewModelScope.launch { syncRepository.catchUpWithRemote() }
-                startFollowing()
+            }
+            .catch { error ->
+                if (error is CancellationException) throw error
+                SafeLog.e(TAG, "Drive observation failed", error)
             }
             .launchIn(viewModelScope)
     }
@@ -179,16 +228,40 @@ class AppViewModel(
     }
 
     fun onAppStarted() {
-        viewModelScope.launch { appLockManager.onAppStarted() }
+        viewModelScope.launch {
+            try {
+                appLockManager.onAppStarted()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Throwable) {
+                SafeLog.e(TAG, "App start (lock) failed", e)
+            }
+        }
         if (driveReady) {
-            viewModelScope.launch { syncRepository.catchUpWithRemote() }
+            viewModelScope.launch {
+                try {
+                    syncRepository.catchUpWithRemote()
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Throwable) {
+                    SafeLog.e(TAG, "App start catch-up failed", e)
+                }
+            }
             startFollowing()
         }
     }
 
     private fun startFollowing() {
         if (following?.isActive == true) return
-        following = viewModelScope.launch { syncRepository.followRemoteChanges() }
+        following = viewModelScope.launch {
+            try {
+                syncRepository.followRemoteChanges()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Throwable) {
+                SafeLog.e(TAG, "Following remote changes failed", e)
+            }
+        }
     }
 
     private fun stopFollowing() {
@@ -206,6 +279,7 @@ class AppViewModel(
      */
     fun checkForUpdate(force: Boolean = false) {
         viewModelScope.launch {
+          try {
             val prefs = settingsRepository.preferences.first()
             if (!prefs.onboardingComplete) return@launch
             if (!force && updateCheckedThisSession) return@launch
@@ -220,6 +294,11 @@ class AppViewModel(
             _forcedUpdate.value = release
             if (release?.version == prefs.skippedUpdateVersion) return@launch
             _pendingUpdate.value = release
+          } catch (e: CancellationException) {
+            throw e
+          } catch (e: Throwable) {
+            SafeLog.e(TAG, "Startup update check failed", e)
+          }
         }
     }
 
@@ -279,5 +358,6 @@ class AppViewModel(
         const val UPDATE_CHECK_INTERVAL_MS = 60L * 60 * 1000
         const val SWITCH_INDICATOR_DELAY_MS = 300L
         const val SWITCH_TIMEOUT_MS = 10_000L
+        const val TAG = "AppViewModel"
     }
 }

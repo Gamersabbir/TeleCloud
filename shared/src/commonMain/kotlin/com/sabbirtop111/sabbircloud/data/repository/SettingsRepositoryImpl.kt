@@ -12,7 +12,9 @@ import com.sabbirtop111.sabbircloud.domain.model.FileSortField
 import com.sabbirtop111.sabbircloud.domain.model.ThemeColor
 import com.sabbirtop111.sabbircloud.domain.model.UserPreferences
 import com.sabbirtop111.sabbircloud.domain.repository.SettingsRepository
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 
@@ -21,7 +23,14 @@ class SettingsRepositoryImpl(
     private val credentialCipher: CredentialCipher
 ) : SettingsRepository {
 
-    override val preferences: Flow<UserPreferences> = dataStore.data.map { it.toUserPreferences() }
+    override val preferences: Flow<UserPreferences> = dataStore.data
+        .map { it.toUserPreferences() }
+        .catch { error ->
+            // A corrupted settings file must never crash startup: fall back to
+            // defaults so the app stays usable instead of looping on the splash.
+            if (error is CancellationException) throw error
+            emit(UserPreferences())
+        }
 
     override suspend fun update(transform: (UserPreferences) -> UserPreferences) {
         dataStore.edit { mutable ->
