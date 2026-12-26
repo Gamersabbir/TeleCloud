@@ -11,6 +11,7 @@ import com.sabbirtop111.sabbircloud.core.logging.DebugLogRecorder
 import com.sabbirtop111.sabbircloud.core.proxy.ProxyFailover
 import com.sabbirtop111.sabbircloud.core.telegram.ForegroundReconnector
 import com.sabbirtop111.sabbircloud.core.telegram.TelegramClient
+import com.sabbirtop111.sabbircloud.core.telegram.TelegramConnectionState
 import com.sabbirtop111.sabbircloud.core.publish.PublishScheduler
 import com.sabbirtop111.sabbircloud.core.transfer.MaintenanceScheduler
 import com.sabbirtop111.sabbircloud.core.transfer.MediaStoreWatcher
@@ -77,11 +78,13 @@ class SabbirCloudApplication : Application(), SingletonImageLoader.Factory {
         // captured to a file and can be shown on the next launch.
         installCrashLogging()
 
-        startKoin {
-            androidContext(this@SabbirCloudApplication)
-            workManagerFactory()
-            modules(appModules)
-        }
+        runCatching {
+            startKoin {
+                androidContext(this@SabbirCloudApplication)
+                workManagerFactory()
+                modules(appModules)
+            }
+        }.onFailure { SafeLog.w(TAG, "Koin failed to start", it) }
 
         runCatching { appNotifications.createChannels() }
             .onFailure { SafeLog.w(TAG, "Notification channels failed", it) }
@@ -90,13 +93,19 @@ class SabbirCloudApplication : Application(), SingletonImageLoader.Factory {
         runCatching { proxyFailover.start(applicationScope) }
             .onFailure { SafeLog.w(TAG, "Proxy failover failed to start", it) }
 
-        // Resolving telegramClient here must never abort startup (for example
-        // if the TDLib native library fails to load on this device).
+        // The Telegram client is resolved lazily inside runCatching on every
+        // callback: eagerly touching it here must never abort startup.
         runCatching {
             ForegroundReconnector(
                 scope = applicationScope,
-                connectionState = { telegramClient.connectionState.value },
-                reconnect = telegramClient::reconnect
+                connectionState = {
+                    runCatching { telegramClient.connectionState.value }
+                        .getOrDefault(TelegramConnectionState.CONNECTING)
+                },
+                reconnect = {
+                    runCatching { telegramClient.reconnect() }
+                        .onFailure { SafeLog.w(TAG, "Foreground reconnect failed", it) }
+                }
             ).register(this)
         }.onFailure { SafeLog.w(TAG, "Foreground reconnector failed to start", it) }
 

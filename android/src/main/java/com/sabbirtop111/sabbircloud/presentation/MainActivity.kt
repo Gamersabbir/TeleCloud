@@ -218,12 +218,16 @@ class MainActivity : FragmentActivity() {
      * the process died. Show it once (with a Copy button) so field crashes can
      * be reported exactly instead of being guessed at, then delete the file.
      */
-    private fun showPendingCrashReport() {
+    private fun showPendingCrashReport(): Boolean {
         val crashFile = File(filesDir, LAST_CRASH_FILE)
         val report = runCatching {
             if (crashFile.exists()) crashFile.readText().takeIf { it.isNotBlank() } else null
-        }.getOrNull() ?: return
-        runCatching { crashFile.delete() }
+        }.getOrNull() ?: return false
+
+        // Dismiss the splash so the dialog is visible. The caller skips the
+        // normal UI for this launch (it would crash again before the report
+        // could be read), and the file is deleted only once actually shown.
+        splashReady = true
 
         val dialog = AlertDialog.Builder(this)
             .setTitle("Previous launch crashed")
@@ -237,14 +241,17 @@ class MainActivity : FragmentActivity() {
             }
             .setNegativeButton("Close", null)
             .create()
+        dialog.setOnShowListener { runCatching { crashFile.delete() } }
+        dialog.setOnDismissListener { runCatching { finish() } }
         window.decorView.post { runCatching { dialog.show() } }
+        return true
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         val splashScreen = installSplashScreen()
         super.onCreate(savedInstanceState)
-        showPendingCrashReport()
         splashScreen.setKeepOnScreenCondition { !splashReady }
+        if (showPendingCrashReport()) return
         lifecycleScope.launch {
             delay(5_000L)
             splashReady = true
@@ -262,7 +269,8 @@ class MainActivity : FragmentActivity() {
             intent?.removeExtra(AppNotifications.EXTRA_CHAT_ID)
         }
 
-        handleIntent(intent)
+        runCatching { handleIntent(intent) }
+            .onFailure { SafeLog.w(TAG, "Launch intent handling failed", it) }
 
         setContent {
             ProvideTvFocus {
