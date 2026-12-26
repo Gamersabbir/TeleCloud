@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -55,7 +54,8 @@ internal fun CloudCoreCard(
     pendingCount: Int,
     scanning: Boolean,
     onBackupNow: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    showBackupAction: Boolean = true
 ) {
     val primary = MaterialTheme.colorScheme.primary
     val tertiary = MaterialTheme.colorScheme.tertiary
@@ -250,7 +250,3 @@ private fun Wave(modifier: Modifier = Modifier) {
         )
     }
 }
-
-// Keep Offset import referenced for future wave anchors.
-@Suppress("unused")
-private val waveAnchor = Offset.Zero

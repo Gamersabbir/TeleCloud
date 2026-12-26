@@ -61,7 +61,7 @@ internal fun SmartStoriesRow(
             contentPadding = PaddingValues(horizontal = 16.dp),
             modifier = Modifier.fillMaxWidth()
         ) {
-            items(albums.take(8), key = { "story-${it.folderId}-${it.name}" }) { album ->
+            itemsIndexed(albums.take(8), key = { index, _ -> "story-$index" }) { _, album ->
                 val albumName = when {
                     album.favorites -> stringResource(Res.string.collection_favorites_title)
                     else -> album.name ?: stringResource(Res.string.album_not_in_folder)

@@ -84,6 +84,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.paging.LoadState
 import androidx.paging.compose.collectAsLazyPagingItems
 import com.sabbirtop111.sabbircloud.domain.model.DriveFolder
+import com.sabbirtop111.sabbircloud.domain.model.FileCategory
 import com.sabbirtop111.sabbircloud.domain.model.ViewMode
 import com.sabbirtop111.sabbircloud.presentation.common.AppBackHandler
 import com.sabbirtop111.sabbircloud.presentation.common.CollectSnackbarMessages
@@ -227,9 +228,12 @@ fun FilesScreen(
     onEditNote: (String, String) -> Unit,
     onBack: (() -> Unit)?,
     onReplaceFolder: (String) -> Unit,
+    onOpenCategory: (FileCategory) -> Unit,
     viewModel: FilesViewModel = koinViewModel()
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val storageByCategory by viewModel.storageByCategory.collectAsStateWithLifecycle()
+    val transferProgress by viewModel.transferProgress.collectAsStateWithLifecycle()
     val renameTarget by viewModel.renameTarget.collectAsStateWithLifecycle()
     val files = viewModel.pagedFiles.collectAsLazyPagingItems()
     val infoTarget by viewModel.infoTarget.collectAsStateWithLifecycle()
@@ -707,7 +711,6 @@ fun FilesScreen(
                                                         } else {
                                                             viewModel.selectAll()
                                                         }
-                                          }
                                                     }
                                                 ) {
                                                     Icon(
@@ -889,6 +892,9 @@ fun FilesScreen(
                                     onOpenFile = onOpenFile,
                                     onRequestTrash = { confirmTrash = true },
                                     onBack = onBack,
+                                    storageByCategory = storageByCategory,
+                                    transferProgress = transferProgress,
+                                    onOpenCategory = onOpenCategory,
                                     viewModel = viewModel
                                 )
 
@@ -1228,12 +1234,6 @@ fun FilesScreen(
 }
 
 private const val FAB_SCROLL_THRESHOLD = 6f
-
-private const val FOCUS_PAGE_LIMIT = 15
-private const val FOCUS_WINDOW = 60
-private const val FOCUS_PAGE_WAIT_MS = 5_000L
-private const val FOCUS_HIGHLIGHT_MS = 1_800L
- 6f
 
 private const val FOCUS_PAGE_LIMIT = 15
 private const val FOCUS_WINDOW = 60
