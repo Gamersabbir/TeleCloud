@@ -46,6 +46,7 @@ import com.sabbirtop111.sabbircloud.presentation.components.DamagedUploadsDialog
 import com.sabbirtop111.sabbircloud.presentation.components.UpdateDialog
 import com.sabbirtop111.sabbircloud.presentation.platform.LocalAppVersion
 import com.sabbirtop111.sabbircloud.presentation.platform.LocalUrlOpener
+import com.sabbirtop111.sabbircloud.presentation.platform.LocalAppUpdater
 import com.sabbirtop111.sabbircloud.presentation.theme.SabbirCloudTheme
 import com.sabbirtop111.sabbircloud.presentation.theme.systemDarkTheme
 import org.koin.compose.viewmodel.koinViewModel
@@ -99,6 +100,8 @@ fun SabbirCloudApp(
     var downloadState by remember {
         mutableStateOf<UpdateDownloadUiState>(UpdateDownloadUiState.Idle)
     }
+    var pendingUpdateProgress by remember { mutableStateOf<Float?>(null) }
+    val appUpdater = LocalAppUpdater.current
     var downloadedApk by remember { mutableStateOf<File?>(null) }
     val downloadScope = rememberCoroutineScope()
     val startForcedDownload: () -> Unit = {
@@ -196,7 +199,11 @@ fun SabbirCloudApp(
                         currentVersion = LocalAppVersion.current,
                         onUpdate = { urlOpener.open(forcedRelease.pageUrl) },
                         downloadState = downloadState,
-                        onStartDownload = if (apkInstaller != null) startForcedDownload else null,
+                        onStartDownload = if (apkInstaller != null && forcedRelease.apkUrl != null) {
+                            startForcedDownload
+                        } else {
+                            null
+                        },
                         onInstallDownloaded = { downloadedApk?.let { apkInstaller?.invoke(it) } }
                     )
 
@@ -236,10 +243,38 @@ fun SabbirCloudApp(
                     onOpenUrl = urlOpener::open,
                     release = release,
                     onDownload = {
-                        viewModel.dismissUpdate()
-                        urlOpener.open(release.pageUrl)
+                        val apkUrl = release.apkUrl
+                        if (apkUrl != null) {
+                            pendingUpdateProgress = -1f
+                            appUpdater.download(
+                                apkUrl = apkUrl,
+                                onProgress = { pendingUpdateProgress = it },
+                                onComplete = {
+                                    pendingUpdateProgress = null
+                                    viewModel.dismissUpdate()
+                                },
+                                onError = {
+                                    pendingUpdateProgress = null
+                                    urlOpener.open(release.pageUrl)
+                                }
+                            )
+                        } else {
+                            viewModel.dismissUpdate()
+                            urlOpener.open(release.pageUrl)
+                        }
                     },
-                    onDismiss = viewModel::dismissUpdate
+                    progress = pendingUpdateProgress,
+                    onCancelDownload = {
+                        appUpdater.cancel()
+                        pendingUpdateProgress = null
+                    },
+                    onDismiss = {
+                        if (pendingUpdateProgress != null) {
+                            appUpdater.cancel()
+                            pendingUpdateProgress = null
+                        }
+                        viewModel.dismissUpdate()
+                    }
                 )
             }
         }

@@ -124,7 +124,10 @@ class SettingsRepositoryImpl(
             lastBackgroundCheckAt = this[PreferenceKeys.LAST_BACKGROUND_CHECK_AT]
                 ?: defaults.lastBackgroundCheckAt,
             recentSearches = this[PreferenceKeys.RECENT_SEARCHES]
-                ?.split("\n")?.filter(String::isNotBlank)
+                ?.let { stored ->
+                    runCatching { stored.split("\n").filter(String::isNotBlank) }
+                        .getOrDefault(defaults.recentSearches)
+                }
                 ?: defaults.recentSearches,
             encryptThumbnails = this[PreferenceKeys.ENCRYPT_THUMBNAILS]
                 ?: defaults.encryptThumbnails,
