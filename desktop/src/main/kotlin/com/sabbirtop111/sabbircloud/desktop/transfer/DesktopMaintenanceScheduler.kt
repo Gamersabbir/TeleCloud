@@ -166,6 +166,8 @@ class DesktopMaintenanceScheduler(
         backupRepository.startBackup(trigger)
     }
 
+    override fun setBackgroundWatch(enabled: Boolean) = Unit
+
     private companion object {
         const val SWEEP_INTERVAL_MINUTES = 60
         const val INSTANT_DELAY_SECONDS = 30

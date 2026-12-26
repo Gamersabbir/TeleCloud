@@ -23,7 +23,9 @@ import com.sabbirtop111.sabbircloud.domain.repository.TrashRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import org.koin.android.ext.android.inject
 import org.koin.android.ext.koin.androidContext
@@ -91,6 +93,17 @@ class SabbirCloudApplication : Application(), SingletonImageLoader.Factory {
 
         runCatching { debugLogController.start(applicationScope, alwaysVerbose = BuildConfig.DEBUG) }
             .onFailure { SafeLog.w(TAG, "Debug log failed to start", it) }
+
+        applicationScope.launch {
+            runCatching {
+                settingsRepository.preferences
+                    .map {
+                        it.autoBackupEnabled && it.instantBackupEnabled && it.keepBackgroundWatch
+                    }
+                    .distinctUntilChanged()
+                    .collect { maintenanceScheduler.setBackgroundWatch(it) }
+            }.onFailure { SafeLog.w(TAG, "Background watch sync failed", it) }
+        }
 
         applicationScope.launch {
             // Each recovery step is isolated: one failing must never crash every cold start.

@@ -119,6 +119,10 @@ class SettingsRepositoryImpl(
                 ?: defaults.quietEndMinutes,
             backupFolderFilters = this[PreferenceKeys.BACKUP_FOLDER_FILTERS]
                 ?: defaults.backupFolderFilters,
+            keepBackgroundWatch = this[PreferenceKeys.KEEP_BACKGROUND_WATCH]
+                ?: defaults.keepBackgroundWatch,
+            lastBackgroundCheckAt = this[PreferenceKeys.LAST_BACKGROUND_CHECK_AT]
+                ?: defaults.lastBackgroundCheckAt,
             encryptThumbnails = this[PreferenceKeys.ENCRYPT_THUMBNAILS]
                 ?: defaults.encryptThumbnails,
             folderOwnershipRepaired = this[PreferenceKeys.FOLDER_OWNERSHIP_REPAIRED]
@@ -249,6 +253,8 @@ class SettingsRepositoryImpl(
         this[PreferenceKeys.QUIET_START_MINUTES] = prefs.quietStartMinutes
         this[PreferenceKeys.QUIET_END_MINUTES] = prefs.quietEndMinutes
         this[PreferenceKeys.BACKUP_FOLDER_FILTERS] = prefs.backupFolderFilters
+        this[PreferenceKeys.KEEP_BACKGROUND_WATCH] = prefs.keepBackgroundWatch
+        this[PreferenceKeys.LAST_BACKGROUND_CHECK_AT] = prefs.lastBackgroundCheckAt
         this[PreferenceKeys.ENCRYPT_THUMBNAILS] = prefs.encryptThumbnails
         this[PreferenceKeys.KEY_BACKUP_CREATED] = prefs.keyBackupCreated
         this[PreferenceKeys.FOLDER_OWNERSHIP_REPAIRED] = prefs.folderOwnershipRepaired

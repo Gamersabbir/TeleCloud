@@ -12,4 +12,6 @@ interface MaintenanceScheduler {
         instantBackup: Boolean = false,
         updateChecks: Boolean = true
     )
+
+    fun setBackgroundWatch(enabled: Boolean)
 }

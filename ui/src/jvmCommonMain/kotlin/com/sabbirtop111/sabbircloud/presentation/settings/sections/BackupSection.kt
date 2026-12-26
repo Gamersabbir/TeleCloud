@@ -16,7 +16,11 @@ import androidx.compose.material.icons.filled.DeleteSweep
 import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.PowerSettingsNew
 import androidx.compose.material.icons.filled.Schedule
+import androidx.compose.material.icons.filled.WatchLater
 import androidx.compose.material.icons.filled.Wifi
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -77,6 +81,9 @@ import com.sabbirtop111.sabbircloud.resources.settings_quiet_end
 import com.sabbirtop111.sabbircloud.resources.settings_quiet_start
 import com.sabbirtop111.sabbircloud.resources.settings_quiet_hours_summary
 import com.sabbirtop111.sabbircloud.resources.settings_quiet_hours
+import com.sabbirtop111.sabbircloud.resources.settings_keep_background_watch
+import com.sabbirtop111.sabbircloud.resources.settings_keep_background_watch_summary
+import com.sabbirtop111.sabbircloud.resources.settings_last_background_check
 import com.sabbirtop111.sabbircloud.resources.settings_remove_backup_folder
 import com.sabbirtop111.sabbircloud.resources.settings_skip_files_larger_than
 import com.sabbirtop111.sabbircloud.resources.settings_start_with_computer
@@ -252,6 +259,15 @@ internal fun BackupSection(
         )
     }
 
+    val lastBackgroundCheckLabel = remember(prefs.lastBackgroundCheckAt) {
+        if (prefs.lastBackgroundCheckAt > 0) {
+            SimpleDateFormat("MMM d, h:mm a", Locale.getDefault())
+                .format(Date(prefs.lastBackgroundCheckAt))
+        } else {
+            null
+        }
+    }
+
     SettingsGroup(stringResource(Res.string.settings_group_schedule)) {
         add {
             SettingsSwitchRow(
@@ -284,6 +300,36 @@ internal fun BackupSection(
                 checked = prefs.instantBackupEnabled,
                 onChange = { value ->
                     viewModel.update { it.copy(instantBackupEnabled = value) }
+                }
+            )
+        }
+
+        add(
+            visible = prefs.autoBackupEnabled &&
+                prefs.instantBackupEnabled &&
+                capabilities.supportsBackupConditions
+        ) {
+            val watchSummary = stringResource(Res.string.settings_keep_background_watch_summary)
+            val lastCheckText = if (lastBackgroundCheckLabel != null) {
+                stringResource(
+                    Res.string.settings_last_background_check,
+                    lastBackgroundCheckLabel
+                )
+            } else {
+                null
+            }
+
+            SettingsSwitchRow(
+                icon = Icons.Filled.WatchLater,
+                title = stringResource(Res.string.settings_keep_background_watch),
+                subtitle = if (lastCheckText == null) {
+                    watchSummary
+                } else {
+                    watchSummary + "\n" + lastCheckText
+                },
+                checked = prefs.keepBackgroundWatch,
+                onChange = { value ->
+                    viewModel.update { it.copy(keepBackgroundWatch = value) }
                 }
             )
         }

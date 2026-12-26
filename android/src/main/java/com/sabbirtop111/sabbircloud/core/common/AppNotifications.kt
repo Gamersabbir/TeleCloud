@@ -243,6 +243,16 @@ class AppNotifications(
 
         manager.createNotificationChannel(
             NotificationChannel(
+                CHANNEL_BACKUP_WATCH,
+                context.getString(R.string.notification_channel_watch),
+                NotificationManager.IMPORTANCE_LOW
+            ).apply {
+                description = context.getString(R.string.notification_channel_watch_desc)
+            }
+        )
+
+        manager.createNotificationChannel(
+            NotificationChannel(
                 CHANNEL_FAILURES,
                 context.getString(R.string.notification_channel_failures),
                 NotificationManager.IMPORTANCE_DEFAULT
@@ -278,6 +288,7 @@ class AppNotifications(
         const val CHANNEL_FAILURES = "failures"
         const val CHANNEL_UPDATES = "updates"
         const val CHANNEL_STREAMING = "streaming"
+        const val CHANNEL_BACKUP_WATCH = "backup_watch"
         const val NOTIFICATION_ID_TRANSFER_QUEUE = 1001
         const val NOTIFICATION_ID_BACKUP = 1002
         const val NOTIFICATION_ID_FAILURE = 1003
@@ -288,5 +299,6 @@ class AppNotifications(
         const val NOTIFICATION_ID_DRIVE_PROGRESS = 1008
         const val NOTIFICATION_ID_BACKUP_ISSUE = 1009
         const val NOTIFICATION_ID_BACKUP_PAUSED = 1010
+        const val NOTIFICATION_ID_WATCH = 1011
     }
 }
