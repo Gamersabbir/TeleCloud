@@ -41,10 +41,7 @@ jobs:
       - name: Run tests
         run: |
           c=0; ./gradlew :ui:desktopTest > /tmp/t.txt 2>&1 || c=$?
-          echo "::error::END exit=$c"
-          head -20 ui/build/generated/compose/resourceGenerator/kotlin/commonMainResourceAccessors/com/sabbirtop111/sabbircloud/resources/String0.commonMain.kt 2>/dev/null | while IFS= read -r l; do echo "::error::S0 $l"; done || true
-          echo "::error::CVR values newk=$(strings ui/build/generated/compose/resourceGenerator/preparedResources/commonMain/composeResources/values/strings.commonMain.cvr 2>/dev/null | grep -c keep_background) oldk=$(strings ui/build/generated/compose/resourceGenerator/preparedResources/commonMain/composeResources/values/strings.commonMain.cvr 2>/dev/null | grep -c settings_quiet_hours)"
-          echo "::error::ALLKT=$(grep -rl settings_quiet_hours ui/build --include='*.kt' 2>/dev/null | head -3)"
+          echo "::error::INFO genkt_quiet=$(grep -r settings_quiet_hours ui/build/generated/compose/resourceGenerator/kotlin/ 2>/dev/null | wc -l) genkt_new=$(grep -r settings_keep_background_watch ui/build/generated/compose/resourceGenerator/kotlin/ 2>/dev/null | wc -l) cvr_quiet=$(strings ui/build/generated/compose/resourceGenerator/preparedResources/commonMain/composeResources/values/strings.commonMain.cvr 2>/dev/null | grep -c settings_quiet_hours) cvr_new=$(strings ui/build/generated/compose/resourceGenerator/preparedResources/commonMain/composeResources/values/strings.commonMain.cvr 2>/dev/null | grep -c keep_background) prepdirs=$(ls ui/build/generated/compose/resourceGenerator/preparedResources/ 2>/dev/null | tr '\n' ',') accdirs=$(ls ui/build/generated/compose/resourceGenerator/kotlin/ 2>/dev/null | tr '\n' ',')"
           exit $c
 
       - uses: actions/upload-artifact@v7
