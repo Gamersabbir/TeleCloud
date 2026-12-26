@@ -212,7 +212,7 @@ fun ProvidePlatformActions(content: @Composable () -> Unit) {
 
     val appIcon: @Composable (Modifier) -> Unit = { modifier ->
         AsyncImage(
-            model = R.mipmap.ic_launcher,
+            model = R.mipmap.ic_launcher_plasma,
             contentDescription = null,
             modifier = modifier
         )
@@ -224,6 +224,7 @@ fun ProvidePlatformActions(content: @Composable () -> Unit) {
 
     CompositionLocalProvider(
         LocalAppIcon provides appIcon,
+        LocalAppUpdater provides remember { AndroidAppUpdater(context) },
         LocalStandardFolders provides standardFolders,
         LocalUrlOpener provides urlOpener,
         LocalTelegramLinkOpener provides telegramLinkOpener,

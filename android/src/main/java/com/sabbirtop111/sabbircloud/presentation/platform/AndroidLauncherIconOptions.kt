@@ -39,5 +39,14 @@ object AndroidLauncherIconOptions : LauncherIconOptions {
             LauncherIcon.AURORA -> R.mipmap.ic_launcher_aurora
             LauncherIcon.GOLD -> R.mipmap.ic_launcher_gold
             LauncherIcon.MONET -> R.mipmap.ic_launcher_monet
+            LauncherIcon.ORIGINAL -> R.mipmap.ic_launcher_original
+            LauncherIcon.GOLDEN -> R.mipmap.ic_launcher_golden
+            LauncherIcon.CYBERPUNK -> R.mipmap.ic_launcher_cyberpunk
+            LauncherIcon.FROST -> R.mipmap.ic_launcher_frost
+            LauncherIcon.COSMIC -> R.mipmap.ic_launcher_cosmic
+            LauncherIcon.CHROME -> R.mipmap.ic_launcher_chrome
+            LauncherIcon.VERDANT -> R.mipmap.ic_launcher_verdant
+            LauncherIcon.PLASMA -> R.mipmap.ic_launcher_plasma
+            LauncherIcon.PRISMATIC -> R.mipmap.ic_launcher_prismatic
         }
 }

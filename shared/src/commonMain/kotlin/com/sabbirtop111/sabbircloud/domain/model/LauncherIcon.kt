@@ -13,5 +13,14 @@ enum class LauncherIcon {
     SUNSET,
     AURORA,
     GOLD,
-    MONET
+    MONET,
+    ORIGINAL,
+    GOLDEN,
+    CYBERPUNK,
+    FROST,
+    COSMIC,
+    CHROME,
+    VERDANT,
+    PLASMA,
+    PRISMATIC
 }

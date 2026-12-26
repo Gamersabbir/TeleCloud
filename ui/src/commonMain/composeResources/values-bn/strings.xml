@@ -778,6 +778,15 @@
         <item>Aurora</item>
         <item>Gold</item>
         <item>Monet</item>
+        <item>Original Enhanced</item>
+        <item>Golden Filigree</item>
+        <item>Cyberpunk</item>
+        <item>Frost &amp; Crystal</item>
+        <item>Cosmic Nebula</item>
+        <item>Chrome</item>
+        <item>Green-Gold</item>
+        <item>Plasma Burst</item>
+        <item>Prismatic</item>
     </string-array>
     <string-array name="theme_color_labels">
         <item>System</item>
@@ -1158,4 +1167,8 @@
     <string name="settings_keep_background_watch">ব্যাকগ্রাউন্ডে ব্যাকআপ চালু রাখুন</string>
     <string name="settings_keep_background_watch_summary">Oppo, Vivo ও Xiaomi ফোনে সুপারিশ করা হয়, যাতে অ্যাপ বন্ধ থাকলেও ব্যাকআপ চলতে থাকে। একটি ছোট স্থায়ী notification দেখাবে।</string>
     <string name="settings_last_background_check">সর্বশেষ ব্যাকগ্রাউন্ড চেক: %1$s</string>
+    <string name="about_update_cancel">বাতিল করুন</string>
+    <string name="about_update_downloading">আপডেট ডাউনলোড হচ্ছে… %1$d%%</string>
+    <string name="about_update_downloading_unknown">আপডেট ডাউনলোড হচ্ছে…</string>
+    <string name="about_update_download_failed">ডাউনলোড ব্যর্থ হয়েছে। আবার চেষ্টা করুন।</string>
 </resources>

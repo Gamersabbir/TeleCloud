@@ -1152,6 +1152,15 @@
         <item>Aurora</item>
         <item>Gold</item>
         <item>Monet</item>
+        <item>Original Enhanced</item>
+        <item>Golden Filigree</item>
+        <item>Cyberpunk</item>
+        <item>Frost &amp; Crystal</item>
+        <item>Cosmic Nebula</item>
+        <item>Chrome</item>
+        <item>Green-Gold</item>
+        <item>Plasma Burst</item>
+        <item>Prismatic</item>
     </string-array>
     <string-array name="theme_color_labels">
         <item>System</item>
@@ -1232,4 +1241,8 @@
     <string name="settings_keep_background_watch">Keep backup running in background</string>
     <string name="settings_keep_background_watch_summary">Recommended on Oppo, Vivo and Xiaomi phones so backups continue while this app is closed. Shows a small permanent notification.</string>
     <string name="settings_last_background_check">Last background check: %1$s</string>
+    <string name="about_update_cancel">Cancel</string>
+    <string name="about_update_downloading">Downloading update… %1$d%%</string>
+    <string name="about_update_downloading_unknown">Downloading update…</string>
+    <string name="about_update_download_failed">Download failed. Please try again.</string>
 </resources>
