@@ -2,8 +2,15 @@ package com.sabbirtop111.sabbircloud.presentation.files.components
 
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -12,13 +19,23 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Icon
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -27,10 +44,17 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.itemKey
 import com.sabbirtop111.sabbircloud.domain.model.DriveFile
+import com.sabbirtop111.sabbircloud.domain.model.FileCategory
+import com.sabbirtop111.sabbircloud.domain.model.StorageSlice
+import com.sabbirtop111.sabbircloud.domain.model.TransferProgress
 import com.sabbirtop111.sabbircloud.domain.model.ViewMode
 import com.sabbirtop111.sabbircloud.presentation.common.add
+import com.sabbirtop111.sabbircloud.presentation.common.Formatters
 import com.sabbirtop111.sabbircloud.presentation.common.dateFor
 import com.sabbirtop111.sabbircloud.presentation.components.CollectionShortcuts
+import com.sabbirtop111.sabbircloud.presentation.components.chartColor
+import com.sabbirtop111.sabbircloud.presentation.components.iconFor
+import com.sabbirtop111.sabbircloud.presentation.components.label
 import com.sabbirtop111.sabbircloud.presentation.components.FastScroller
 import com.sabbirtop111.sabbircloud.presentation.components.FastScrollerGutter
 import com.sabbirtop111.sabbircloud.presentation.components.FileGridItem
@@ -54,7 +78,12 @@ import com.sabbirtop111.sabbircloud.presentation.platform.LocalPlatformCapabilit
 import com.sabbirtop111.sabbircloud.presentation.preview.PreviewSequence
 import com.sabbirtop111.sabbircloud.resources.Res
 import com.sabbirtop111.sabbircloud.resources.nav_files
+import com.sabbirtop111.sabbircloud.resources.file_count
+import com.sabbirtop111.sabbircloud.resources.files_browse_type
+import com.sabbirtop111.sabbircloud.resources.files_uploading_status
 import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.resources.pluralStringResource
+import kotlin.math.roundToInt
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -70,6 +99,9 @@ internal fun FilesContent(
     onOpenFile: (String, PreviewSequence) -> Unit,
     onRequestTrash: () -> Unit,
     onBack: (() -> Unit)?,
+    storageByCategory: List<StorageSlice>,
+    transferProgress: TransferProgress,
+    onOpenCategory: (FileCategory) -> Unit,
     viewModel: FilesViewModel
 ) {
     val columns = if (state.viewMode == ViewMode.GRID) state.gridSize else 1
@@ -193,12 +225,29 @@ internal fun FilesContent(
         onEnd = viewModel::endRangeSelection
     )
 
+    val isRoot = state.folderId == null
+    val gridPadding = if (isRoot) {
+        PaddingValues(bottom = padding.calculateBottomPadding())
+    } else {
+        padding
+    }
+
     Box(modifier = Modifier.fillMaxSize()) {
+        Column(modifier = Modifier.fillMaxSize()) {
+            if (isRoot) {
+                FilesRootHeader(
+                    storageByCategory = storageByCategory,
+                    transferProgress = transferProgress,
+                    onOpenCategory = onOpenCategory,
+                    modifier = Modifier.padding(top = padding.calculateTopPadding())
+                )
+            }
+
         LazyVerticalGrid(
             state = gridState,
             columns = GridCells.Fixed(columns),
             modifier = Modifier
-                .fillMaxSize()
+                .weight(1f)
                 .keyboardCollection(
                     keyboard,
                     itemCount,
@@ -213,7 +262,7 @@ internal fun FilesContent(
                     onContextMenu = onBackgroundMenu,
                     onBack = onBack
                 ),
-            contentPadding = padding.add(
+            contentPadding = gridPadding.add(
                 horizontal = 12.dp,
                 top = 12.dp,
                 bottom = 100.dp,
@@ -334,16 +383,119 @@ internal fun FilesContent(
                 }
             }
         }
+        }
 
         FastScroller(
             state = gridState,
             modifier = Modifier
                 .align(Alignment.TopEnd)
                 .padding(
-                    top = padding.calculateTopPadding() + 12.dp,
+                    top = padding.calculateTopPadding() + if (isRoot) 168.dp else 12.dp,
                     bottom = padding.calculateBottomPadding() + 16.dp
                 )
         )
+    }
+}
+
+@Composable
+private fun FilesRootHeader(
+    storageByCategory: List<StorageSlice>,
+    transferProgress: TransferProgress,
+    onOpenCategory: (FileCategory) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = 12.dp)
+    ) {
+        if (transferProgress.count > 0) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(MaterialTheme.shapes.large)
+                    .background(MaterialTheme.colorScheme.surfaceContainer)
+                    .padding(14.dp)
+            ) {
+                Text(
+                    text = stringResource(
+                        Res.string.files_uploading_status,
+                        transferProgress.count,
+                        (transferProgress.fraction * 100).roundToInt()
+                    ),
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = FontWeight.Medium
+                )
+                Spacer(Modifier.height(8.dp))
+                LinearProgressIndicator(
+                    progress = { transferProgress.fraction },
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
+            Spacer(Modifier.height(12.dp))
+        }
+
+        if (storageByCategory.isNotEmpty()) {
+            Text(
+                text = stringResource(Res.string.files_browse_type),
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.SemiBold,
+                modifier = Modifier.padding(start = 4.dp, bottom = 8.dp)
+            )
+            LazyRow(
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                items(storageByCategory, key = { "cat-${it.category.name}" }) { slice ->
+                    val color = slice.category.chartColor()
+                    val count = pluralStringResource(
+                        Res.plurals.file_count,
+                        slice.fileCount,
+                        slice.fileCount
+                    )
+                    Column(
+                        modifier = Modifier
+                            .width(132.dp)
+                            .clip(MaterialTheme.shapes.large)
+                            .background(color.copy(alpha = 0.13f))
+                            .clickable(role = Role.Button) { onOpenCategory(slice.category) }
+                            .semantics(mergeDescendants = true) {}
+                            .padding(12.dp)
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(36.dp)
+                                .clip(MaterialTheme.shapes.medium)
+                                .background(color.copy(alpha = 0.2f)),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                imageVector = iconFor(slice.category),
+                                contentDescription = null,
+                                tint = color,
+                                modifier = Modifier.size(20.dp)
+                            )
+                        }
+                        Spacer(Modifier.height(8.dp))
+                        Text(
+                            text = slice.category.label(),
+                            style = MaterialTheme.typography.bodyMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                        Text(
+                            text = "$count · ${Formatters.bytes(slice.totalBytes)}",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                }
+            }
+            Spacer(Modifier.height(4.dp))
+        }
     }
 }
 

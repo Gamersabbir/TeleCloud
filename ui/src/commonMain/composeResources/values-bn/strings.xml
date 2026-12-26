@@ -1171,4 +1171,16 @@
     <string name="about_update_downloading">আপডেট ডাউনলোড হচ্ছে… %1$d%%</string>
     <string name="about_update_downloading_unknown">আপডেট ডাউনলোড হচ্ছে…</string>
     <string name="about_update_download_failed">ডাউনলোড ব্যর্থ হয়েছে। আবার চেষ্টা করুন।</string>
+    <string name="home_cloudcore_title">ক্লাউড কোর</string>
+    <string name="home_pending_label">বাকি আছে</string>
+    <string name="home_backup_now">এখনই ব্যাকআপ করুন</string>
+    <string name="home_bento_upload_sub">ছবি, ভিডিও ও ডকুমেন্ট</string>
+    <string name="home_bento_backup_sub">নতুন ফাইল টেলিগ্রামে সিঙ্ক হয়</string>
+    <string name="home_bento_transfers_idle">এখন কিছু চলছে না</string>
+    <string name="home_bento_transfers_active">%1$dটি চলছে</string>
+    <string name="home_bento_vault_sub">মুছে ফেলা আইটেম এখানে সুরক্ষিত থাকে</string>
+    <string name="files_browse_type">ধরন অনুযায়ী দেখুন</string>
+    <string name="files_uploading_status">%1$dটি আপলোড হচ্ছে · %2$d%%</string>
+    <string name="gallery_smart_stories">স্মার্ট স্টোরিজ</string>
+    <string name="settings_connected_telegram">টেলিগ্রামে সংযুক্ত</string>
 </resources>

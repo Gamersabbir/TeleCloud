@@ -21,6 +21,8 @@ import com.sabbirtop111.sabbircloud.domain.model.DriveFolder
 import com.sabbirtop111.sabbircloud.domain.model.FileQuerySpec
 import com.sabbirtop111.sabbircloud.domain.model.FileSortField
 import com.sabbirtop111.sabbircloud.domain.model.SortDirection
+import com.sabbirtop111.sabbircloud.domain.model.StorageSlice
+import com.sabbirtop111.sabbircloud.domain.model.TransferProgress
 import com.sabbirtop111.sabbircloud.domain.model.UserPreferences
 import com.sabbirtop111.sabbircloud.domain.repository.FileRepository
 import com.sabbirtop111.sabbircloud.domain.repository.ChannelRepository
@@ -281,6 +283,14 @@ class FilesViewModel(
             capabilities = capabilities
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), FilesUiState())
+
+    val storageByCategory: StateFlow<List<StorageSlice>> =
+        fileRepository.observeStorageByCategory()
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    val transferProgress: StateFlow<TransferProgress> =
+        transferRepository.observeActiveProgress()
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), TransferProgress())
 
     private var folderGoneNoticed = false
 

@@ -120,6 +120,7 @@ import com.sabbirtop111.sabbircloud.presentation.files.FolderPickerHost
 import com.sabbirtop111.sabbircloud.presentation.gallery.components.AlbumGrid
 import com.sabbirtop111.sabbircloud.presentation.gallery.components.DayHeaderRow
 import com.sabbirtop111.sabbircloud.presentation.gallery.components.GalleryTabSelector
+import com.sabbirtop111.sabbircloud.presentation.gallery.components.SmartStoriesRow
 import com.sabbirtop111.sabbircloud.presentation.navigation.LocalBottomBarInset
 import com.sabbirtop111.sabbircloud.presentation.navigation.TopLevelDestination
 import com.sabbirtop111.sabbircloud.presentation.platform.LocalPlatformCapabilities
@@ -794,10 +795,19 @@ fun GalleryScreen(
                                 enter = expandVertically() + fadeIn(),
                                 exit = shrinkVertically() + fadeOut()
                             ) {
-                                GalleryTabSelector(
-                                    selected = state.tab,
-                                    onSelect = viewModel::setTab
-                                )
+                                Column {
+                                    GalleryTabSelector(
+                                        selected = state.tab,
+                                        onSelect = viewModel::setTab
+                                    )
+                                    if (!state.selectionMode && state.tab != GalleryTab.ALBUMS) {
+                                        SmartStoriesRow(
+                                            albums = state.albums,
+                                            onOpenAlbum = onOpenAlbum,
+                                            modifier = Modifier.padding(top = 4.dp, bottom = 10.dp)
+                                        )
+                                    }
+                                }
                             }
                         }
                     }

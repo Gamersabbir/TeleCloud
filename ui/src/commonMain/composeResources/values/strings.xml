@@ -1245,4 +1245,16 @@
     <string name="about_update_downloading">Downloading update… %1$d%%</string>
     <string name="about_update_downloading_unknown">Downloading update…</string>
     <string name="about_update_download_failed">Download failed. Please try again.</string>
+    <string name="home_cloudcore_title">Cloud Core</string>
+    <string name="home_pending_label">Pending</string>
+    <string name="home_backup_now">Back Up Now</string>
+    <string name="home_bento_upload_sub">Photos, videos &amp; docs</string>
+    <string name="home_bento_backup_sub">New files sync to Telegram</string>
+    <string name="home_bento_transfers_idle">Nothing moving right now</string>
+    <string name="home_bento_transfers_active">%1$d active</string>
+    <string name="home_bento_vault_sub">Deleted items stay safe here</string>
+    <string name="files_browse_type">Browse by type</string>
+    <string name="files_uploading_status">%1$d uploading · %2$d%%</string>
+    <string name="gallery_smart_stories">Smart Stories</string>
+    <string name="settings_connected_telegram">Connected to Telegram</string>
 </resources>
