@@ -17,8 +17,11 @@ import android.view.WindowManager
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.toArgb
 import androidx.core.content.IntentCompat
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
@@ -218,12 +221,16 @@ class MainActivity : FragmentActivity() {
      * the process died. Show it once (with a Copy button) so field crashes can
      * be reported exactly instead of being guessed at, then delete the file.
      */
-    private fun showPendingCrashReport() {
+    private fun showPendingCrashReport(): Boolean {
         val crashFile = File(filesDir, LAST_CRASH_FILE)
         val report = runCatching {
             if (crashFile.exists()) crashFile.readText().takeIf { it.isNotBlank() } else null
-        }.getOrNull() ?: return
-        runCatching { crashFile.delete() }
+        }.getOrNull() ?: return false
+
+        // Dismiss the splash so the dialog is visible. The caller skips the
+        // normal UI for this launch (it would crash again before the report
+        // could be read), and the file is deleted only once actually shown.
+        splashReady = true
 
         val dialog = AlertDialog.Builder(this)
             .setTitle("Previous launch crashed")
@@ -237,14 +244,17 @@ class MainActivity : FragmentActivity() {
             }
             .setNegativeButton("Close", null)
             .create()
+        dialog.setOnShowListener { runCatching { crashFile.delete() } }
+        dialog.setOnDismissListener { runCatching { finish() } }
         window.decorView.post { runCatching { dialog.show() } }
+        return true
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         val splashScreen = installSplashScreen()
         super.onCreate(savedInstanceState)
-        showPendingCrashReport()
         splashScreen.setKeepOnScreenCondition { !splashReady }
+        if (showPendingCrashReport()) return
         lifecycleScope.launch {
             delay(5_000L)
             splashReady = true
@@ -262,9 +272,11 @@ class MainActivity : FragmentActivity() {
             intent?.removeExtra(AppNotifications.EXTRA_CHAT_ID)
         }
 
-        handleIntent(intent)
+        runCatching { handleIntent(intent) }
+            .onFailure { SafeLog.w(TAG, "Launch intent handling failed", it) }
 
         setContent {
+          try {
             ProvideTvFocus {
                 ProvidePlatformActions {
                     SabbirCloudApp(
@@ -299,6 +311,13 @@ class MainActivity : FragmentActivity() {
                     )
                 }
             }
+          } catch (e: Throwable) {
+            // Last-resort guard: a failure while composing the first frame
+            // must not kill the process before the crash report can be shown
+            // on the next launch.
+            SafeLog.e(TAG, "Initial composition failed", e)
+            Box(Modifier.fillMaxSize())
+          }
         }
     }
 }

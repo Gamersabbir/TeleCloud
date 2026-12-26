@@ -3,6 +3,7 @@ package com.sabbirtop111.sabbircloud.core.telegram
 import android.app.Activity
 import android.app.Application
 import android.os.Bundle
+import com.sabbirtop111.sabbircloud.core.common.SafeLog
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
@@ -21,10 +22,17 @@ class ForegroundReconnector(
     internal fun onStarted() {
         if (startedActivities++ > 0) return
 
-        when (connectionState()) {
-            TelegramConnectionState.READY, TelegramConnectionState.UPDATING -> Unit
-            else -> scope.launch { reconnect() }
-        }
+        // Runs synchronously on the main thread during activity start: any
+        // failure here must never abort the launch.
+        runCatching {
+            when (connectionState()) {
+                TelegramConnectionState.READY, TelegramConnectionState.UPDATING -> Unit
+                else -> scope.launch {
+                    runCatching { reconnect() }
+                        .onFailure { SafeLog.w(TAG, "Reconnect failed", it) }
+                }
+            }
+        }.onFailure { SafeLog.w(TAG, "Foreground check failed", it) }
     }
 
     internal fun onStopped() {
@@ -44,4 +52,8 @@ class ForegroundReconnector(
     override fun onActivitySaveInstanceState(activity: Activity, outState: Bundle) = Unit
 
     override fun onActivityDestroyed(activity: Activity) = Unit
+
+    private companion object {
+        const val TAG = "ForegroundReconnector"
+    }
 }
