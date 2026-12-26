@@ -80,6 +80,8 @@ class LocalStorageViewModelFactory(
 ) : ViewModelProvider.Factory {
 
     @Suppress("UNCHECKED_CAST")
-    override fun <T : ViewModel> create(modelClass: Class<T>): T =
-        LocalStorageViewModel(scanner) as T
+    override fun <T : ViewModel> create(
+        modelClass: Class<T>,
+        extras: androidx.lifecycle.viewmodel.CreationExtras
+    ): T = LocalStorageViewModel(scanner) as T
 }
