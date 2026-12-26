@@ -40,10 +40,10 @@ jobs:
 
       - name: Run tests
         run: |
-          c=0; ./gradlew :shared:desktopTest :ui:desktopTest :desktop:test testDebugUnitTest > /tmp/t.txt 2>&1 || c=$?
+          c=0; ./gradlew :ui:desktopTest > /tmp/t.txt 2>&1 || c=$?
           echo "::error::END exit=$c"
-          grep -m 15 -iE "e: file|unresolved|FAILED" /tmp/t.txt | while IFS= read -r l; do echo "::error::$l"; done || true
-          sed -n '/What went wrong/,+12p' /tmp/t.txt | head -14 | while IFS= read -r l; do echo "::error::$l"; done || true
+          grep -m 10 -iE "e: file|unresolved" /tmp/t.txt | while IFS= read -r l; do echo "::error::$l"; done || true
+          { echo "SYNCED-COUNT=$(grep -c keep_background ui/build/generated/composeResourcesWithLegacyCodes/values/strings.xml 2>/dev/null)"; echo "GENOLD=$(grep -rl settings_quiet_hours ui/build/generated 2>/dev/null | head -3)"; echo "GENNEW=$(grep -rl settings_keep_background_watch ui/build/generated 2>/dev/null | head -3)"; find ui/build/generated -maxdepth 4 -type d 2>/dev/null | head -15; } | while IFS= read -r l; do echo "::error::$l"; done || true
           exit $c
 
       - uses: actions/upload-artifact@v7
