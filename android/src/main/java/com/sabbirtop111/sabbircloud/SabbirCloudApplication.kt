@@ -32,6 +32,9 @@ import org.koin.android.ext.koin.androidContext
 import org.koin.androidx.workmanager.koin.workManagerFactory
 import org.koin.core.context.startKoin
 
+/** Last uncaught crash, written before process death; shown once on next launch. */
+internal const val LAST_CRASH_FILE = "last_crash.txt"
+
 class SabbirCloudApplication : Application(), SingletonImageLoader.Factory {
 
     private val imageLoader: ImageLoader by inject()
@@ -70,13 +73,15 @@ class SabbirCloudApplication : Application(), SingletonImageLoader.Factory {
         super.onCreate()
         SafeLog.verbose = BuildConfig.DEBUG
 
+        // Installed before Koin starts so even an early startup failure is
+        // captured to a file and can be shown on the next launch.
+        installCrashLogging()
+
         startKoin {
             androidContext(this@SabbirCloudApplication)
             workManagerFactory()
             modules(appModules)
         }
-
-        installCrashLogging()
 
         runCatching { appNotifications.createChannels() }
             .onFailure { SafeLog.w(TAG, "Notification channels failed", it) }
@@ -85,11 +90,15 @@ class SabbirCloudApplication : Application(), SingletonImageLoader.Factory {
         runCatching { proxyFailover.start(applicationScope) }
             .onFailure { SafeLog.w(TAG, "Proxy failover failed to start", it) }
 
-        ForegroundReconnector(
-            scope = applicationScope,
-            connectionState = { telegramClient.connectionState.value },
-            reconnect = telegramClient::reconnect
-        ).register(this)
+        // Resolving telegramClient here must never abort startup (for example
+        // if the TDLib native library fails to load on this device).
+        runCatching {
+            ForegroundReconnector(
+                scope = applicationScope,
+                connectionState = { telegramClient.connectionState.value },
+                reconnect = telegramClient::reconnect
+            ).register(this)
+        }.onFailure { SafeLog.w(TAG, "Foreground reconnector failed to start", it) }
 
         runCatching { debugLogController.start(applicationScope, alwaysVerbose = BuildConfig.DEBUG) }
             .onFailure { SafeLog.w(TAG, "Debug log failed to start", it) }
@@ -142,6 +151,16 @@ class SabbirCloudApplication : Application(), SingletonImageLoader.Factory {
     private fun installCrashLogging() {
         val previous = Thread.getDefaultUncaughtExceptionHandler()
         Thread.setDefaultUncaughtExceptionHandler { thread, throwable ->
+            runCatching {
+                val report = buildString {
+                    append("Crash report\n")
+                    append("Time (epoch ms): ").append(System.currentTimeMillis()).append('\n')
+                    append("Thread: ").append(thread.name).append('\n')
+                    append("Error: ").append(throwable).append('\n')
+                    append(throwable.stackTraceToString())
+                }
+                java.io.File(filesDir, LAST_CRASH_FILE).writeText(report)
+            }
             runCatching {
                 debugLogRecorder.write('E', TAG, "Uncaught on ${thread.name}", throwable)
             }

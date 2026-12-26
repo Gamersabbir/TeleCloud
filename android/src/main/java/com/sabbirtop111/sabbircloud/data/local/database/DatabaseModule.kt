@@ -41,6 +41,7 @@ val databaseModule = module {
                 MIGRATION_31_32,
                 MIGRATION_32_33
             )
+            .fallbackToDestructiveMigrationOnDowngrade()
             .build()
     }
 }

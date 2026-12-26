@@ -1,5 +1,9 @@
 package com.sabbirtop111.sabbircloud.presentation
 
+import android.app.AlertDialog
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
 import android.provider.Settings
 import androidx.core.content.FileProvider
 
@@ -24,7 +28,9 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import com.sabbirtop111.sabbircloud.LAST_CRASH_FILE
 import com.sabbirtop111.sabbircloud.core.common.AppNotifications
+import com.sabbirtop111.sabbircloud.core.common.SafeLog
 import com.sabbirtop111.sabbircloud.core.common.NotificationTarget
 import com.sabbirtop111.sabbircloud.core.files.PendingShare
 import com.sabbirtop111.sabbircloud.core.media.PipController
@@ -34,6 +40,8 @@ import com.sabbirtop111.sabbircloud.domain.repository.BackupRepository
 import com.sabbirtop111.sabbircloud.presentation.platform.LauncherIconSwitcher
 import com.sabbirtop111.sabbircloud.presentation.platform.ProvidePlatformActions
 import com.sabbirtop111.sabbircloud.presentation.platform.ProvideTvFocus
+import java.io.File
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -67,35 +75,47 @@ class MainActivity : FragmentActivity() {
     private fun observeScreenshotProtection() {
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
-                settingsRepository.preferences
-                    .map { it.appLockEnabled || it.blockScreenCapture }
-                    .distinctUntilChanged()
-                    .collect { locked ->
-                        if (locked) {
-                            window.setFlags(
-                                WindowManager.LayoutParams.FLAG_SECURE,
-                                WindowManager.LayoutParams.FLAG_SECURE
-                            )
-                        } else {
-                            window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
-                        }
+                try {
+                    settingsRepository.preferences
+                        .map { it.appLockEnabled || it.blockScreenCapture }
+                        .distinctUntilChanged()
+                        .collect { locked ->
+                            if (locked) {
+                                window.setFlags(
+                                    WindowManager.LayoutParams.FLAG_SECURE,
+                                    WindowManager.LayoutParams.FLAG_SECURE
+                                )
+                            } else {
+                                window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
+                            }
 
-                        pipController.setSecureWindow(locked)
-                    }
+                            pipController.setSecureWindow(locked)
+                        }
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Throwable) {
+                    SafeLog.w(TAG, "Screenshot protection observation failed", e)
+                }
             }
         }
     }
 
     private fun observeLauncherIcon() {
         lifecycleScope.launch {
-            settingsRepository.preferences
-                .map { it.launcherIcon }
-                .distinctUntilChanged()
-                .collect { icon ->
-                    withContext(Dispatchers.IO) {
-                        LauncherIconSwitcher.apply(applicationContext, icon)
+            try {
+                settingsRepository.preferences
+                    .map { it.launcherIcon }
+                    .distinctUntilChanged()
+                    .collect { icon ->
+                        withContext(Dispatchers.IO) {
+                            LauncherIconSwitcher.apply(applicationContext, icon)
+                        }
                     }
-                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Throwable) {
+                SafeLog.w(TAG, "Launcher icon observation failed", e)
+            }
         }
     }
 
@@ -110,6 +130,11 @@ class MainActivity : FragmentActivity() {
     ) {
         super.onPictureInPictureModeChanged(isInPictureInPictureMode, newConfig)
         pipController.onModeChanged(isInPictureInPictureMode)
+    }
+
+    private companion object {
+        const val TAG = "MainActivity"
+        const val MAX_CRASH_REPORT_CHARS = 6_000
     }
 
     private var splashReady = false
@@ -188,9 +213,37 @@ class MainActivity : FragmentActivity() {
         intent?.removeExtra(AppNotifications.EXTRA_CHAT_ID)
     }
 
+    /**
+     * If the previous launch crashed, its stack trace was saved to a file before
+     * the process died. Show it once (with a Copy button) so field crashes can
+     * be reported exactly instead of being guessed at, then delete the file.
+     */
+    private fun showPendingCrashReport() {
+        val crashFile = File(filesDir, LAST_CRASH_FILE)
+        val report = runCatching {
+            if (crashFile.exists()) crashFile.readText().takeIf { it.isNotBlank() } else null
+        }.getOrNull() ?: return
+        runCatching { crashFile.delete() }
+
+        val dialog = AlertDialog.Builder(this)
+            .setTitle("Previous launch crashed")
+            .setMessage(report.take(MAX_CRASH_REPORT_CHARS))
+            .setPositiveButton("Copy report") { _, _ ->
+                runCatching {
+                    val clipboard =
+                        getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                    clipboard.setPrimaryClip(ClipData.newPlainText("crash report", report))
+                }
+            }
+            .setNegativeButton("Close", null)
+            .create()
+        window.decorView.post { runCatching { dialog.show() } }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         val splashScreen = installSplashScreen()
         super.onCreate(savedInstanceState)
+        showPendingCrashReport()
         splashScreen.setKeepOnScreenCondition { !splashReady }
         lifecycleScope.launch {
             delay(5_000L)
