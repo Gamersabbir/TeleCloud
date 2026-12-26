@@ -17,11 +17,8 @@ import android.view.WindowManager
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.toArgb
 import androidx.core.content.IntentCompat
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
@@ -276,7 +273,6 @@ class MainActivity : FragmentActivity() {
             .onFailure { SafeLog.w(TAG, "Launch intent handling failed", it) }
 
         setContent {
-          try {
             ProvideTvFocus {
                 ProvidePlatformActions {
                     SabbirCloudApp(
@@ -311,13 +307,6 @@ class MainActivity : FragmentActivity() {
                     )
                 }
             }
-          } catch (e: Throwable) {
-            // Last-resort guard: a failure while composing the first frame
-            // must not kill the process before the crash report can be shown
-            // on the next launch.
-            SafeLog.e(TAG, "Initial composition failed", e)
-            Box(Modifier.fillMaxSize())
-          }
         }
     }
 }
