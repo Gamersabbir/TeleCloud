@@ -7,6 +7,7 @@ import coil3.SingletonImageLoader
 import com.sabbirtop111.sabbircloud.core.common.AppNotifications
 import com.sabbirtop111.sabbircloud.core.common.SafeLog
 import com.sabbirtop111.sabbircloud.core.logging.DebugLogController
+import com.sabbirtop111.sabbircloud.core.logging.DebugLogRecorder
 import com.sabbirtop111.sabbircloud.core.proxy.ProxyFailover
 import com.sabbirtop111.sabbircloud.core.telegram.ForegroundReconnector
 import com.sabbirtop111.sabbircloud.core.telegram.TelegramClient
@@ -55,6 +56,8 @@ class SabbirCloudApplication : Application(), SingletonImageLoader.Factory {
 
     private val debugLogController: DebugLogController by inject()
 
+    private val debugLogRecorder: DebugLogRecorder by inject()
+
     private val telegramClient: TelegramClient by inject()
 
     private val applicationScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
@@ -70,6 +73,8 @@ class SabbirCloudApplication : Application(), SingletonImageLoader.Factory {
             workManagerFactory()
             modules(appModules)
         }
+
+        installCrashLogging()
 
         runCatching { appNotifications.createChannels() }
             .onFailure { SafeLog.w(TAG, "Notification channels failed", it) }
@@ -113,6 +118,21 @@ class SabbirCloudApplication : Application(), SingletonImageLoader.Factory {
                     updateChecks = prefs.updateCheckEnabled
                 )
             }.onFailure { SafeLog.w(TAG, "Maintenance scheduling failed", it) }
+        }
+    }
+
+    /**
+     * Records the stack trace of any uncaught crash into the debug log (Settings > Advanced >
+     * Share debug log) before delegating to the default handler, so field crashes can be
+     * diagnosed from the exported log instead of guessed at.
+     */
+    private fun installCrashLogging() {
+        val previous = Thread.getDefaultUncaughtExceptionHandler()
+        Thread.setDefaultUncaughtExceptionHandler { thread, throwable ->
+            runCatching {
+                debugLogRecorder.write('E', TAG, "Uncaught on ${thread.name}", throwable)
+            }
+            previous?.uncaughtException(thread, throwable)
         }
     }
 
