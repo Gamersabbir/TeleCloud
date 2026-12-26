@@ -40,9 +40,9 @@ jobs:
 
       - name: Run tests
         run: |
-          c=0; ./gradlew :ui:desktopTest --no-build-cache > /tmp/t.txt 2>&1 || c=$?
-          echo "::error::END exit=$c"
-          grep -m 10 -iE "e: file|unresolved|FAILED" /tmp/t.txt | while IFS= read -r l; do echo "::error::$l"; done || true
+          c=0; ./gradlew :ui:desktopTest > /tmp/t.txt 2>&1 || c=$?
+          echo "::error::NEW: $(grep -rn settings_keep_background_watch ui/build/generated/compose/resourceGenerator/kotlin/ 2>/dev/null | head -8 | cut -c1-150 | tr '\n' ';')"
+          echo "::error::OLD: $(grep -rn settings_quiet_hours ui/build/generated/compose/resourceGenerator/kotlin/ 2>/dev/null | head -4 | cut -c1-150 | tr '\n' ';')"
           exit $c
 
       - uses: actions/upload-artifact@v7
