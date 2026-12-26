@@ -69,11 +69,15 @@ import java.io.File
 @Composable
 fun LocalStorageScreen(onBack: () -> Unit) {
     val scanner = LocalLocalMediaScanner.current
-    val viewModel: LocalStorageViewModel = androidx.lifecycle.viewmodel.compose.viewModel(
-        factory = androidx.compose.runtime.remember(scanner) {
-            LocalStorageViewModelFactory(scanner)
+    val factory = androidx.compose.runtime.remember(scanner) {
+        androidx.lifecycle.viewmodel.viewModelFactory {
+            androidx.lifecycle.viewmodel.initializer {
+                LocalStorageViewModel(scanner)
+            }
         }
-    )
+    }
+    val viewModel: LocalStorageViewModel =
+        androidx.lifecycle.viewmodel.compose.viewModel(factory = factory)
     val state by viewModel.uiState.collectAsStateWithLifecycle()
 
     GlassScaffold(
