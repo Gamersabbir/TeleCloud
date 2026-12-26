@@ -40,12 +40,10 @@ jobs:
 
       - name: Run tests
         run: |
-          echo "::error::MARKER1 START"
-          echo "::error::MARKER2 LINES=$(wc -l < .github/workflows/build.yml)"
-          echo "::error::MARKER3 ABOUT TO RUN UI TEST"
-          ./gradlew :ui:desktopTest --no-daemon > /tmp/t.txt 2>&1; c=$?
-          echo "::error::MARKER4 END exit=$c"
-          grep -m 15 -iE "e: file|unresolved|FAILED" /tmp/t.txt | while IFS= read -r l; do echo "::error::$l"; done
+          c=0; ./gradlew :shared:desktopTest :ui:desktopTest :desktop:test testDebugUnitTest > /tmp/t.txt 2>&1 || c=$?
+          echo "::error::END exit=$c"
+          grep -m 15 -iE "e: file|unresolved|FAILED" /tmp/t.txt | while IFS= read -r l; do echo "::error::$l"; done || true
+          sed -n '/What went wrong/,+12p' /tmp/t.txt | head -14 | while IFS= read -r l; do echo "::error::$l"; done || true
           exit $c
 
       - uses: actions/upload-artifact@v7
