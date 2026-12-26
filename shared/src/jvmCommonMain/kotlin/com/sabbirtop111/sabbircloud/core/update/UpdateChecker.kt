@@ -79,11 +79,13 @@ class UpdateChecker(
             val latest = tag.removePrefix("v").trim()
             if (!isNewer(latest, currentVersion)) return null
 
+            val abi = abiToken() ?: "universal"
             return AppRelease(
                 version = latest,
                 notes = "",
                 pageUrl = pageUrl,
-                apkUrl = null,
+                apkUrl = "https://github.com/Gamersabbir/TeleCloud/releases/download/" +
+                    "$tag/SABBIR-Cloud-$latest-$abi-release.apk",
                 apkSizeBytes = 0
             )
         } finally {
@@ -92,16 +94,19 @@ class UpdateChecker(
     }
 
     private fun GitHubRelease.apkAsset(): GitHubReleaseAsset? {
+        val byAbi = abiToken()?.let { token -> assets.firstOrNull { it.name.contains("-$token-") } }
+        return byAbi ?: assets.firstOrNull { it.name.endsWith("-universal-release.apk") }
+    }
+
+    private fun abiToken(): String? {
         val arch = System.getProperty("os.arch")?.lowercase().orEmpty()
-        val abi = when {
+        return when {
             arch.contains("aarch64") -> "arm64-v8a"
             arch.contains("arm") -> "armeabi-v7a"
             arch.contains("x86_64") || arch.contains("amd64") -> "x86_64"
             arch.contains("x86") -> "x86"
             else -> null
         }
-        val byAbi = abi?.let { token -> assets.firstOrNull { it.name.contains("-$token-") } }
-        return byAbi ?: assets.firstOrNull { it.name.endsWith("-universal-release.apk") }
     }
 
     private fun fetchLatest(): String {
