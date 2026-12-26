@@ -16,7 +16,11 @@ import androidx.compose.material.icons.filled.DeleteSweep
 import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.PowerSettingsNew
 import androidx.compose.material.icons.filled.Schedule
+import androidx.compose.material.icons.filled.WatchLater
 import androidx.compose.material.icons.filled.Wifi
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -252,6 +256,15 @@ internal fun BackupSection(
         )
     }
 
+    val lastBackgroundCheckLabel = remember(prefs.lastBackgroundCheckAt) {
+        if (prefs.lastBackgroundCheckAt > 0) {
+            SimpleDateFormat("MMM d, h:mm a", Locale.getDefault())
+                .format(Date(prefs.lastBackgroundCheckAt))
+        } else {
+            null
+        }
+    }
+
     SettingsGroup(stringResource(Res.string.settings_group_schedule)) {
         add {
             SettingsSwitchRow(
@@ -284,6 +297,33 @@ internal fun BackupSection(
                 checked = prefs.instantBackupEnabled,
                 onChange = { value ->
                     viewModel.update { it.copy(instantBackupEnabled = value) }
+                }
+            )
+        }
+
+        add(
+            visible = prefs.autoBackupEnabled &&
+                prefs.instantBackupEnabled &&
+                capabilities.supportsBackupConditions
+        ) {
+            SettingsSwitchRow(
+                icon = Icons.Filled.WatchLater,
+                title = stringResource(Res.string.settings_keep_background_watch),
+                subtitle = buildString {
+                    append(stringResource(Res.string.settings_keep_background_watch_summary))
+                    if (lastBackgroundCheckLabel != null) {
+                        append("\n")
+                        append(
+                            stringResource(
+                                Res.string.settings_last_background_check,
+                                lastBackgroundCheckLabel
+                            )
+                        )
+                    }
+                },
+                checked = prefs.keepBackgroundWatch,
+                onChange = { value ->
+                    viewModel.update { it.copy(keepBackgroundWatch = value) }
                 }
             )
         }

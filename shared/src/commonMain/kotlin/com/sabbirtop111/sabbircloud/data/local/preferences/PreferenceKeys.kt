@@ -92,4 +92,6 @@ object PreferenceKeys {
     val QUIET_START_MINUTES = intPreferencesKey("quiet_start_minutes")
     val QUIET_END_MINUTES = intPreferencesKey("quiet_end_minutes")
     val BACKUP_FOLDER_FILTERS = stringSetPreferencesKey("backup_folder_filters")
+    val KEEP_BACKGROUND_WATCH = booleanPreferencesKey("keep_background_watch")
+    val LAST_BACKGROUND_CHECK_AT = longPreferencesKey("last_background_check_at")
 }

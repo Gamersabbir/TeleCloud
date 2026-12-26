@@ -7,6 +7,7 @@ import androidx.work.NetworkType
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import java.util.concurrent.TimeUnit
+import com.sabbirtop111.sabbircloud.core.common.SafeLog
 import com.sabbirtop111.sabbircloud.core.update.UpdateCheckWorker
 
 class WorkMaintenanceScheduler(
@@ -32,6 +33,14 @@ class WorkMaintenanceScheduler(
                 )
                 .build()
         )
+    }
+
+    override fun setBackgroundWatch(enabled: Boolean) {
+        runCatching {
+            if (enabled) BackupWatchService.start(context) else BackupWatchService.stop(context)
+        }.onFailure {
+            SafeLog.w(TAG, "Background watch ${if (enabled) "start" else "stop"} failed", it)
+        }
     }
 
     override fun scheduleAll(
@@ -100,6 +109,8 @@ class WorkMaintenanceScheduler(
     }
 
     private companion object {
+        const val TAG = "WorkMaintenanceScheduler"
+
         /** Fast path is the media trigger; this is the floor under it. */
         const val SWEEP_INTERVAL_MINUTES = 15L
     }

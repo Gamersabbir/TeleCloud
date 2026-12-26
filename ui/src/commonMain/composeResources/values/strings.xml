@@ -1229,4 +1229,7 @@
 
     <string name="permission_auto_start_title">Auto-start &amp; background running</string>
     <string name="permission_auto_start_rationale">Keeps auto backup working after you close the app (needed on Oppo, Vivo and Xiaomi phones)</string>
+    <string name="settings_keep_background_watch">Keep backup running in background</string>
+    <string name="settings_keep_background_watch_summary">Recommended on Oppo, Vivo and Xiaomi phones so backups continue while this app is closed. Shows a small permanent notification.</string>
+    <string name="settings_last_background_check">Last background check: %1$s</string>
 </resources>

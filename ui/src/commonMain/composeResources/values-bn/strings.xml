@@ -1155,4 +1155,7 @@
 
     <string name="permission_auto_start_title">Auto-start ও background running</string>
     <string name="permission_auto_start_rationale">অ্যাপ বন্ধ করার পরেও auto backup চালু রাখে (Oppo, Vivo ও Xiaomi ফোনে দরকার)</string>
+    <string name="settings_keep_background_watch">ব্যাকগ্রাউন্ডে ব্যাকআপ চালু রাখুন</string>
+    <string name="settings_keep_background_watch_summary">Oppo, Vivo ও Xiaomi ফোনে সুপারিশ করা হয়, যাতে অ্যাপ বন্ধ থাকলেও ব্যাকআপ চলতে থাকে। একটি ছোট স্থায়ী notification দেখাবে।</string>
+    <string name="settings_last_background_check">সর্বশেষ ব্যাকগ্রাউন্ড চেক: %1$s</string>
 </resources>

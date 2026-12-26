@@ -85,4 +85,8 @@
     <string name="widget_last_backup">সর্বশেষ ব্যাকআপ %1$s</string>
     <string name="widget_pending">%1$dটি ফাইল ব্যাকআপ হয়নি</string>
     <string name="widget_all_done">সব ফাইল ব্যাকআপ হয়েছে</string>
+    <string name="notification_channel_watch">ব্যাকগ্রাউন্ড ব্যাকআপ ওয়াচ</string>
+    <string name="notification_channel_watch_desc">অটো ব্যাকআপ ব্যাকগ্রাউন্ডে আপনার ফোল্ডার দেখার সময় এটি দেখানো হয়</string>
+    <string name="notification_watch_title">অটো ব্যাকআপ চালু আছে</string>
+    <string name="notification_watch_text">ব্যাকগ্রাউন্ডে ব্যাকআপ ফোল্ডার চেক করা হচ্ছে</string>
 </resources>

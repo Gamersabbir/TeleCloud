@@ -85,4 +85,8 @@
     <string name="widget_last_backup">Last backup %1$s</string>
     <string name="widget_pending">%1$d files not backed up</string>
     <string name="widget_all_done">All files backed up</string>
+    <string name="notification_channel_watch">Background backup watch</string>
+    <string name="notification_channel_watch_desc">Shown while auto backup watches your folders in the background</string>
+    <string name="notification_watch_title">Auto backup is on</string>
+    <string name="notification_watch_text">Checking backup folders in the background</string>
 </resources>
