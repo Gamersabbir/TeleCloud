@@ -42,8 +42,8 @@ jobs:
         run: |
           c=0; ./gradlew :ui:desktopTest > /tmp/t.txt 2>&1 || c=$?
           echo "::error::END exit=$c"
-          grep -m 10 -iE "e: file|unresolved" /tmp/t.txt | while IFS= read -r l; do echo "::error::$l"; done || true
-          { echo "SYNCED-COUNT=$(grep -c keep_background ui/build/generated/composeResourcesWithLegacyCodes/values/strings.xml 2>/dev/null)"; echo "GENOLD=$(grep -rl settings_quiet_hours ui/build/generated 2>/dev/null | head -3)"; echo "GENNEW=$(grep -rl settings_keep_background_watch ui/build/generated 2>/dev/null | head -3)"; find ui/build/generated -maxdepth 4 -type d 2>/dev/null | head -15; } | while IFS= read -r l; do echo "::error::$l"; done || true
+          find ui/build/generated -name "*.kt" 2>/dev/null | sort | while read -r f; do echo "::error::ACC $f quiet=$(grep -c settings_quiet_hours "$f") newk=$(grep -c settings_keep_background_watch "$f")"; done || true
+          ls ui/build/generated/compose/resourceGenerator/preparedResources/commonMain/composeResources/values/ 2>/dev/null | head -5 | while read -r l; do echo "::error::PREP $l"; done || true
           exit $c
 
       - uses: actions/upload-artifact@v7
