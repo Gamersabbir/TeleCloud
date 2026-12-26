@@ -1189,8 +1189,19 @@
     <string name="home_search_hint">ফাইল, ভিডিও, লিংক খুঁজুন...</string>
     <string name="home_recent_activity">সাম্প্রতিক কার্যকলাপ</string>
     <string name="files_segment_telegram">টেলিগ্রাম ড্রাইভ</string>
-    <string name="files_segment_local">লোকাল ব্যাকআপ</string>
+    <string name="files_segment_local">লোকাল স্টোরেজ</string>
     <string name="files_segment_vault">শেয়ার্ড ভল্ট</string>
     <string name="files_folders_title">ফোল্ডারসমূহ</string>
     <string name="files_media_videos">মিডিয়া ও ভিডিও</string>
+    <string name="localstorage_title">লোকাল স্টোরেজ</string>
+    <string name="localstorage_filtered_count">%1$dটি ছবি · %2$dটি ভিডিও</string>
+    <string name="localstorage_all">সব</string>
+    <string name="localstorage_empty_title">কোনো ছবি বা ভিডিও পাওয়া যায়নি</string>
+    <string name="localstorage_empty_desc">এই ডিভাইসের যেকোনো জায়গার ছবি ও ভিডিও এখানে দেখা যাবে।</string>
+    <string name="search_recent_title">সাম্প্রতিক অনুসন্ধান</string>
+    <string name="search_size_any">যেকোনো সাইজ</string>
+    <string name="search_size_1mb">1 MB+</string>
+    <string name="search_size_10mb">10 MB+</string>
+    <string name="search_size_100mb">100 MB+</string>
+    <string name="search_results_count">%1$dটি ফলাফল</string>
 </resources>

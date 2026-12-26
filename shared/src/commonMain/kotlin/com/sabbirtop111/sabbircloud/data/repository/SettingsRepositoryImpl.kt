@@ -123,6 +123,9 @@ class SettingsRepositoryImpl(
                 ?: defaults.keepBackgroundWatch,
             lastBackgroundCheckAt = this[PreferenceKeys.LAST_BACKGROUND_CHECK_AT]
                 ?: defaults.lastBackgroundCheckAt,
+            recentSearches = this[PreferenceKeys.RECENT_SEARCHES]
+                ?.split("\n")?.filter(String::isNotBlank)
+                ?: defaults.recentSearches,
             encryptThumbnails = this[PreferenceKeys.ENCRYPT_THUMBNAILS]
                 ?: defaults.encryptThumbnails,
             folderOwnershipRepaired = this[PreferenceKeys.FOLDER_OWNERSHIP_REPAIRED]
@@ -255,6 +258,7 @@ class SettingsRepositoryImpl(
         this[PreferenceKeys.BACKUP_FOLDER_FILTERS] = prefs.backupFolderFilters
         this[PreferenceKeys.KEEP_BACKGROUND_WATCH] = prefs.keepBackgroundWatch
         this[PreferenceKeys.LAST_BACKGROUND_CHECK_AT] = prefs.lastBackgroundCheckAt
+        this[PreferenceKeys.RECENT_SEARCHES] = prefs.recentSearches.joinToString("\n")
         this[PreferenceKeys.ENCRYPT_THUMBNAILS] = prefs.encryptThumbnails
         this[PreferenceKeys.KEY_BACKUP_CREATED] = prefs.keyBackupCreated
         this[PreferenceKeys.FOLDER_OWNERSHIP_REPAIRED] = prefs.folderOwnershipRepaired

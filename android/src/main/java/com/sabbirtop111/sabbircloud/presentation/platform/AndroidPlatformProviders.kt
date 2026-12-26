@@ -225,6 +225,7 @@ fun ProvidePlatformActions(content: @Composable () -> Unit) {
     CompositionLocalProvider(
         LocalAppIcon provides appIcon,
         LocalAppUpdater provides remember { AndroidAppUpdater(context) },
+        LocalLocalMediaScanner provides remember { AndroidLocalMediaScanner(context) },
         LocalStandardFolders provides standardFolders,
         LocalUrlOpener provides urlOpener,
         LocalTelegramLinkOpener provides telegramLinkOpener,

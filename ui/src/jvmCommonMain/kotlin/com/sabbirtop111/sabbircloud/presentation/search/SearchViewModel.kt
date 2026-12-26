@@ -14,6 +14,7 @@ import com.sabbirtop111.sabbircloud.domain.model.FileQuerySpec
 import com.sabbirtop111.sabbircloud.domain.model.FileSortField
 import com.sabbirtop111.sabbircloud.domain.model.SortDirection
 import com.sabbirtop111.sabbircloud.domain.repository.FileRepository
+import com.sabbirtop111.sabbircloud.domain.repository.SettingsRepository
 import com.sabbirtop111.sabbircloud.domain.repository.TransferRepository
 import com.sabbirtop111.sabbircloud.domain.repository.TrashRepository
 import com.sabbirtop111.sabbircloud.domain.usecase.MakeAvailableOfflineUseCase
@@ -60,8 +61,31 @@ class SearchViewModel(
     private val trashRepository: TrashRepository,
     private val transferRepository: TransferRepository,
     private val makeAvailableOffline: MakeAvailableOfflineUseCase,
-    private val notices: UserNotices
+    private val notices: UserNotices,
+    private val settingsRepository: SettingsRepository
 ) : ViewModel() {
+
+
+    private fun saveRecentSearch(term: String) {
+        viewModelScope.launch {
+            runCatching {
+                settingsRepository.update { prefs ->
+                    val rest = prefs.recentSearches.filter {
+                        !it.equals(term, ignoreCase = true)
+                    }
+                    prefs.copy(recentSearches = (listOf(term) + rest).take(MAX_RECENT_SEARCHES))
+                }
+            }
+        }
+    }
+
+    fun clearRecentSearches() {
+        viewModelScope.launch {
+            runCatching {
+                settingsRepository.update { it.copy(recentSearches = emptyList()) }
+            }
+        }
+    }
 
     private val selection = MutableStateFlow<Set<String>>(emptySet())
     private val _clickSelection = MutableStateFlow(false)
@@ -69,6 +93,18 @@ class SearchViewModel(
 
     private val route = savedStateHandle.toRoute<Route.Search>()
     private val query = MutableStateFlow("")
+
+    init {
+        viewModelScope.launch {
+            query
+                .debounce(800.milliseconds)
+                .distinctUntilChanged()
+                .collect { term ->
+                    val trimmed = term.trim()
+                    if (trimmed.length >= 2) saveRecentSearch(trimmed)
+                }
+        }
+    }
 
     private val filters = MutableStateFlow(
         SearchFilters(
@@ -160,13 +196,15 @@ class SearchViewModel(
         base,
         combine(selection, selectedFiles) { selected, files -> selected to files },
         scoped,
-        scopePath
-    ) { state, (selected, files), isScoped, path ->
+        scopePath,
+        settingsRepository.preferences
+    ) { state, (selected, files), isScoped, path, prefs ->
         state.copy(
             selection = selected,
             selectedFiles = files.filter { it.id in selected },
             scopeName = path.lastOrNull()?.name,
-            scoped = isScoped
+            scoped = isScoped,
+            recentSearches = prefs.recentSearches
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SearchUiState())
 
@@ -364,5 +402,11 @@ class SearchViewModel(
 
     fun setSort(field: FileSortField, direction: SortDirection) = filters.update {
         it.copy(sortField = field, sortDirection = direction)
+    }
+
+    fun setMinSizeMb(value: Int?) = updateFilters { it.copy(minSizeMb = value) }
+
+    private companion object {
+        const val MAX_RECENT_SEARCHES = 8
     }
 }
