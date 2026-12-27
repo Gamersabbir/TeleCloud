@@ -51,6 +51,6 @@
     *** INSTANCE;
 }
 -keepclassmembers class * {
-    public static final INSTANCE;
+    public static final * INSTANCE;
 }
 -dontwarn kotlinx.serialization.**
