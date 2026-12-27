@@ -54,3 +54,17 @@
     public static final * INSTANCE;
 }
 -dontwarn kotlinx.serialization.**
+
+# Navigation type-safe routes are resolved REFLECTIVELY BY CLASS NAME at
+# runtime (NavHost graph building, SavedStateHandle.toRoute<...>()) inside
+# ViewModel constructors. If the generated $$serializer classes are stripped
+# or renamed, the release build crashes instantly with
+# "Serializer for class ... is not found" while debug builds work. Keep the
+# serializer-bearing packages fully intact (names + members) so reflective
+# lookups always succeed, whichever lookup path kotlinx.serialization uses.
+-keep class **$$serializer { *; }
+-keepclassmembers class ** {
+    kotlinx.serialization.KSerializer serializer(...);
+}
+-keep class com.sabbirtop111.sabbircloud.presentation.navigation.** { *; }
+-keep class com.sabbirtop111.sabbircloud.presentation.collection.** { *; }

@@ -65,6 +65,11 @@ jobs:
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: ./gradlew :android:assembleRelease -PwithFfmpegDecoder
 
+      - name: TEMP mapping dump for serializer diagnosis
+        if: always()
+        run: |
+          grep -E "^com\.sabbirtop111\.sabbircloud\.presentation\.(navigation|collection)\." android/build/outputs/mapping/release/mapping.txt | head -80 | while IFS= read -r line; do echo "::error::MAP $line"; done
+
       - uses: actions/upload-artifact@v7
         with:
           name: android-release
