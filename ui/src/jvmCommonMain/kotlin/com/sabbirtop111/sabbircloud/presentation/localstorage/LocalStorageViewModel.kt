@@ -10,6 +10,7 @@ import com.sabbirtop111.sabbircloud.presentation.platform.LocalMediaItem
 import com.sabbirtop111.sabbircloud.presentation.platform.LocalMediaScanner
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow

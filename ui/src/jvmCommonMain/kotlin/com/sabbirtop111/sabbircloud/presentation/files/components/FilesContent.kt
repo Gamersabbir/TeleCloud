@@ -576,24 +576,19 @@ private fun FilesRootHeader(
                 items(folders.take(6), key = { "layered-folder-${it.id}" }) { folder ->
                     val index = folders.indexOf(folder)
                     val container = palette[index % palette.size]
-                    val countText = buildString {
-                        if (folder.folderCount > 0) {
-                            append(
-                                pluralStringResource(
-                                    Res.plurals.folder_count,
-                                    folder.folderCount,
-                                    folder.folderCount
-                                )
-                            )
-                            append(" · ")
-                        }
-                        append(
-                            pluralStringResource(
-                                Res.plurals.file_count,
-                                folder.fileCount,
-                                folder.fileCount
-                            )
-                        )
+                    val filesText = pluralStringResource(
+                        Res.plurals.file_count,
+                        folder.fileCount,
+                        folder.fileCount
+                    )
+                    val countText = if (folder.folderCount > 0) {
+                        pluralStringResource(
+                            Res.plurals.folder_count,
+                            folder.folderCount,
+                            folder.folderCount
+                        ) + " · " + filesText
+                    } else {
+                        filesText
                     }
 
                     Box(modifier = Modifier.size(width = 196.dp, height = 96.dp)) {
