@@ -1,5 +1,6 @@
 package com.sabbirtop111.sabbircloud.presentation.gallery
 
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.background
 import androidx.compose.ui.draw.clip
