@@ -1207,6 +1207,7 @@
     <string name="home_sync_status">%1$s · সিঙ্ক চলছে</string>
     <string name="home_search_no_results">কোনো ফলাফল পাওয়া যায়নি</string>
     <string name="home_search_recent">সাম্প্রতিক অনুসন্ধান</string>
+    <string name="home_search_clear_all">সব মুছুন</string>
     <string name="home_search_clear">অনুসন্ধান মুছুন</string>
     <string name="home_search_filters">ফিল্টার</string>
     <string name="home_backup_last_label">শেষ ব্যাকআপ</string>
