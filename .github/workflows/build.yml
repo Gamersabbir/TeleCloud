@@ -40,9 +40,9 @@ jobs:
 
       - name: Run tests
         run: |
-          set -o pipefail
-          ./gradlew :shared:desktopTest :ui:desktopTest :desktop:test testDebugUnitTest 2>&1 | tee /tmp/gradle.log
-          grep -E "^e: |error:|> Task .*FAILED|What went wrong" /tmp/gradle.log | head -40 | while IFS= read -r line; do echo "::error::$line"; done
+          ./gradlew :shared:desktopTest :ui:desktopTest :desktop:test testDebugUnitTest 2>&1 | tee /tmp/gradle.log || true
+          grep -E "^e: |Unresolved|FAILED|error:" /tmp/gradle.log | head -40 | while IFS= read -r line; do echo "::error::$line"; done || true
+          grep -q "BUILD SUCCESSFUL" /tmp/gradle.log || exit 1
 
       - uses: actions/upload-artifact@v7
         if: failure()
