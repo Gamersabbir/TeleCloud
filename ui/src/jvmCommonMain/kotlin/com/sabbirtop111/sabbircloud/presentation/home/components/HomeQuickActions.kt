@@ -1,5 +1,6 @@
 package com.sabbirtop111.sabbircloud.presentation.home.components
 
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.border
 import androidx.compose.foundation.background
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -132,64 +133,56 @@ private fun QuickActionTile(
     subtitle: String,
     onClick: () -> Unit
 ) {
-    val scheme = MaterialTheme.colorScheme
-    val tileBrush: Brush? = when (variant) {
-        BentoVariant.Primary -> Brush.horizontalGradient(listOf(scheme.primary, scheme.tertiary))
-        BentoVariant.Mint -> Brush.horizontalGradient(
-            listOf(scheme.tertiaryContainer, scheme.surfaceContainer)
+    val brush = when (variant) {
+        BentoVariant.Primary -> Brush.linearGradient(
+            listOf(Color(0xFF2563EB), Color(0xFF38BDF8))
         )
-        else -> null
+
+        BentoVariant.Mint -> Brush.linearGradient(
+            listOf(Color(0xFF10B981), Color(0xFF38BDF8))
+        )
+
+        BentoVariant.Plain -> Brush.linearGradient(
+            listOf(Color(0xFF4F46E5), Color(0xFF9333EA))
+        )
+
+        BentoVariant.Dark -> Brush.linearGradient(
+            listOf(Color(0xFF1E293B), Color(0xFF0F172A))
+        )
     }
-    val tileColor = when (variant) {
-        BentoVariant.Primary -> Color.Transparent
-        BentoVariant.Mint -> scheme.tertiaryContainer
-        BentoVariant.Plain -> scheme.surfaceContainer
-        BentoVariant.Dark -> scheme.inverseSurface
-    }
-    val titleColor = when (variant) {
-        BentoVariant.Primary -> Color.White
-        BentoVariant.Mint -> scheme.onTertiaryContainer
-        BentoVariant.Plain -> scheme.onSurface
-        BentoVariant.Dark -> scheme.inverseOnSurface
-    }
-    val subtitleColor = when (variant) {
-        BentoVariant.Primary -> Color.White.copy(alpha = 0.85f)
-        BentoVariant.Mint -> scheme.onTertiaryContainer.copy(alpha = 0.75f)
-        BentoVariant.Plain -> scheme.onSurfaceVariant
-        BentoVariant.Dark -> scheme.inverseOnSurface.copy(alpha = 0.75f)
-    }
-    val chipColor = when (variant) {
-        BentoVariant.Primary -> Color.White.copy(alpha = 0.22f)
-        BentoVariant.Mint -> scheme.surface.copy(alpha = 0.55f)
-        BentoVariant.Plain -> scheme.primaryContainer
-        BentoVariant.Dark -> Color.White.copy(alpha = 0.16f)
-    }
-    val iconTint = when (variant) {
-        BentoVariant.Primary -> Color.White
-        BentoVariant.Mint -> scheme.tertiary
-        BentoVariant.Plain -> scheme.primary
-        BentoVariant.Dark -> scheme.inverseOnSurface
-    }
+    val iconTint = if (variant == BentoVariant.Dark) Color(0xFFFBBF24) else Color.White
 
     Box(
         modifier = modifier
             .clip(MaterialTheme.shapes.extraLarge)
-            .then(
-                when {
-                    tileBrush != null -> Modifier.background(tileBrush)
-                    else -> Modifier.background(tileColor)
-                }
-            )
-            .border(1.dp, scheme.primary.copy(alpha = 0.10f), MaterialTheme.shapes.extraLarge)
+            .background(brush)
+            .border(1.dp, Color.White.copy(alpha = 0.14f), MaterialTheme.shapes.extraLarge)
             .clickable(role = Role.Button, onClick = onClick)
             .padding(16.dp)
     ) {
+        Box(
+            modifier = Modifier
+                .align(Alignment.TopEnd)
+                .offset(x = 20.dp, y = (-20).dp)
+                .size(80.dp)
+                .clip(CircleShape)
+                .background(Color.White.copy(alpha = 0.10f))
+        )
+        Box(
+            modifier = Modifier
+                .align(Alignment.BottomEnd)
+                .offset(x = 26.dp, y = 26.dp)
+                .size(104.dp)
+                .clip(CircleShape)
+                .background(Color.White.copy(alpha = 0.08f))
+        )
+
         Column(modifier = Modifier.fillMaxWidth()) {
             Box(
                 modifier = Modifier
                     .size(40.dp)
                     .clip(CircleShape)
-                    .background(chipColor),
+                    .background(Color.White.copy(alpha = 0.22f)),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
@@ -204,7 +197,7 @@ private fun QuickActionTile(
                 text = label,
                 style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.SemiBold,
-                color = titleColor,
+                color = Color.White,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
@@ -212,37 +205,10 @@ private fun QuickActionTile(
             Text(
                 text = subtitle,
                 style = MaterialTheme.typography.bodySmall,
-                color = subtitleColor,
+                color = Color.White.copy(alpha = 0.85f),
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis
             )
-
-            if (variant == BentoVariant.Plain) {
-                Spacer(Modifier.height(8.dp))
-                Canvas(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(22.dp)
-                ) {
-                    val w = size.width
-                    val h = size.height
-                    val path = Path().apply {
-                        moveTo(0f, h * 0.5f)
-                        var x = 0f
-                        val step = w / 24f
-                        while (x <= w) {
-                            val u = x / w
-                            lineTo(x, h * 0.5f + kotlin.math.sin(u * 6.28318f) * h * 0.32f)
-                            x += step
-                        }
-                    }
-                    drawPath(
-                        path = path,
-                        color = scheme.primary.copy(alpha = 0.55f),
-                        style = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round)
-                    )
-                }
-            }
         }
     }
 }

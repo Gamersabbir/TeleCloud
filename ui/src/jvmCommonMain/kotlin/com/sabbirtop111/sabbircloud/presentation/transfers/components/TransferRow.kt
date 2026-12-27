@@ -107,10 +107,10 @@ internal fun TransferRow(
                             }
                         },
                         style = MaterialTheme.typography.bodySmall,
-                        color = if (transfer.state == TransferState.FAILED) {
-                            MaterialTheme.colorScheme.error
-                        } else {
-                            MaterialTheme.colorScheme.onSurfaceVariant
+                        color = when (transfer.state) {
+                            TransferState.FAILED -> MaterialTheme.colorScheme.error
+                            TransferState.COMPLETED -> MaterialTheme.colorScheme.tertiary
+                            else -> MaterialTheme.colorScheme.onSurfaceVariant
                         },
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis
@@ -162,7 +162,11 @@ internal fun TransferRow(
                     Text(
                         text = Formatters.percent(transfer.progress),
                         style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = if (transfer.state == TransferState.RUNNING) {
+                            MaterialTheme.colorScheme.primary
+                        } else {
+                            MaterialTheme.colorScheme.onSurfaceVariant
+                        },
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f)
@@ -171,7 +175,11 @@ internal fun TransferRow(
                     Text(
                         text = transferRate(transfer),
                         style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = if (transfer.state == TransferState.RUNNING) {
+                            MaterialTheme.colorScheme.primary
+                        } else {
+                            MaterialTheme.colorScheme.onSurfaceVariant
+                        },
                         maxLines = 1
                     )
                 }

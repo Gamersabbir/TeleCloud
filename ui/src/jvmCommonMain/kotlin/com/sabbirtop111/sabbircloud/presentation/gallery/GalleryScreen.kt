@@ -1,5 +1,6 @@
 package com.sabbirtop111.sabbircloud.presentation.gallery
 
+import com.sabbirtop111.sabbircloud.presentation.navigation.TabRefreshBus
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.background
@@ -199,6 +200,13 @@ fun GalleryScreen(
     viewModel: GalleryViewModel = koinViewModel()
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+
+    LaunchedEffect(Unit) {
+        TabRefreshBus.events.collect { destination ->
+            if (destination == TopLevelDestination.GALLERY) viewModel.refresh()
+        }
+    }
+
     val media = viewModel.pagedMedia.collectAsLazyPagingItems()
     val refreshing by viewModel.refreshing.collectAsStateWithLifecycle()
     var confirmTrash by remember { mutableStateOf(false) }
@@ -411,7 +419,8 @@ fun GalleryScreen(
             add(
                 MenuAction(
                     label = stringResource(Res.string.common_move_trash),
-                    icon = Icons.Filled.DeleteOutline
+                    icon = Icons.Filled.DeleteOutline,
+                    destructive = true
                 ) { confirmTrash = true }
             )
         }
@@ -499,7 +508,8 @@ fun GalleryScreen(
             ) { viewModel.showAlbumInfo(folder) },
             MenuAction(
                 label = stringResource(Res.string.common_move_trash),
-                icon = Icons.Filled.DeleteOutline
+                icon = Icons.Filled.DeleteOutline,
+                destructive = true
             ) { albumTrashId = folder.id }
         )
     }.orEmpty()
