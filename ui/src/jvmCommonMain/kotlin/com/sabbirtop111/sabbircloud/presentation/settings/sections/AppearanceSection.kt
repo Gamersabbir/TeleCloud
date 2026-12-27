@@ -106,8 +106,13 @@ internal fun AppearanceSection(state: SettingsUiState, viewModel: SettingsViewMo
     val languageOptions = remember(languageLabels) {
         val collator = Collator.getInstance(Locale.ROOT)
         val options = AppLanguage.entries.zip(languageLabels)
+        val system = options.first { it.first == AppLanguage.SYSTEM }
+        val bengali = options.first { it.first == AppLanguage.BENGALI }
+        val rest = options
+            .filter { it.first != AppLanguage.SYSTEM && it.first != AppLanguage.BENGALI }
+            .sortedWith(compareBy(collator) { it.second })
 
-        options.take(1) + options.drop(1).sortedWith(compareBy(collator) { it.second })
+        listOf(system, bengali) + rest
     }
 
     val themeColors = ThemeColor.entries.filter { it != ThemeColor.AUTO || capabilities.supportsDynamicColor }

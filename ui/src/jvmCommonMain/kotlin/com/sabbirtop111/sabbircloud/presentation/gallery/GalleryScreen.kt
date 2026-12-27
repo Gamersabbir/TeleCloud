@@ -1,5 +1,6 @@
 package com.sabbirtop111.sabbircloud.presentation.gallery
 
+import androidx.compose.runtime.mutableIntStateOf
 import com.sabbirtop111.sabbircloud.presentation.navigation.TabRefreshBus
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.clickable
@@ -201,12 +202,6 @@ fun GalleryScreen(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
 
-    LaunchedEffect(Unit) {
-        TabRefreshBus.events.collect { destination ->
-            if (destination == TopLevelDestination.GALLERY) viewModel.refresh()
-        }
-    }
-
     val media = viewModel.pagedMedia.collectAsLazyPagingItems()
     val refreshing by viewModel.refreshing.collectAsStateWithLifecycle()
     var confirmTrash by remember { mutableStateOf(false) }
@@ -275,6 +270,31 @@ fun GalleryScreen(
         mediaListState.rememberPosition(viewModel.listPosition, media.itemCount)
     } else {
         mediaGridState.rememberPosition(viewModel.listPosition, media.itemCount)
+    }
+
+    var galleryRestoreIndex by remember { mutableStateOf<Int?>(null) }
+    var galleryRestoreOffset by remember { mutableIntStateOf(0) }
+
+    LaunchedEffect(Unit) {
+        TabRefreshBus.events.collect { destination ->
+            if (destination == TopLevelDestination.GALLERY) {
+                galleryRestoreIndex = scrolled.firstVisibleItemIndex
+                galleryRestoreOffset = scrolled.firstVisibleItemScrollOffset
+                viewModel.refresh()
+            }
+        }
+    }
+
+    LaunchedEffect(refreshing) {
+        val index = galleryRestoreIndex
+        if (!refreshing && index != null && index > 0 && index < media.itemCount) {
+            if (state.viewMode == ViewMode.LIST) {
+                mediaListState.animateScrollToItem(index, galleryRestoreOffset)
+            } else {
+                mediaGridState.animateScrollToItem(index, galleryRestoreOffset)
+            }
+            galleryRestoreIndex = null
+        }
     }
 
     val lifted by rememberToolbarLift(scrolled)

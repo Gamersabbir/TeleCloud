@@ -232,6 +232,11 @@ class HomeViewModel(
         homeSearchCategory.value = value
     }
 
+    fun clearHomeSearch() {
+        homeSearchQuery.value = ""
+        homeSearchCategory.value = null
+    }
+
     fun clearHomeRecentSearches() {
         viewModelScope.launch {
             runCatching {

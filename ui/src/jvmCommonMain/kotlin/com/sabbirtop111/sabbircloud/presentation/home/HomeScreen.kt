@@ -177,6 +177,10 @@ fun HomeScreen(
 
     val homeListState = rememberLazyListState()
 
+    LaunchedEffect(Unit) {
+        viewModel.clearHomeSearch()
+    }
+
     var tabRefreshing by remember { mutableStateOf(false) }
 
     LaunchedEffect(tabRefreshing) {
