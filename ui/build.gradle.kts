@@ -40,6 +40,9 @@ kotlin {
             dependencies {
                 implementation(libs.androidx.core.ktx)
                 implementation(libs.google.android.material)
+                implementation(libs.telephoto.zoomable.coil)
+                implementation(libs.androidx.media3.exoplayer)
+                implementation(libs.androidx.media3.ui)
             }
         }
 

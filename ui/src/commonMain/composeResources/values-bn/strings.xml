@@ -1194,6 +1194,11 @@
     <string name="files_folders_title">ফোল্ডারসমূহ</string>
     <string name="files_media_videos">মিডিয়া ও ভিডিও</string>
     <string name="localstorage_title">লোকাল স্টোরেজ</string>
+    <string name="localstorage_backup">ব্যাকআপ</string>
+    <string name="localstorage_backed_up">ব্যাকআপ হয়েছে</string>
+    <string name="localstorage_backup_failed_retry">ব্যাকআপ ব্যর্থ হয়েছে · আবার চেষ্টা করুন</string>
+    <string name="localstorage_uploading_percent">আপলোড হচ্ছে %1$d%%</string>
+    <string name="localstorage_open_external">বাইরের app-এ খুলুন</string>
     <string name="localstorage_filtered_count">%1$dটি ছবি · %2$dটি ভিডিও</string>
     <string name="localstorage_all">সব</string>
     <string name="localstorage_empty_title">কোনো ছবি বা ভিডিও পাওয়া যায়নি</string>

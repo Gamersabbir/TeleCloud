@@ -21,10 +21,23 @@ sealed interface LocalListItem {
     }
 }
 
+/** Backup progress of one device-local file towards the cloud drive. */
+sealed interface LocalBackupState {
+
+    data class Uploading(val progress: Float) : LocalBackupState
+
+    data object Done : LocalBackupState
+
+    data object Failed : LocalBackupState
+}
+
 data class LocalStorageUiState(
     val loading: Boolean = true,
     val filter: LocalMediaFilter = LocalMediaFilter.ALL,
     val items: List<LocalListItem> = emptyList(),
+    /** The filtered media as a flat list, for the full-screen pager. */
+    val media: List<LocalMediaItem> = emptyList(),
     val photoCount: Int = 0,
-    val videoCount: Int = 0
+    val videoCount: Int = 0,
+    val backupStates: Map<String, LocalBackupState> = emptyMap()
 )
