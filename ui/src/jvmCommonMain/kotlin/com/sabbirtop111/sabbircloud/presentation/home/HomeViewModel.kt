@@ -1,5 +1,6 @@
 package com.sabbirtop111.sabbircloud.presentation.home
 
+import com.sabbirtop111.sabbircloud.presentation.navigation.ForegroundBus
 import com.sabbirtop111.sabbircloud.core.telegram.TelegramConnectionState
 import com.sabbirtop111.sabbircloud.domain.model.SortDirection
 import com.sabbirtop111.sabbircloud.domain.model.FileSortField
@@ -119,7 +120,17 @@ class HomeViewModel(
     private val homeSearchQuery = MutableStateFlow("")
     private val homeSearchCategory = MutableStateFlow<FileCategory?>(null)
 
+    /** UI reads these directly, so clearing the VM flows clears the bar everywhere. */
+    val homeSearchQueryText: StateFlow<String> = homeSearchQuery.asStateFlow()
+    val homeSearchCategoryState: StateFlow<FileCategory?> = homeSearchCategory.asStateFlow()
+
     init {
+        viewModelScope.launch {
+            ForegroundBus.events.collect {
+                homeSearchQuery.value = ""
+                homeSearchCategory.value = null
+            }
+        }
         viewModelScope.launch {
             loadCurrentUser()
             telegramAuthRepository.connectionState.collect { connection ->

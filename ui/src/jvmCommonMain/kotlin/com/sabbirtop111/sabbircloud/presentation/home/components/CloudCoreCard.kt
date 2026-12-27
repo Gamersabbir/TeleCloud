@@ -209,7 +209,7 @@ internal fun CloudCoreCard(
                         text = "${Formatters.percent(fraction)} · ${stringResource(Res.string.home_stat_backed_up)}",
                         style = MaterialTheme.typography.labelLarge,
                         fontWeight = FontWeight.Bold,
-                        color = scheme.primary,
+                        color = if (fraction >= 1f) Color(0xFF10B981) else scheme.primary,
                         maxLines = 1
                     )
                 }

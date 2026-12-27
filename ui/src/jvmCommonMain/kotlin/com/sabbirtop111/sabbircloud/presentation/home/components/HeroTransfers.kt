@@ -1,5 +1,6 @@
 package com.sabbirtop111.sabbircloud.presentation.home.components
 
+import androidx.compose.ui.graphics.Color
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.expandVertically
@@ -48,7 +49,8 @@ internal fun HeroTransfers(
     showProgress: Boolean,
     failedCount: Int,
     onOpenTransfers: () -> Unit,
-    onRetryFailed: () -> Unit
+    onRetryFailed: () -> Unit,
+    dark: Boolean = false
 ) {
     var lastProgress by remember { mutableStateOf(progress) }
     if (progress.count > 0) lastProgress = progress
@@ -87,7 +89,7 @@ internal fun HeroTransfers(
                 Icon(
                     imageVector = Icons.Outlined.ErrorOutline,
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.error,
+                    tint = if (dark) Color(0xFFFCA5A5) else MaterialTheme.colorScheme.error,
                     modifier = Modifier.size(20.dp)
                 )
                 Spacer(Modifier.width(8.dp))
@@ -98,7 +100,7 @@ internal fun HeroTransfers(
                         lastFailed
                     ),
                     style = MaterialTheme.typography.titleSmall,
-                    color = MaterialTheme.colorScheme.onSurface,
+                    color = if (dark) Color.White else MaterialTheme.colorScheme.onSurface,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f)
@@ -106,7 +108,10 @@ internal fun HeroTransfers(
                 Spacer(Modifier.width(8.dp))
                 OutlinedButton(
                     onClick = onRetryFailed,
-                    shapes = ButtonDefaults.shapes()
+                    shapes = ButtonDefaults.shapes(),
+                    colors = ButtonDefaults.outlinedButtonColors(
+                        contentColor = if (dark) Color.White else MaterialTheme.colorScheme.primary
+                    )
                 ) { Text(stringResource(Res.string.common_retry)) }
             }
         }
