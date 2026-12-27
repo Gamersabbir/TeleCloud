@@ -1,5 +1,6 @@
 package com.sabbirtop111.sabbircloud.presentation.components
 
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
@@ -100,12 +101,34 @@ fun FileGridItem(
                 )
             }
 
+            val durationLabel = file.durationMs?.takeIf { it > 0 }?.let(Formatters::duration)
+            if (durationLabel != null) {
+                Text(
+                    text = durationLabel,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = Color.White,
+                    modifier = Modifier
+                        .align(Alignment.BottomEnd)
+                        .padding(6.dp)
+                        .clip(MaterialTheme.shapes.extraSmall)
+                        .background(Color.Black.copy(alpha = 0.55f))
+                        .padding(horizontal = 5.dp, vertical = 2.dp)
+                )
+            }
+
             if (file.backupState != BackupState.BACKED_UP) {
                 BackupStateBadge(
                     file = file,
                     modifier = Modifier
                         .align(Alignment.BottomEnd)
                         .padding(6.dp)
+                        .then(
+                            if (durationLabel != null) {
+                                Modifier.offset(y = (-24).dp)
+                            } else {
+                                Modifier
+                            }
+                        )
                         .alpha(BADGE_ALPHA)
                 )
             }

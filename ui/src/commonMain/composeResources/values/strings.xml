@@ -476,7 +476,7 @@
     <string name="gallery_tab_all">All</string>
     <string name="gallery_tab_photos">Photos</string>
     <string name="gallery_tab_videos">Videos</string>
-    <string name="gallery_title">Gallery</string>
+    <string name="gallery_title">Cloud Gallery</string>
 
     <!-- Preview -->
     <string name="preview_add_favorites">Add to favorites</string>
@@ -1269,6 +1269,14 @@
     <string name="files_segment_telegram">Telegram Drive</string>
     <string name="files_segment_local">Local Storage</string>
     <string name="files_segment_vault">Shared Vault</string>
+    <string name="files_my_cloud">My Cloud</string>
+    <string name="files_upload_island_sub">%1$d%% · %2$s / %3$s</string>
+    <string name="files_upload_left_seconds">%1$ds left</string>
+    <string name="files_upload_left_minutes">%1$dm left</string>
+    <string name="gallery_batch_actions">Batch actions</string>
+    <string name="gallery_view_grid">Grid view</string>
+    <string name="gallery_view_list">List view</string>
+    <string name="home_sync_status">%1$s · Sync Active</string>
     <string name="files_folders_title">Folders</string>
     <string name="files_media_videos">Media &amp; Videos</string>
     <string name="localstorage_title">Local Storage</string>

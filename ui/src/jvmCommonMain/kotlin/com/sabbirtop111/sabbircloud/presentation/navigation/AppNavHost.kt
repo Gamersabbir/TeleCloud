@@ -214,7 +214,8 @@ fun AppNavHost(
                     },
                     onOpenFolder = { folderId, fileId ->
                         navController.navigateOnce(Route.Files(folderId, fileId))
-                    }
+                    },
+                    onOpenSearch = { navController.navigateOnce(Route.Search()) }
                 )
             }
         }
@@ -228,7 +229,8 @@ fun AppNavHost(
                     onOpenFolder = { folderId, fileId ->
                         navController.navigateOnce(Route.Files(folderId, fileId))
                     },
-                    onBack = { navController.popBackStackOnce() }
+                    onBack = { navController.popBackStackOnce() },
+                    onOpenSearch = { navController.navigateOnce(Route.Search()) }
                 )
             }
         }

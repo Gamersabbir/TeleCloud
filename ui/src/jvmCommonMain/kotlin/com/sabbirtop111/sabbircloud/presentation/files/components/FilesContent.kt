@@ -3,6 +3,7 @@ package com.sabbirtop111.sabbircloud.presentation.files.components
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -28,6 +29,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Icon
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Folder
+import androidx.compose.material.icons.filled.CloudUpload
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -51,6 +53,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.itemKey
 import com.sabbirtop111.sabbircloud.domain.model.DriveFile
+import com.sabbirtop111.sabbircloud.domain.model.TransferTask
 import com.sabbirtop111.sabbircloud.domain.model.DriveFolder
 import com.sabbirtop111.sabbircloud.domain.model.FileCategory
 import com.sabbirtop111.sabbircloud.domain.model.StorageSlice
@@ -95,6 +98,9 @@ import com.sabbirtop111.sabbircloud.resources.files_segment_local
 import com.sabbirtop111.sabbircloud.resources.files_media_videos
 import com.sabbirtop111.sabbircloud.resources.files_folders_title
 import com.sabbirtop111.sabbircloud.resources.files_uploading_status
+import com.sabbirtop111.sabbircloud.resources.files_upload_left_minutes
+import com.sabbirtop111.sabbircloud.resources.files_upload_left_seconds
+import com.sabbirtop111.sabbircloud.resources.files_upload_island_sub
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.pluralStringResource
 import kotlin.math.roundToInt
@@ -114,7 +120,6 @@ internal fun FilesContent(
     onRequestTrash: () -> Unit,
     onBack: (() -> Unit)?,
     storageByCategory: List<StorageSlice>,
-    transferProgress: TransferProgress,
     onOpenCategory: (FileCategory) -> Unit,
     onOpenLocalStorage: () -> Unit,
     onOpenVault: () -> Unit,
@@ -254,7 +259,6 @@ internal fun FilesContent(
             if (isRoot) {
                 FilesRootHeader(
                     storageByCategory = storageByCategory,
-                    transferProgress = transferProgress,
                     folders = state.folders,
                     onOpenFolder = onOpenFolder,
                     onOpenCategory = onOpenCategory,
@@ -422,7 +426,6 @@ internal fun FilesContent(
 @Composable
 private fun FilesRootHeader(
     storageByCategory: List<StorageSlice>,
-    transferProgress: TransferProgress,
     folders: List<DriveFolder>,
     onOpenFolder: (String) -> Unit,
     onOpenCategory: (FileCategory) -> Unit,
@@ -570,11 +573,16 @@ private fun FilesRootHeader(
                 MaterialTheme.colorScheme.surfaceContainerHighest
             )
 
-            LazyRow(
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                modifier = Modifier.fillMaxWidth()
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                items(folders.take(6), key = { "layered-folder-${it.id}" }) { folder ->
+                folders.take(6).chunked(2).forEach { rowFolders ->
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        rowFolders.forEach { folder ->
                     val index = folders.indexOf(folder)
                     val container = palette[index % palette.size]
                     val filesText = pluralStringResource(
@@ -592,12 +600,16 @@ private fun FilesRootHeader(
                         filesText
                     }
 
-                    Box(modifier = Modifier.size(width = 196.dp, height = 96.dp)) {
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(96.dp)
+                    ) {
                         Box(
                             modifier = Modifier
                                 .align(Alignment.TopEnd)
+                                .fillMaxSize()
                                 .offset(x = (-8).dp, y = 8.dp)
-                                .size(width = 168.dp, height = 80.dp)
                                 .clip(MaterialTheme.shapes.large)
                                 .background(container.copy(alpha = 0.55f))
                         )
@@ -633,33 +645,12 @@ private fun FilesRootHeader(
                             )
                         }
                     }
+                        }
+                        if (rowFolders.size == 1) {
+                            Spacer(Modifier.weight(1f))
+                        }
+                    }
                 }
-            }
-        }
-
-        if (transferProgress.count > 0) {
-            Spacer(Modifier.height(12.dp))
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(MaterialTheme.shapes.large)
-                    .background(MaterialTheme.colorScheme.surfaceContainer)
-                    .padding(14.dp)
-            ) {
-                Text(
-                    text = stringResource(
-                        Res.string.files_uploading_status,
-                        transferProgress.count,
-                        (transferProgress.fraction * 100).roundToInt()
-                    ),
-                    style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = FontWeight.Medium
-                )
-                Spacer(Modifier.height(8.dp))
-                LinearProgressIndicator(
-                    progress = { transferProgress.fraction },
-                    modifier = Modifier.fillMaxWidth()
-                )
             }
         }
 
@@ -786,3 +777,93 @@ private const val FOCUS_TINT_ALPHA = 0.9f
 private const val FOCUS_FILL_SCALE = 0.25f
 private val FOCUS_OUTLINE_WIDTH = 3.dp
 private val FOCUS_TINT_RADIUS = 18.dp
+
+/** Floating upload status bar shown above the bottom dock while a file uploads. */
+@Composable
+internal fun UploadIsland(
+    task: TransferTask,
+    modifier: Modifier = Modifier
+) {
+    val scheme = MaterialTheme.colorScheme
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(MaterialTheme.shapes.extraLarge)
+            .background(scheme.surfaceContainer)
+            .border(1.dp, scheme.outlineVariant, MaterialTheme.shapes.extraLarge)
+            .padding(12.dp)
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(
+                modifier = Modifier
+                    .size(36.dp)
+                    .clip(CircleShape)
+                    .background(scheme.primaryContainer),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = Icons.Filled.CloudUpload,
+                    contentDescription = null,
+                    tint = scheme.primary,
+                    modifier = Modifier.size(19.dp)
+                )
+            }
+            Spacer(Modifier.width(10.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = task.displayName,
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Text(
+                    text = stringResource(
+                        Res.string.files_upload_island_sub,
+                        (task.progress * 100).roundToInt(),
+                        Formatters.bytes(task.transferredBytes),
+                        Formatters.bytes(task.sizeBytes)
+                    ),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = scheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+            val remainingBytes = (task.sizeBytes - task.transferredBytes).coerceAtLeast(0L)
+            val etaSeconds = if (task.speedBytesPerSecond > 0 && remainingBytes > 0) {
+                remainingBytes / task.speedBytesPerSecond
+            } else {
+                null
+            }
+            if (etaSeconds != null && etaSeconds in 1..3599) {
+                Spacer(Modifier.width(8.dp))
+                Text(
+                    text = if (etaSeconds < 60) {
+                        stringResource(Res.string.files_upload_left_seconds, etaSeconds.toInt())
+                    } else {
+                        stringResource(
+                            Res.string.files_upload_left_minutes,
+                            (etaSeconds / 60).toInt()
+                        )
+                    },
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = scheme.primary,
+                    modifier = Modifier
+                        .clip(CircleShape)
+                        .border(1.dp, scheme.primary.copy(alpha = 0.4f), CircleShape)
+                        .padding(horizontal = 8.dp, vertical = 3.dp)
+                )
+            }
+        }
+        Spacer(Modifier.height(8.dp))
+        LinearProgressIndicator(
+            progress = { task.progress },
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(4.dp)
+                .clip(CircleShape)
+        )
+    }
+}
