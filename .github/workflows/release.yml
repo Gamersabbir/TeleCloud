@@ -63,12 +63,7 @@ jobs:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-        run: |
-          ./gradlew :android:assembleRelease -PwithFfmpegDecoder > assemble-output.log 2>&1 || {
-            grep -iE "error:|exception|failed|parse" assemble-output.log | head -60 | while IFS= read -r line; do echo "::error::$line"; done
-            tail -60 assemble-output.log
-            exit 1
-          }
+        run: ./gradlew :android:assembleRelease -PwithFfmpegDecoder
 
       - uses: actions/upload-artifact@v7
         with:
