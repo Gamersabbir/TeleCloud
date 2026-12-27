@@ -23,3 +23,34 @@
 -keepclasseswithmembers class com.sabbirtop111.sabbircloud.data.remote.telegram.** {
     kotlinx.serialization.KSerializer serializer(...);
 }
+
+# kotlinx.serialization serializers are resolved REFLECTIVELY at runtime
+# (Navigation type-safe routes, JSON payloads). R8 must not strip or rename
+# the generated $$serializer classes or Companion.serializer() methods,
+# otherwise release builds crash on first composition with
+# "Serializer for class ... is not found" while debug/desktop builds work.
+# This must cover ALL @Serializable classes (navigation routes, GitHub
+# release model, file base, collection sections, telegram models, ...),
+# not just one package.
+-keepattributes *Annotation*, InnerClasses, EnclosingMethod
+-keep class *$$serializer { *; }
+-keepclassmembers class *$$serializer { *; }
+-if @kotlinx.serialization.Serializable class ** {
+    kotlinx.serialization.KSerializer serializer(...);
+}
+-keepclassmembers class <1> {
+    kotlinx.serialization.KSerializer serializer(...);
+}
+-if @kotlinx.serialization.Serializable class ** {
+    <fields>;
+}
+-keepclassmembers class * {
+    @kotlinx.serialization.Serializable <fields>;
+}
+-if @kotlinx.serialization.Serializable class ** {
+    *** INSTANCE;
+}
+-keepclassmembers class * {
+    public static final INSTANCE;
+}
+-dontwarn kotlinx.serialization.**
