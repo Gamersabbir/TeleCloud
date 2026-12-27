@@ -1,5 +1,6 @@
 package com.sabbirtop111.sabbircloud.presentation.files
 
+import com.sabbirtop111.sabbircloud.presentation.files.components.UploadIsland
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -155,6 +156,7 @@ import com.sabbirtop111.sabbircloud.resources.common_share
 import com.sabbirtop111.sabbircloud.resources.common_storage_actions
 import com.sabbirtop111.sabbircloud.resources.common_upload
 import com.sabbirtop111.sabbircloud.resources.files
+import com.sabbirtop111.sabbircloud.resources.files_my_cloud
 import com.sabbirtop111.sabbircloud.resources.files_add_files
 import com.sabbirtop111.sabbircloud.resources.files_add_folder
 import com.sabbirtop111.sabbircloud.resources.files_archive
@@ -236,7 +238,7 @@ fun FilesScreen(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val storageByCategory by viewModel.storageByCategory.collectAsStateWithLifecycle()
-    val transferProgress by viewModel.transferProgress.collectAsStateWithLifecycle()
+    val activeUpload by viewModel.activeUpload.collectAsStateWithLifecycle()
     val renameTarget by viewModel.renameTarget.collectAsStateWithLifecycle()
     val files = viewModel.pagedFiles.collectAsLazyPagingItems()
     val infoTarget by viewModel.infoTarget.collectAsStateWithLifecycle()
@@ -762,7 +764,17 @@ fun FilesScreen(
                             TopAppBar(
                                 colors = liftedTopAppBarColors(lifted),
                                 title = {
-                                    GlassToolbarTitle { Text(stringResource(Res.string.files)) }
+                                    GlassToolbarTitle {
+                                    Text(
+                                        stringResource(
+                                            if (state.folderId == null) {
+                                                Res.string.files_my_cloud
+                                            } else {
+                                                Res.string.files
+                                            }
+                                        )
+                                    )
+                                }
                                 },
                                 navigationIcon = {
                                     onBack?.let {
@@ -896,7 +908,6 @@ fun FilesScreen(
                                     onRequestTrash = { confirmTrash = true },
                                     onBack = onBack,
                                     storageByCategory = storageByCategory,
-                                    transferProgress = transferProgress,
                                     onOpenCategory = onOpenCategory,
                                     onOpenLocalStorage = onOpenLocalStorage,
                                     onOpenVault = onOpenVault,
@@ -935,6 +946,19 @@ fun FilesScreen(
                         snackbarHeight = with(density) { size.height.toDp() }
                     },
                     backdrop = scaffoldBackdrop
+                )
+            }
+
+            activeUpload?.takeIf { !state.selectionMode }?.let { task ->
+                UploadIsland(
+                    task = task,
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .padding(
+                            start = 16.dp,
+                            end = 16.dp,
+                            bottom = LocalBottomBarInset.current + 12.dp
+                        )
                 )
             }
         }

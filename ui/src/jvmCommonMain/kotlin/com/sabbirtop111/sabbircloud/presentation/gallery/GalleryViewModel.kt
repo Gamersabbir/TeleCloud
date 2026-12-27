@@ -1,5 +1,6 @@
 package com.sabbirtop111.sabbircloud.presentation.gallery
 
+import com.sabbirtop111.sabbircloud.domain.model.ViewMode
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -337,6 +338,20 @@ class GalleryViewModel(
             settingsRepository.update { prefs ->
                 val next = transform(GridZoomLevel(prefs.galleryViewMode, prefs.galleryGridSize))
                 prefs.copy(galleryViewMode = next.viewMode, galleryGridSize = next.gridSize)
+            }
+        }
+    }
+
+    fun toggleViewMode() {
+        viewModelScope.launch {
+            settingsRepository.update { prefs ->
+                prefs.copy(
+                    galleryViewMode = if (prefs.galleryViewMode == ViewMode.LIST) {
+                        ViewMode.GRID
+                    } else {
+                        ViewMode.LIST
+                    }
+                )
             }
         }
     }

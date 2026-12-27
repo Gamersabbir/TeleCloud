@@ -23,6 +23,9 @@ import com.sabbirtop111.sabbircloud.domain.model.FileSortField
 import com.sabbirtop111.sabbircloud.domain.model.SortDirection
 import com.sabbirtop111.sabbircloud.domain.model.StorageSlice
 import com.sabbirtop111.sabbircloud.domain.model.TransferProgress
+import com.sabbirtop111.sabbircloud.domain.model.TransferState
+import com.sabbirtop111.sabbircloud.domain.model.TransferTask
+import com.sabbirtop111.sabbircloud.domain.model.TransferType
 import com.sabbirtop111.sabbircloud.domain.model.UserPreferences
 import com.sabbirtop111.sabbircloud.domain.repository.FileRepository
 import com.sabbirtop111.sabbircloud.domain.repository.ChannelRepository
@@ -291,6 +294,18 @@ class FilesViewModel(
     val transferProgress: StateFlow<TransferProgress> =
         transferRepository.observeActiveProgress()
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), TransferProgress())
+
+    /** The currently uploading/backing-up task, for the floating upload island. */
+    val activeUpload: StateFlow<TransferTask?> =
+        transferRepository.observeActiveDownloads()
+            .map { tasks ->
+                val uploads = tasks.filter { task ->
+                    task.type == TransferType.UPLOAD || task.type == TransferType.BACKUP
+                }
+                uploads.firstOrNull { it.state == TransferState.RUNNING }
+                    ?: uploads.firstOrNull { it.state == TransferState.QUEUED }
+            }
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     private var folderGoneNoticed = false
 

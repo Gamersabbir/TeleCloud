@@ -1,5 +1,23 @@
 package com.sabbirtop111.sabbircloud.presentation.gallery
 
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.background
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.ui.text.font.FontWeight
+import com.sabbirtop111.sabbircloud.resources.gallery_view_list
+import com.sabbirtop111.sabbircloud.resources.gallery_view_grid
+import com.sabbirtop111.sabbircloud.resources.gallery_batch_actions
+import com.sabbirtop111.sabbircloud.resources.files_search
+import androidx.compose.ui.semantics.Role
+import androidx.compose.material.icons.automirrored.filled.List
+import androidx.compose.material.icons.filled.ViewModule
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.border
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -177,6 +195,7 @@ fun GalleryScreen(
     onOpenFolder: ((String, String) -> Unit)?,
     onBack: (() -> Unit)? = null,
     onShowFiles: (() -> Unit)? = null,
+    onOpenSearch: (() -> Unit)? = null,
     viewModel: GalleryViewModel = koinViewModel()
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -577,10 +596,23 @@ fun GalleryScreen(
 
         GlassScaffold(
             snackbarHost = {
-                BottomBarSnackbarHost(
-                    hostState = snackbarHostState,
-                    applyInset = !state.selectionMode
-                )
+                Box(Modifier.fillMaxWidth()) {
+                    BottomBarSnackbarHost(
+                        hostState = snackbarHostState,
+                        applyInset = !state.selectionMode
+                    )
+                    if (state.selectionMode && !plainClick) {
+                        GallerySelectionPill(
+                            count = state.selection.size,
+                            expanded = showSelectionOverflow,
+                            onExpandedChange = { showSelectionOverflow = it },
+                            actions = selectionActions,
+                            modifier = Modifier
+                                .align(Alignment.BottomCenter)
+                                .padding(bottom = LocalBottomBarInset.current + 12.dp)
+                        )
+                    }
+                }
             },
             topBar = {
                     Column {
@@ -749,6 +781,35 @@ fun GalleryScreen(
 
                                 GlassToolbarItem {
                                     Row(verticalAlignment = Alignment.CenterVertically) {
+                                        onOpenSearch?.let { openSearch ->
+                                            IconTooltip(label = stringResource(Res.string.files_search)) {
+                                                IconButton(onClick = openSearch) {
+                                                    Icon(
+                                                        imageVector = Icons.Filled.Search,
+                                                        contentDescription = stringResource(Res.string.files_search)
+                                                    )
+                                                }
+                                            }
+                                        }
+
+                                        val viewLabelRes = if (state.viewMode == ViewMode.LIST) {
+                                            Res.string.gallery_view_grid
+                                        } else {
+                                            Res.string.gallery_view_list
+                                        }
+                                        IconTooltip(label = stringResource(viewLabelRes)) {
+                                            IconButton(onClick = viewModel::toggleViewMode) {
+                                                Icon(
+                                                    imageVector = if (state.viewMode == ViewMode.LIST) {
+                                                        Icons.Filled.ViewModule
+                                                    } else {
+                                                        Icons.AutoMirrored.Filled.List
+                                                    },
+                                                    contentDescription = stringResource(viewLabelRes)
+                                                )
+                                            }
+                                        }
+
                                         RefreshAction(refreshing = refreshing, onRefresh = viewModel::refresh)
 
                                         var showSortMenu by remember { mutableStateOf(false) }
@@ -1115,10 +1176,18 @@ fun GalleryScreen(
                                     count = media.itemCount,
                                     key = media.itemKey { it.key },
                                     span = { index ->
-                                        if (media.peek(index) is GalleryListItem.DayHeader) {
-                                            GridItemSpan(maxLineSpan)
-                                        } else {
-                                            GridItemSpan(1)
+                                        val item = media.peek(index)
+                                        when {
+                                            item is GalleryListItem.DayHeader ->
+                                                GridItemSpan(maxLineSpan)
+
+                                            item is GalleryListItem.Media &&
+                                                state.gridSize >= 3 &&
+                                                index > 0 &&
+                                                media.peek(index - 1) is GalleryListItem.DayHeader ->
+                                                GridItemSpan(2)
+
+                                            else -> GridItemSpan(1)
                                         }
                                     }
                                 ) { index ->
@@ -1177,3 +1246,47 @@ fun GalleryScreen(
 }
 
 private const val TAB_SCROLL_THRESHOLD = 6f
+
+@Composable
+private fun GallerySelectionPill(
+    count: Int,
+    expanded: Boolean,
+    onExpandedChange: (Boolean) -> Unit,
+    actions: List<MenuAction>,
+    modifier: Modifier = Modifier
+) {
+    Box(modifier = modifier) {
+        Row(
+            modifier = Modifier
+                .clip(CircleShape)
+                .background(MaterialTheme.colorScheme.surfaceContainer)
+                .border(1.dp, MaterialTheme.colorScheme.outlineVariant, CircleShape)
+                .clickable(role = Role.Button) { onExpandedChange(true) }
+                .padding(horizontal = 16.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = stringResource(Res.string.common_selection_count, count),
+                style = MaterialTheme.typography.labelLarge
+            )
+            Spacer(Modifier.width(6.dp))
+            Text(
+                text = "·",
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Spacer(Modifier.width(6.dp))
+            Text(
+                text = stringResource(Res.string.gallery_batch_actions),
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.primary
+            )
+        }
+        ActionMenu(
+            expanded = expanded,
+            onDismissRequest = { onExpandedChange(false) },
+            actions = actions
+        )
+    }
+}

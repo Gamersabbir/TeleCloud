@@ -11,6 +11,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
@@ -32,6 +33,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -74,6 +76,7 @@ import com.sabbirtop111.sabbircloud.presentation.common.add
 import com.sabbirtop111.sabbircloud.presentation.components.BottomBarSnackbarHost
 import com.sabbirtop111.sabbircloud.presentation.components.ConfirmDialog
 import com.sabbirtop111.sabbircloud.presentation.components.ConnectionDot
+import com.sabbirtop111.sabbircloud.presentation.components.ConnectionIndicator
 import com.sabbirtop111.sabbircloud.presentation.components.DriveAvatarSwitcher
 import com.sabbirtop111.sabbircloud.presentation.components.FileThumbnail
 import com.sabbirtop111.sabbircloud.presentation.components.FolderGlyph
@@ -118,6 +121,7 @@ import com.sabbirtop111.sabbircloud.resources.home_section_favorites
 import com.sabbirtop111.sabbircloud.resources.home_section_recent
 import com.sabbirtop111.sabbircloud.resources.home_section_on_this_day
 import com.sabbirtop111.sabbircloud.resources.home_section_storage
+import com.sabbirtop111.sabbircloud.resources.home_sync_status
 import com.sabbirtop111.sabbircloud.resources.home_see_all
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
@@ -143,6 +147,8 @@ fun HomeScreen(
     var lastConnectionStatus by remember { mutableStateOf<ConnectionStatus?>(null) }
     val scanning by viewModel.scanning.collectAsStateWithLifecycle()
     val pendingSync by viewModel.pendingSync.collectAsStateWithLifecycle()
+    val userFirstName by viewModel.userFirstName.collectAsStateWithLifecycle()
+    val uploadSpeed by viewModel.uploadSpeedBytesPerSecond.collectAsStateWithLifecycle()
 
     var shownSync by remember { mutableStateOf(pendingSync) }
     if (pendingSync.visible) shownSync = pendingSync
@@ -213,17 +219,28 @@ fun HomeScreen(
                 },
                 subtitle = {
                     AnimatedVisibility(
-                        visible = status != null,
+                        visible = status != null || uploadSpeed > 0,
                         enter = fadeIn() + expandVertically(),
                         exit = fadeOut() + shrinkVertically()
                     ) {
                         val shown = status ?: lastConnectionStatus
 
-                        if (shown != null) {
+                        if (shown != null || uploadSpeed > 0) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                ConnectionDot(status = shown.indicator)
+                                ConnectionDot(
+                                    status = shown?.indicator ?: ConnectionIndicator.CONNECTED
+                                )
                                 Spacer(Modifier.width(4.dp))
-                                Text(stringResource(shown.labelRes))
+                                Text(
+                                    if (uploadSpeed > 0) {
+                                        stringResource(
+                                            Res.string.home_sync_status,
+                                            Formatters.speed(uploadSpeed)
+                                        )
+                                    } else {
+                                        shown?.let { stringResource(it.labelRes) }.orEmpty()
+                                    }
+                                )
                             }
                         }
                     }
@@ -321,7 +338,8 @@ fun HomeScreen(
                                 else -> Res.string.home_greeting_evening
                             }
                         )
-                        val displayName = state.activeChannel?.title?.takeIf { it.isNotBlank() }
+                        val displayName = userFirstName
+                            ?: state.activeChannel?.title?.takeIf { it.isNotBlank() }
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             state.activeChannel?.let { channel ->
                                 DriveAvatarSwitcher(
@@ -363,6 +381,13 @@ fun HomeScreen(
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
+                            )
+                            Spacer(Modifier.weight(1f))
+                            Icon(
+                                imageVector = Icons.Filled.Tune,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.size(20.dp)
                             )
                         }
                     }
@@ -496,13 +521,28 @@ fun HomeScreen(
                                             .padding(8.dp),
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
-                                        FileThumbnail(
-                                            file = file,
-                                            contentDescription = file.name,
-                                            modifier = Modifier
-                                                .size(width = 76.dp, height = 54.dp)
-                                                .clip(MaterialTheme.shapes.medium)
-                                        )
+                                        Box {
+                                            FileThumbnail(
+                                                file = file,
+                                                contentDescription = file.name,
+                                                modifier = Modifier
+                                                    .size(width = 76.dp, height = 54.dp)
+                                                    .clip(MaterialTheme.shapes.medium)
+                                            )
+                                            file.durationMs?.takeIf { it > 0 }?.let { duration ->
+                                                Text(
+                                                    text = Formatters.duration(duration),
+                                                    style = MaterialTheme.typography.labelSmall,
+                                                    color = Color.White,
+                                                    modifier = Modifier
+                                                        .align(Alignment.BottomEnd)
+                                                        .padding(4.dp)
+                                                        .clip(MaterialTheme.shapes.extraSmall)
+                                                        .background(Color.Black.copy(alpha = 0.55f))
+                                                        .padding(horizontal = 5.dp, vertical = 2.dp)
+                                                )
+                                            }
+                                        }
                                         Spacer(Modifier.width(12.dp))
                                         Column(modifier = Modifier.weight(1f)) {
                                             Text(

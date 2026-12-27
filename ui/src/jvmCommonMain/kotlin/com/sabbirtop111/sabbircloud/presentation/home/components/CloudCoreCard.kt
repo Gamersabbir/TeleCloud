@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -78,9 +79,31 @@ internal fun CloudCoreCard(
                 color = scheme.primary.copy(alpha = 0.18f),
                 shape = MaterialTheme.shapes.extraLarge
             )
-            .padding(20.dp)
     ) {
-        Column {
+        Canvas(modifier = Modifier.fillMaxSize()) {
+            fun bgWave(amplitude: Float, phase: Float, baseY: Float, color: Color) {
+                val w = size.width
+                val path = Path().apply {
+                    moveTo(0f, baseY)
+                    var x = 0f
+                    val step = w / 32f
+                    while (x <= w) {
+                        val u = x / w
+                        val taper = sin(u * PI.toFloat()).coerceAtLeast(0.15f)
+                        lineTo(x, baseY + sin(u * (2 * PI).toFloat() + phase) * amplitude * taper)
+                        x += step
+                    }
+                }
+                drawPath(
+                    path = path,
+                    color = color,
+                    style = Stroke(width = 3.dp.toPx(), cap = StrokeCap.Round)
+                )
+            }
+            bgWave(size.height * 0.14f, 0.3f, size.height * 0.66f, scheme.primary.copy(alpha = 0.20f))
+            bgWave(size.height * 0.10f, 2.1f, size.height * 0.82f, scheme.tertiary.copy(alpha = 0.18f))
+        }
+        Column(modifier = Modifier.padding(20.dp)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically

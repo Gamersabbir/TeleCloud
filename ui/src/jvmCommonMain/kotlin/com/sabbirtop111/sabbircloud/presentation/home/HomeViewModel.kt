@@ -45,6 +45,8 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import com.sabbirtop111.sabbircloud.data.mapper.toDomain
 import com.sabbirtop111.sabbircloud.domain.model.DriveFile
+import com.sabbirtop111.sabbircloud.domain.model.TransferState
+import com.sabbirtop111.sabbircloud.domain.model.TransferType
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -99,6 +101,32 @@ class HomeViewModel(
         .map { it.size }
         .distinctUntilChanged()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 1)
+
+    private val _userFirstName = MutableStateFlow<String?>(null)
+
+    /** Real Telegram first name for the greeting header (mockup's "Hello …"). */
+    val userFirstName: StateFlow<String?> = _userFirstName.asStateFlow()
+
+    init {
+        viewModelScope.launch {
+            val result = telegramAuthRepository.getCurrentUser()
+            if (result is AppResult.Success) {
+                _userFirstName.value = result.value.firstName.takeIf { it.isNotBlank() }
+            }
+        }
+    }
+
+    /** Combined upload/backup speed for the live sync status line. */
+    val uploadSpeedBytesPerSecond: StateFlow<Long> =
+        transferRepository.observeActiveDownloads()
+            .map { tasks ->
+                tasks.filter { task ->
+                    (task.type == TransferType.UPLOAD || task.type == TransferType.BACKUP) &&
+                        task.state == TransferState.RUNNING
+                }.sumOf { it.speedBytesPerSecond }
+            }
+            .distinctUntilChanged()
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 0L)
 
     fun cycleDrive(direction: Int) {
         viewModelScope.launch {
