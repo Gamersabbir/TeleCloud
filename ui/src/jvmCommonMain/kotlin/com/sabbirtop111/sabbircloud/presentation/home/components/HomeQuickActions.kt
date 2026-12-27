@@ -19,10 +19,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CloudUpload
 import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.SwapVert
-import androidx.compose.material.icons.filled.Upload
 import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -42,30 +41,29 @@ import com.sabbirtop111.sabbircloud.presentation.common.Formatters
 import com.sabbirtop111.sabbircloud.presentation.platform.LocalAppIcon
 import com.sabbirtop111.sabbircloud.resources.Res
 import com.sabbirtop111.sabbircloud.resources.about_tagline
-import com.sabbirtop111.sabbircloud.resources.common_upload
 import com.sabbirtop111.sabbircloud.resources.files_add_files
-import com.sabbirtop111.sabbircloud.resources.home_quick_backup
-import com.sabbirtop111.sabbircloud.resources.home_bento_backup_sub
 import com.sabbirtop111.sabbircloud.resources.home_bento_transfers_active
 import com.sabbirtop111.sabbircloud.resources.home_bento_transfers_idle
+import com.sabbirtop111.sabbircloud.resources.home_bento_sync_sub
+import com.sabbirtop111.sabbircloud.resources.home_bento_sync_title
 import com.sabbirtop111.sabbircloud.resources.home_bento_upload_sub
+import com.sabbirtop111.sabbircloud.resources.home_bento_upload_title
 import com.sabbirtop111.sabbircloud.resources.home_bento_vault_sub
+import com.sabbirtop111.sabbircloud.resources.home_bento_vault_title
 import com.sabbirtop111.sabbircloud.resources.home_stat_backed_up
 import com.sabbirtop111.sabbircloud.resources.home_stat_cloud_size
 import com.sabbirtop111.sabbircloud.resources.home_welcome_title
 import com.sabbirtop111.sabbircloud.resources.nav_files
 import com.sabbirtop111.sabbircloud.resources.transfers
-import com.sabbirtop111.sabbircloud.resources.trash
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun QuickActionsRow(
-    scanning: Boolean,
     activeTransferCount: Int,
     onUpload: () -> Unit,
-    onBackupNow: () -> Unit,
+    onSyncNow: () -> Unit,
     onOpenTransfers: () -> Unit,
-    onOpenTrash: () -> Unit,
+    onOpenVault: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Column(
@@ -79,19 +77,18 @@ fun QuickActionsRow(
             QuickActionTile(
                 modifier = Modifier.weight(1f),
                 variant = BentoVariant.Primary,
-                icon = Icons.Filled.Upload,
-                label = stringResource(Res.string.common_upload),
+                icon = Icons.Filled.CloudUpload,
+                label = stringResource(Res.string.home_bento_upload_title),
                 subtitle = stringResource(Res.string.home_bento_upload_sub),
                 onClick = onUpload
             )
             QuickActionTile(
                 modifier = Modifier.weight(1f),
                 variant = BentoVariant.Mint,
-                icon = Icons.Filled.CloudUpload,
-                label = stringResource(Res.string.home_quick_backup),
-                subtitle = stringResource(Res.string.home_bento_backup_sub),
-                loading = scanning,
-                onClick = onBackupNow
+                icon = Icons.Filled.Refresh,
+                label = stringResource(Res.string.home_bento_sync_title),
+                subtitle = stringResource(Res.string.home_bento_sync_sub),
+                onClick = onSyncNow
             )
         }
 
@@ -115,9 +112,9 @@ fun QuickActionsRow(
                 modifier = Modifier.weight(1f),
                 variant = BentoVariant.Dark,
                 icon = Icons.Filled.Lock,
-                label = stringResource(Res.string.trash),
+                label = stringResource(Res.string.home_bento_vault_title),
                 subtitle = stringResource(Res.string.home_bento_vault_sub),
-                onClick = onOpenTrash
+                onClick = onOpenVault
             )
         }
     }
@@ -132,7 +129,6 @@ private fun QuickActionTile(
     icon: ImageVector,
     label: String,
     subtitle: String,
-    loading: Boolean = false,
     onClick: () -> Unit
 ) {
     val scheme = MaterialTheme.colorScheme
@@ -192,20 +188,12 @@ private fun QuickActionTile(
                     .background(chipColor),
                 contentAlignment = Alignment.Center
             ) {
-                if (loading) {
-                    CircularProgressIndicator(
-                        modifier = Modifier.size(20.dp),
-                        strokeWidth = 2.dp,
-                        color = if (variant == BentoVariant.Primary) Color.White else scheme.primary
-                    )
-                } else {
-                    Icon(
-                        icon,
-                        contentDescription = null,
-                        tint = iconTint,
-                        modifier = Modifier.size(22.dp)
-                    )
-                }
+                Icon(
+                    icon,
+                    contentDescription = null,
+                    tint = iconTint,
+                    modifier = Modifier.size(22.dp)
+                )
             }
             Spacer(Modifier.height(12.dp))
             Text(

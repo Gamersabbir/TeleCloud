@@ -10,11 +10,13 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -35,18 +37,23 @@ internal fun SectionRow(section: SettingsSectionType, onClick: () -> Unit) {
     ) {
         Box(
             modifier = Modifier
-                .size(40.dp)
+                .size(42.dp)
+                .clip(RoundedCornerShape(13.dp))
                 .background(
-                    color = MaterialTheme.colorScheme.primaryContainer,
-                    shape = CircleShape
+                    Brush.verticalGradient(
+                        listOf(
+                            section.tileColor,
+                            section.tileColor.copy(alpha = 0.82f)
+                        )
+                    )
                 ),
             contentAlignment = Alignment.Center
         ) {
             Icon(
                 imageVector = section.icon,
                 contentDescription = null,
-                modifier = Modifier.size(22.dp),
-                tint = MaterialTheme.colorScheme.onPrimaryContainer
+                modifier = Modifier.size(23.dp),
+                tint = Color.White
             )
         }
 

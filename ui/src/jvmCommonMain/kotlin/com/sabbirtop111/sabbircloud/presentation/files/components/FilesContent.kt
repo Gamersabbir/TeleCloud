@@ -576,11 +576,25 @@ private fun FilesRootHeader(
                 items(folders.take(6), key = { "layered-folder-${it.id}" }) { folder ->
                     val index = folders.indexOf(folder)
                     val container = palette[index % palette.size]
-                    val countText = pluralStringResource(
-                        Res.plurals.file_count,
-                        folder.fileCount,
-                        folder.fileCount
-                    )
+                    val countText = buildString {
+                        if (folder.folderCount > 0) {
+                            append(
+                                pluralStringResource(
+                                    Res.plurals.folder_count,
+                                    folder.folderCount,
+                                    folder.folderCount
+                                )
+                            )
+                            append(" · ")
+                        }
+                        append(
+                            pluralStringResource(
+                                Res.plurals.file_count,
+                                folder.fileCount,
+                                folder.fileCount
+                            )
+                        )
+                    }
 
                     Box(modifier = Modifier.size(width = 196.dp, height = 96.dp)) {
                         Box(
@@ -718,10 +732,11 @@ private fun BentoCategoryCard(
         Icon(
             imageVector = card.icon,
             contentDescription = null,
-            tint = card.color.copy(alpha = 0.55f),
+            tint = card.color.copy(alpha = 0.35f),
             modifier = Modifier
                 .align(Alignment.BottomEnd)
-                .size(44.dp)
+                .offset(x = 6.dp, y = 6.dp)
+                .size(58.dp)
         )
         Column(
             modifier = Modifier.align(Alignment.BottomStart)
