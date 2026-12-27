@@ -1,5 +1,6 @@
 package com.sabbirtop111.sabbircloud.presentation.transfers.components
 
+import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.indication
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -109,7 +110,7 @@ internal fun TransferRow(
                         style = MaterialTheme.typography.bodySmall,
                         color = when (transfer.state) {
                             TransferState.FAILED -> MaterialTheme.colorScheme.error
-                            TransferState.COMPLETED -> MaterialTheme.colorScheme.tertiary
+                            TransferState.COMPLETED -> Color(0xFF10B981)
                             else -> MaterialTheme.colorScheme.onSurfaceVariant
                         },
                         maxLines = 2,

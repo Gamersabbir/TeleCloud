@@ -93,7 +93,7 @@ internal fun FloatingNavigationBar(
                     NavigationPillItem(
                         destination = destination,
                         selected = index == selectedIndex,
-                        onClick = { if (index != selectedIndex) onNavigate(destination) },
+                        onClick = { onNavigate(destination) },
                         modifier = Modifier.onGloballyPositioned { coordinates ->
                             val left = with(density) {
                                 coordinates.positionInParent().x.toDp()
