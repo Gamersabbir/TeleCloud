@@ -87,6 +87,7 @@ import com.sabbirtop111.sabbircloud.presentation.preview.PreviewSequence
 import com.sabbirtop111.sabbircloud.resources.Res
 import com.sabbirtop111.sabbircloud.resources.nav_files
 import com.sabbirtop111.sabbircloud.resources.file_count
+import com.sabbirtop111.sabbircloud.resources.folder_count
 import com.sabbirtop111.sabbircloud.resources.files_browse_type
 import com.sabbirtop111.sabbircloud.resources.files_segment_vault
 import com.sabbirtop111.sabbircloud.resources.files_segment_telegram

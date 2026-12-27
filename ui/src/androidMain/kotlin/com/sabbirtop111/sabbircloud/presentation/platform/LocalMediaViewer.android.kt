@@ -34,7 +34,7 @@ import java.io.File
 actual fun LocalMediaPhoto(
     model: Any,
     contentDescription: String?,
-    modifier: Modifier = Modifier
+    modifier: Modifier
 ) {
     val context = LocalContext.current
     val request = remember(model) {
@@ -57,7 +57,7 @@ actual fun LocalMediaVideo(
     path: String,
     active: Boolean,
     onOpenExternal: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier
 ) {
     val context = LocalContext.current
     val currentOnError by rememberUpdatedState(onOpenExternal)

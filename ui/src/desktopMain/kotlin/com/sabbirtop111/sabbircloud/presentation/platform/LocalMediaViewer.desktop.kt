@@ -10,7 +10,7 @@ import coil3.compose.AsyncImage
 actual fun LocalMediaPhoto(
     model: Any,
     contentDescription: String?,
-    modifier: Modifier = Modifier
+    modifier: Modifier
 ) {
     AsyncImage(
         model = model,
@@ -25,7 +25,7 @@ actual fun LocalMediaVideo(
     path: String,
     active: Boolean,
     onOpenExternal: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier
 ) {
     LaunchedEffect(path) {
         onOpenExternal()
