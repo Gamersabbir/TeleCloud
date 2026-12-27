@@ -1,5 +1,10 @@
 package com.sabbirtop111.sabbircloud.presentation.home
 
+import com.sabbirtop111.sabbircloud.core.telegram.TelegramConnectionState
+import com.sabbirtop111.sabbircloud.domain.model.SortDirection
+import com.sabbirtop111.sabbircloud.domain.model.FileSortField
+import com.sabbirtop111.sabbircloud.domain.model.FileQuerySpec
+import com.sabbirtop111.sabbircloud.domain.model.FileCategory
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.sabbirtop111.sabbircloud.core.common.AppResult
@@ -111,13 +116,51 @@ class HomeViewModel(
 
     val userPhotoPath: StateFlow<String?> = _userPhotoPath.asStateFlow()
 
+    private val homeSearchQuery = MutableStateFlow("")
+    private val homeSearchCategory = MutableStateFlow<FileCategory?>(null)
+
     init {
         viewModelScope.launch {
-            val result = telegramAuthRepository.getCurrentUser()
-            if (result is AppResult.Success) {
-                _userFirstName.value = result.value.firstName.takeIf { it.isNotBlank() }
-                _userPhotoPath.value = result.value.photoPath
+            loadCurrentUser()
+            telegramAuthRepository.connectionState.collect { connection ->
+                if (connection == TelegramConnectionState.READY && _userFirstName.value == null) {
+                    loadCurrentUser()
+                }
             }
+        }
+        saveRecentHomeSearches()
+    }
+
+    private suspend fun loadCurrentUser() {
+        val result = telegramAuthRepository.getCurrentUser()
+        if (result is AppResult.Success) {
+            val fullName = listOf(result.value.firstName, result.value.lastName)
+                .filter { it.isNotBlank() }
+                .joinToString(" ")
+            _userFirstName.value = fullName.takeIf { it.isNotBlank() } ?: _userFirstName.value
+            _userPhotoPath.value = result.value.photoPath ?: _userPhotoPath.value
+        }
+    }
+
+    @OptIn(FlowPreview::class)
+    private fun saveRecentHomeSearches() {
+        viewModelScope.launch {
+            homeSearchQuery
+                .debounce(800.milliseconds)
+                .distinctUntilChanged()
+                .collect { term ->
+                    val trimmed = term.trim()
+                    if (trimmed.length >= 2) {
+                        runCatching {
+                            settingsRepository.update { prefs ->
+                                val rest = prefs.recentSearches.filter {
+                                    !it.equals(trimmed, ignoreCase = true)
+                                }
+                                prefs.copy(recentSearches = (listOf(trimmed) + rest).take(8))
+                            }
+                        }
+                    }
+                }
         }
     }
 
@@ -132,6 +175,51 @@ class HomeViewModel(
             }
             .distinctUntilChanged()
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 0L)
+
+    /** Live Home search results: debounced name query + optional category, active drive only. */
+    @OptIn(FlowPreview::class)
+    val homeSearchResults: StateFlow<List<DriveFile>> =
+        combine(
+            homeSearchQuery.debounce(250.milliseconds).distinctUntilChanged(),
+            homeSearchCategory,
+            activeDrive
+        ) { text, category, channel ->
+            if (text.isBlank() && category == null) {
+                null
+            } else {
+                FileQuerySpec(
+                    chatId = channel?.chatId,
+                    nameQuery = text.trim().takeIf { it.isNotBlank() },
+                    categories = category?.let { listOf(it) } ?: emptyList(),
+                    showArchived = true,
+                    sortField = FileSortField.NAME,
+                    sortDirection = SortDirection.ASCENDING
+                )
+            }
+        }
+            .distinctUntilChanged()
+            .flatMapLatest { spec ->
+                if (spec == null) {
+                    flowOf(emptyList())
+                } else {
+                    fileRepository.observeFiles(spec).map { it.take(6) }
+                }
+            }
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    val homeRecentSearches: StateFlow<List<String>> =
+        settingsRepository.preferences
+            .map { it.recentSearches }
+            .distinctUntilChanged()
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    fun setHomeSearchQuery(value: String) {
+        homeSearchQuery.value = value
+    }
+
+    fun setHomeSearchCategory(value: FileCategory?) {
+        homeSearchCategory.value = value
+    }
 
     fun cycleDrive(direction: Int) {
         viewModelScope.launch {

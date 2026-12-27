@@ -1173,6 +1173,8 @@
     <string name="about_update_download_failed">ডাউনলোড ব্যর্থ হয়েছে। আবার চেষ্টা করুন।</string>
     <string name="home_cloudcore_title">ক্লাউড কোর</string>
     <string name="home_pending_label">বাকি আছে</string>
+    <string name="home_stat_failed">ব্যর্থ হয়েছে</string>
+    <string name="home_search_all">সব</string>
     <string name="home_backup_now">এখনই ব্যাকআপ করুন</string>
     <string name="home_bento_upload_sub">ছবি, ভিডিও ও ডকুমেন্ট</string>
     <string name="home_bento_backup_sub">নতুন ফাইল টেলিগ্রামে সিঙ্ক হয়</string>
@@ -1203,6 +1205,11 @@
     <string name="gallery_view_grid">গ্রিড ভিউ</string>
     <string name="gallery_view_list">লিস্ট ভিউ</string>
     <string name="home_sync_status">%1$s · সিঙ্ক চলছে</string>
+    <string name="home_search_no_results">কোনো ফলাফল পাওয়া যায়নি</string>
+    <string name="home_search_recent">সাম্প্রতিক অনুসন্ধান</string>
+    <string name="home_search_clear">অনুসন্ধান মুছুন</string>
+    <string name="home_search_filters">ফিল্টার</string>
+    <string name="home_backup_last_label">শেষ ব্যাকআপ</string>
     <string name="files_folders_title">ফোল্ডারসমূহ</string>
     <string name="files_media_videos">মিডিয়া ও ভিডিও</string>
     <string name="localstorage_title">লোকাল স্টোরেজ</string>

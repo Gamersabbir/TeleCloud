@@ -1,5 +1,15 @@
 package com.sabbirtop111.sabbircloud.presentation.home.components
 
+import androidx.compose.ui.graphics.SolidColor
+import com.sabbirtop111.sabbircloud.resources.home_stat_failed
+import com.sabbirtop111.sabbircloud.resources.home_stat_backed_up
+import com.sabbirtop111.sabbircloud.resources.home_pending_label
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -105,6 +115,10 @@ internal fun BackupCard(
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surfaceContainer
         ),
+        border = BorderStroke(
+            1.dp,
+            MaterialTheme.colorScheme.primary.copy(alpha = 0.16f)
+        ),
         shape = MaterialTheme.shapes.extraLarge
     ) {
         val idle = state.activeBackup == null && !state.rebuilding
@@ -133,10 +147,13 @@ internal fun BackupCard(
                 .fillMaxWidth()
                 .background(
                     Brush.linearGradient(
-                        listOf(
-                            tint.copy(alpha = 0.18f).compositeOver(surface),
+                        colors = listOf(
+                            tint.copy(alpha = 0.20f).compositeOver(surface),
+                            MaterialTheme.colorScheme.tertiary.copy(alpha = 0.10f).compositeOver(surface),
                             tint.copy(alpha = 0.05f).compositeOver(surface)
-                        )
+                        ),
+                        start = androidx.compose.ui.geometry.Offset.Zero,
+                        end = androidx.compose.ui.geometry.Offset.Infinite
                     )
                 )
                 .then(
@@ -149,16 +166,23 @@ internal fun BackupCard(
                 .padding(20.dp)
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
+                val chipBrush: Brush = if (alert) {
+                    SolidColor(accent.copy(alpha = 0.16f))
+                } else {
+                    Brush.linearGradient(listOf(accent, MaterialTheme.colorScheme.tertiary))
+                }
                 Box(
                     contentAlignment = Alignment.Center,
                     modifier = Modifier
-                        .size(48.dp)
-                        .background(accent.copy(alpha = 0.16f), MaterialTheme.shapes.medium)
+                        .size(56.dp)
+                        .clip(MaterialTheme.shapes.large)
+                        .background(chipBrush)
                 ) {
                     Icon(
                         imageVector = statusIcon,
                         contentDescription = null,
-                        tint = accent
+                        tint = if (alert) accent else MaterialTheme.colorScheme.onPrimary,
+                        modifier = Modifier.size(28.dp)
                     )
                 }
 
@@ -246,6 +270,11 @@ internal fun BackupCard(
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
+            }
+
+            if (state.totalFiles > 0) {
+                Spacer(Modifier.height(16.dp))
+                BackupStatsRow(state = state)
             }
 
             HeroTransfers(
@@ -405,6 +434,100 @@ private fun backupFreshnessLabel(
         is AgeBucket.Longer -> stringResource(
             Res.string.home_backup_at,
             Formatters.date(age.epochMillis)
+        )
+    }
+}
+
+@Composable
+private fun BackupStatsRow(state: HomeUiState) {
+    val scheme = MaterialTheme.colorScheme
+    val fraction =
+        if (state.totalFiles > 0) state.backedUpCount.toFloat() / state.totalFiles else 0f
+
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            BackupStatBox(
+                modifier = Modifier.weight(1f),
+                value = state.backedUpCount.toString(),
+                label = stringResource(Res.string.home_stat_backed_up),
+                tint = scheme.primary
+            )
+            BackupStatBox(
+                modifier = Modifier.weight(1f),
+                value = state.pendingCount.toString(),
+                label = stringResource(Res.string.home_pending_label),
+                tint = scheme.tertiary
+            )
+            BackupStatBox(
+                modifier = Modifier.weight(1f),
+                value = state.failedCount.toString(),
+                label = stringResource(Res.string.home_stat_failed),
+                tint = scheme.error
+            )
+        }
+
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .height(10.dp)
+                    .clip(MaterialTheme.shapes.large)
+                    .background(scheme.onSurface.copy(alpha = 0.08f))
+            ) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth(fraction.coerceIn(0f, 1f))
+                        .fillMaxHeight()
+                        .clip(MaterialTheme.shapes.large)
+                        .background(
+                            Brush.horizontalGradient(
+                                listOf(scheme.primary, scheme.tertiary)
+                            )
+                        )
+                )
+            }
+            Spacer(Modifier.width(10.dp))
+            Text(
+                text = Formatters.percent(fraction),
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.Bold,
+                color = scheme.primary
+            )
+        }
+    }
+}
+
+@Composable
+private fun BackupStatBox(
+    value: String,
+    label: String,
+    tint: Color,
+    modifier: Modifier = Modifier
+) {
+    Column(
+        modifier = modifier
+            .clip(MaterialTheme.shapes.large)
+            .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.55f))
+            .padding(vertical = 10.dp, horizontal = 6.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Text(
+            text = value,
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.ExtraBold,
+            color = tint,
+            maxLines = 1
+        )
+        Spacer(Modifier.height(2.dp))
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
         )
     }
 }

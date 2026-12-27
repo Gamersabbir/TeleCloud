@@ -1,5 +1,12 @@
 package com.sabbirtop111.sabbircloud.presentation.home
 
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.WindowInsets
+import com.sabbirtop111.sabbircloud.presentation.home.components.HomeSearchBar
+import com.sabbirtop111.sabbircloud.presentation.components.BrandWordmark
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.ui.layout.ContentScale
 import coil3.compose.AsyncImage
 import androidx.compose.material3.TopAppBar
@@ -153,6 +160,10 @@ fun HomeScreen(
     val userFirstName by viewModel.userFirstName.collectAsStateWithLifecycle()
     val userPhotoPath by viewModel.userPhotoPath.collectAsStateWithLifecycle()
     val uploadSpeed by viewModel.uploadSpeedBytesPerSecond.collectAsStateWithLifecycle()
+    val homeSearchResults by viewModel.homeSearchResults.collectAsStateWithLifecycle()
+    val homeRecentSearches by viewModel.homeRecentSearches.collectAsStateWithLifecycle()
+    var homeSearchQuery by rememberSaveable { mutableStateOf("") }
+    var homeSearchCategory by remember { mutableStateOf<FileCategory?>(null) }
 
     var shownSync by remember { mutableStateOf(pendingSync) }
     if (pendingSync.visible) shownSync = pendingSync
@@ -216,16 +227,71 @@ fun HomeScreen(
         }
     )
     val displayName = userFirstName
-        ?: state.activeChannel?.title?.takeIf { it.isNotBlank() }
     val greetingTitle = if (displayName != null) "$greeting, $displayName" else greeting
 
     GlassScaffold(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         snackbarHost = { BottomBarSnackbarHost(snackbarHostState) },
         topBar = {
-            TopAppBar(
-                title = {
-                    Column {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .windowInsetsPadding(WindowInsets.statusBars)
+                    .padding(bottom = 4.dp)
+            ) {
+                BrandWordmark(
+                    modifier = Modifier
+                        .align(Alignment.CenterHorizontally)
+                        .padding(top = 10.dp),
+                    fontSize = 19.sp
+                )
+
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 12.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    val photoPath = userPhotoPath
+                    if (photoPath != null) {
+                        AsyncImage(
+                            model = photoPath,
+                            contentDescription = greetingTitle,
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier
+                                .size(42.dp)
+                                .clip(CircleShape)
+                        )
+                    } else {
+                        Box(
+                            modifier = Modifier
+                                .size(42.dp)
+                                .clip(CircleShape)
+                                .background(MaterialTheme.colorScheme.primaryContainer),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            val initial = userFirstName?.firstOrNull()?.uppercase()
+                            if (initial != null) {
+                                Text(
+                                    text = initial,
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.onPrimaryContainer
+                                )
+                            } else {
+                                Icon(
+                                    imageVector = Icons.Filled.Person,
+                                    contentDescription = greetingTitle,
+                                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                                    modifier = Modifier.size(24.dp)
+                                )
+                            }
+                        }
+                    }
+
+                    Spacer(Modifier.width(10.dp))
+
+                    Column(modifier = Modifier.weight(1f)) {
                         Text(
                             text = greetingTitle,
                             style = MaterialTheme.typography.titleMedium,
@@ -233,60 +299,40 @@ fun HomeScreen(
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
-                    AnimatedVisibility(
-                        visible = status != null || uploadSpeed > 0,
-                        enter = fadeIn() + expandVertically(),
-                        exit = fadeOut() + shrinkVertically()
-                    ) {
-                        val shown = status ?: lastConnectionStatus
+                        AnimatedVisibility(
+                            visible = status != null || uploadSpeed > 0,
+                            enter = fadeIn() + expandVertically(),
+                            exit = fadeOut() + shrinkVertically()
+                        ) {
+                            val shown = status ?: lastConnectionStatus
 
-                        if (shown != null || uploadSpeed > 0) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                ConnectionDot(
-                                    status = shown?.indicator ?: ConnectionIndicator.CONNECTED
-                                )
-                                Spacer(Modifier.width(4.dp))
-                                Text(
-                                    if (uploadSpeed > 0) {
-                                        stringResource(
-                                            Res.string.home_sync_status,
-                                            Formatters.speed(uploadSpeed)
-                                        )
-                                    } else {
-                                        shown?.let { stringResource(it.labelRes) }.orEmpty()
-                                    }
-                                )
+                            if (shown != null || uploadSpeed > 0) {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    ConnectionDot(
+                                        status = shown?.indicator ?: ConnectionIndicator.CONNECTED
+                                    )
+                                    Spacer(Modifier.width(4.dp))
+                                    Text(
+                                        text = if (uploadSpeed > 0) {
+                                            stringResource(
+                                                Res.string.home_sync_status,
+                                                Formatters.speed(uploadSpeed)
+                                            )
+                                        } else {
+                                            shown?.let { stringResource(it.labelRes) }.orEmpty()
+                                        },
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                }
                             }
                         }
+
+                        lastConnectionStatus = status ?: lastConnectionStatus
                     }
 
-                    lastConnectionStatus = status ?: lastConnectionStatus
-                    }
-                },
-                navigationIcon = {
-                    val photoPath = userPhotoPath
-                    val channel = state.activeChannel
-                    when {
-                        photoPath != null -> AsyncImage(
-                            model = photoPath,
-                            contentDescription = greetingTitle,
-                            contentScale = ContentScale.Crop,
-                            modifier = Modifier
-                                .padding(start = 4.dp)
-                                .size(38.dp)
-                                .clip(CircleShape)
-                        )
-
-                        channel != null -> DriveAvatarSwitcher(
-                            channel = channel,
-                            canCycle = false,
-                            onCycle = {},
-                            size = 38.dp,
-                            contentDescription = greetingTitle
-                        )
-                    }
-                },
-                actions = {
                     if (state.appLockEnabled) {
                         GlassToolbarItem {
                             IconTooltip(label = stringResource(Res.string.home_lock_app)) {
@@ -306,7 +352,7 @@ fun HomeScreen(
                         IconTooltip(label = stringResource(Res.string.home_open_drives)) {
                             IconButton(
                                 onClick = onOpenChannels,
-                                modifier = Modifier.padding(end = 8.dp)
+                                modifier = Modifier.padding(end = 4.dp)
                             ) {
                                 DriveAvatarSwitcher(
                                     channel = channel,
@@ -320,10 +366,8 @@ fun HomeScreen(
                             }
                         }
                     }
-                },
-                colors = glassAwareTopAppBarColors(),
-                scrollBehavior = scrollBehavior
-            )
+                }
+            }
         }
     ) { padding ->
         if (state.loading) {
@@ -367,39 +411,31 @@ fun HomeScreen(
                     }
                 }
 
-                item(key = "greeting") {
+                item(key = "home-search") {
                     Column(Modifier.animateItem()) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clip(CircleShape)
-                                .background(MaterialTheme.colorScheme.surfaceContainerHighest)
-                                .clickable(role = Role.Button, onClick = onOpenSearch)
-                                .padding(horizontal = 16.dp, vertical = 13.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Icon(
-                                imageVector = Icons.Filled.Search,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.size(20.dp)
-                            )
-                            Spacer(Modifier.width(10.dp))
-                            Text(
-                                text = stringResource(Res.string.home_search_hint),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                            Spacer(Modifier.weight(1f))
-                            Icon(
-                                imageVector = Icons.Filled.Tune,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.size(20.dp)
-                            )
-                        }
+                        HomeSearchBar(
+                            query = homeSearchQuery,
+                            onQueryChange = { value ->
+                                homeSearchQuery = value
+                                viewModel.setHomeSearchQuery(value)
+                            },
+                            results = homeSearchResults,
+                            recentSearches = homeRecentSearches,
+                            selectedCategory = homeSearchCategory,
+                            onCategoryChange = { category ->
+                                homeSearchCategory = category
+                                viewModel.setHomeSearchCategory(category)
+                            },
+                            onOpenFile = { file ->
+                                onOpenFile(
+                                    file.id,
+                                    PreviewSequence(
+                                        sortField = FileSortField.NAME,
+                                        sortDirection = SortDirection.ASCENDING
+                                    )
+                                )
+                            }
+                        )
                     }
                 }
 
