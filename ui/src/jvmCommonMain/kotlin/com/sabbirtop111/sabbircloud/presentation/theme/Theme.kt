@@ -31,7 +31,7 @@ fun SabbirCloudTheme(
     MaterialExpressiveTheme(
         colorScheme = colorScheme,
         motionScheme = MotionScheme.expressive(),
-        typography = SabbirCloudTypography,
+        typography = SabbirCloudTypography.withFontFamily(brandFontFamily()),
         shapes = SabbirCloudShapes,
         content = content
     )

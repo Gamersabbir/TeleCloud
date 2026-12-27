@@ -107,11 +107,16 @@ class HomeViewModel(
     /** Real Telegram first name for the greeting header (mockup's "Hello …"). */
     val userFirstName: StateFlow<String?> = _userFirstName.asStateFlow()
 
+    private val _userPhotoPath = MutableStateFlow<String?>(null)
+
+    val userPhotoPath: StateFlow<String?> = _userPhotoPath.asStateFlow()
+
     init {
         viewModelScope.launch {
             val result = telegramAuthRepository.getCurrentUser()
             if (result is AppResult.Success) {
                 _userFirstName.value = result.value.firstName.takeIf { it.isNotBlank() }
+                _userPhotoPath.value = result.value.photoPath
             }
         }
     }

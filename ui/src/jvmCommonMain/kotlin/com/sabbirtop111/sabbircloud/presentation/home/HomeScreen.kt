@@ -1,5 +1,8 @@
 package com.sabbirtop111.sabbircloud.presentation.home
 
+import androidx.compose.ui.layout.ContentScale
+import coil3.compose.AsyncImage
+import androidx.compose.material3.TopAppBar
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import com.sabbirtop111.sabbircloud.presentation.theme.brandFontFamily
@@ -148,6 +151,7 @@ fun HomeScreen(
     val scanning by viewModel.scanning.collectAsStateWithLifecycle()
     val pendingSync by viewModel.pendingSync.collectAsStateWithLifecycle()
     val userFirstName by viewModel.userFirstName.collectAsStateWithLifecycle()
+    val userPhotoPath by viewModel.userPhotoPath.collectAsStateWithLifecycle()
     val uploadSpeed by viewModel.uploadSpeedBytesPerSecond.collectAsStateWithLifecycle()
 
     var shownSync by remember { mutableStateOf(pendingSync) }
@@ -204,20 +208,31 @@ fun HomeScreen(
 
     CollectSnackbarMessages(viewModel.messages, snackbarHostState)
 
+    val greeting = stringResource(
+        when {
+            LocalTime.now().hour < 12 -> Res.string.home_greeting_morning
+            LocalTime.now().hour < 17 -> Res.string.home_greeting_afternoon
+            else -> Res.string.home_greeting_evening
+        }
+    )
+    val displayName = userFirstName
+        ?: state.activeChannel?.title?.takeIf { it.isNotBlank() }
+    val greetingTitle = if (displayName != null) "$greeting, $displayName" else greeting
+
     GlassScaffold(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         snackbarHost = { BottomBarSnackbarHost(snackbarHostState) },
         topBar = {
-            LargeFlexibleTopAppBar(
+            TopAppBar(
                 title = {
-                    Text(
-                        text = stringResource(Res.string.app_name),
-                        fontFamily = brandFontFamily(),
-                        fontWeight = FontWeight.ExtraBold,
-                        letterSpacing = (-0.3).sp
-                    )
-                },
-                subtitle = {
+                    Column {
+                        Text(
+                            text = greetingTitle,
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
                     AnimatedVisibility(
                         visible = status != null || uploadSpeed > 0,
                         enter = fadeIn() + expandVertically(),
@@ -246,6 +261,30 @@ fun HomeScreen(
                     }
 
                     lastConnectionStatus = status ?: lastConnectionStatus
+                    }
+                },
+                navigationIcon = {
+                    val photoPath = userPhotoPath
+                    val channel = state.activeChannel
+                    when {
+                        photoPath != null -> AsyncImage(
+                            model = photoPath,
+                            contentDescription = greetingTitle,
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier
+                                .padding(start = 4.dp)
+                                .size(38.dp)
+                                .clip(CircleShape)
+                        )
+
+                        channel != null -> DriveAvatarSwitcher(
+                            channel = channel,
+                            canCycle = false,
+                            onCycle = {},
+                            size = 38.dp,
+                            contentDescription = greetingTitle
+                        )
+                    }
                 },
                 actions = {
                     if (state.appLockEnabled) {
@@ -330,35 +369,6 @@ fun HomeScreen(
 
                 item(key = "greeting") {
                     Column(Modifier.animateItem()) {
-                        val hour = LocalTime.now().hour
-                        val greeting = stringResource(
-                            when {
-                                hour < 12 -> Res.string.home_greeting_morning
-                                hour < 17 -> Res.string.home_greeting_afternoon
-                                else -> Res.string.home_greeting_evening
-                            }
-                        )
-                        val displayName = userFirstName
-                            ?: state.activeChannel?.title?.takeIf { it.isNotBlank() }
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            state.activeChannel?.let { channel ->
-                                DriveAvatarSwitcher(
-                                    channel = channel,
-                                    canCycle = false,
-                                    onCycle = {},
-                                    size = 40.dp,
-                                    contentDescription = displayName ?: greeting
-                                )
-                                Spacer(Modifier.width(12.dp))
-                            }
-                            Text(
-                                text = if (displayName != null) "$greeting, $displayName" else greeting,
-                                style = MaterialTheme.typography.titleLarge,
-                                fontWeight = FontWeight.ExtraBold,
-                                maxLines = 2
-                            )
-                        }
-                        Spacer(Modifier.height(12.dp))
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -403,20 +413,6 @@ fun HomeScreen(
                     }
                 }
 
-                if (capabilities.supportsAutoBackup) {
-                    item(key = "quick-actions") {
-                        Column(Modifier.animateItem()) {
-                            QuickActionsRow(
-                                activeTransferCount = state.activeTransferCount,
-                                onUpload = onOpenAllFiles,
-                                onSyncNow = viewModel::syncNow,
-                                onOpenTransfers = onOpenTransfers,
-                                onOpenVault = onOpenSecuritySettings
-                            )
-                        }
-                    }
-                }
-
                 if (state.totalFiles > 0) {
                     item(key = "cloud-core") {
                         Column(Modifier.animateItem()) {
@@ -430,6 +426,20 @@ fun HomeScreen(
                                 onBackupNow = {
                                     if (state.pendingCount > 0) viewModel.backUpPending() else viewModel.scanNow()
                                 }
+                            )
+                        }
+                    }
+                }
+
+                if (capabilities.supportsAutoBackup) {
+                    item(key = "quick-actions") {
+                        Column(Modifier.animateItem()) {
+                            QuickActionsRow(
+                                activeTransferCount = state.activeTransferCount,
+                                onUpload = onOpenAllFiles,
+                                onSyncNow = viewModel::syncNow,
+                                onOpenTransfers = onOpenTransfers,
+                                onOpenVault = onOpenSecuritySettings
                             )
                         }
                     }
