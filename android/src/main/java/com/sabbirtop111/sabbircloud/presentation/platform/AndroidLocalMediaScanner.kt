@@ -7,10 +7,26 @@ import android.net.Uri
 import android.os.Build
 import android.provider.MediaStore
 import android.webkit.MimeTypeMap
-import com.sabbirtop111.sabbircloud.presentation.platform.LocalMediaItem
-import com.sabbirtop111.sabbircloud.presentation.platform.LocalMediaScanner
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.viewinterop.AndroidView
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.media3.common.AudioAttributes
+import androidx.media3.common.C
+import androidx.media3.common.MediaItem
+import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.ui.PlayerView
+import coil3.compose.AsyncImage
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import me.saket.telephoto.zoomable.coil3.ZoomableAsyncImage
+import java.io.File
 
 /**
  * Reads the device media collections (all volumes) the way Google Photos
@@ -28,6 +44,59 @@ class AndroidLocalMediaScanner(context: Context) : LocalMediaScanner {
             .sortedByDescending { it.dateTakenMs }
             .distinctBy { it.path }
             .take(MAX_ITEMS)
+    }
+
+    @Composable
+    override fun MediaPage(item: LocalMediaItem, isActive: Boolean, modifier: Modifier) {
+        when {
+            !item.isVideo -> ZoomableAsyncImage(
+                model = Uri.parse(item.id),
+                contentDescription = item.name,
+                modifier = modifier
+            )
+
+            isActive -> VideoPage(item, modifier)
+
+            else -> AsyncImage(
+                model = File(item.path),
+                contentDescription = item.name,
+                contentScale = ContentScale.Fit,
+                modifier = modifier
+            )
+        }
+    }
+
+    @Composable
+    private fun VideoPage(item: LocalMediaItem, modifier: Modifier) {
+        val context = LocalContext.current
+        val lifecycleOwner = LocalLifecycleOwner.current
+        val player = remember(item.id) {
+            ExoPlayer.Builder(context).build().apply {
+                val attributes = AudioAttributes.Builder()
+                    .setUsage(C.USAGE_MEDIA)
+                    .setContentType(C.AUDIO_CONTENT_TYPE_MOVIE)
+                    .build()
+                setAudioAttributes(attributes, true)
+                setMediaItem(MediaItem.fromUri(Uri.parse(item.id)))
+                prepare()
+                playWhenReady = true
+            }
+        }
+        DisposableEffect(player, lifecycleOwner) {
+            val observer = LifecycleEventObserver { _, event ->
+                if (event == Lifecycle.Event.ON_STOP) player.pause()
+            }
+            lifecycleOwner.lifecycle.addObserver(observer)
+            onDispose {
+                lifecycleOwner.lifecycle.removeObserver(observer)
+                player.release()
+            }
+        }
+        AndroidView(
+            factory = { PlayerView(it) },
+            update = { it.player = player },
+            modifier = modifier
+        )
     }
 
     private fun loadImages(): List<LocalMediaItem>? = try {
@@ -132,16 +201,8 @@ class AndroidLocalMediaScanner(context: Context) : LocalMediaScanner {
         }
         try {
             appContext.startActivity(intent)
-        } catch (e: Exception) {
-            val fallback = Intent(Intent.ACTION_VIEW).apply {
-                setDataAndType(uri, if (item.isVideo) "video/*" else "image/*")
-                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION)
-            }
-            try {
-                appContext.startActivity(fallback)
-            } catch (ignored: Exception) {
-                // No viewer installed for this file.
-            }
+        } catch (ignored: Exception) {
+            // No viewer installed for this file.
         }
     }
 
