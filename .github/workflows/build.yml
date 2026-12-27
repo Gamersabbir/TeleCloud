@@ -41,6 +41,7 @@ jobs:
       - name: Run tests
         run: ./gradlew :shared:desktopTest :ui:desktopTest :desktop:test testDebugUnitTest
 
+
       - uses: actions/upload-artifact@v7
         if: failure()
         with:

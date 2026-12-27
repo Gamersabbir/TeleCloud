@@ -131,6 +131,9 @@ internal fun MainScaffold(
         if (refreshed) {
             TabRefreshBus.emit(destination)
         }
+        if (destination == TopLevelDestination.HOME) {
+            ForegroundBus.emit()
+        }
         lastTabClickDest = destination
         lastTabClickMs = now
         return refreshed
