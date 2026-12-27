@@ -3,6 +3,7 @@ package com.sabbirtop111.sabbircloud.presentation.theme
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Typography
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.isSpecified
 
@@ -50,3 +51,41 @@ val SabbirCloudTypography: Typography = Typography().let { base ->
         labelSmallEmphasized = base.labelSmallEmphasized.scaled()
     )
 }
+
+/**
+ * Applies [fontFamily] to every text style so the whole app renders in the
+ * bundled Inter family instead of the device default font (which themed
+ * devices may replace with a display/handwriting font).
+ */
+fun Typography.withFontFamily(fontFamily: FontFamily): Typography = copy(
+    displayLarge = displayLarge.copy(fontFamily = fontFamily),
+    displayLargeEmphasized = displayLargeEmphasized.copy(fontFamily = fontFamily),
+    displayMedium = displayMedium.copy(fontFamily = fontFamily),
+    displayMediumEmphasized = displayMediumEmphasized.copy(fontFamily = fontFamily),
+    displaySmall = displaySmall.copy(fontFamily = fontFamily),
+    displaySmallEmphasized = displaySmallEmphasized.copy(fontFamily = fontFamily),
+    headlineLarge = headlineLarge.copy(fontFamily = fontFamily),
+    headlineLargeEmphasized = headlineLargeEmphasized.copy(fontFamily = fontFamily),
+    headlineMedium = headlineMedium.copy(fontFamily = fontFamily),
+    headlineMediumEmphasized = headlineMediumEmphasized.copy(fontFamily = fontFamily),
+    headlineSmall = headlineSmall.copy(fontFamily = fontFamily),
+    headlineSmallEmphasized = headlineSmallEmphasized.copy(fontFamily = fontFamily),
+    titleLarge = titleLarge.copy(fontFamily = fontFamily),
+    titleLargeEmphasized = titleLargeEmphasized.copy(fontFamily = fontFamily),
+    titleMedium = titleMedium.copy(fontFamily = fontFamily),
+    titleMediumEmphasized = titleMediumEmphasized.copy(fontFamily = fontFamily),
+    titleSmall = titleSmall.copy(fontFamily = fontFamily),
+    titleSmallEmphasized = titleSmallEmphasized.copy(fontFamily = fontFamily),
+    bodyLarge = bodyLarge.copy(fontFamily = fontFamily),
+    bodyLargeEmphasized = bodyLargeEmphasized.copy(fontFamily = fontFamily),
+    bodyMedium = bodyMedium.copy(fontFamily = fontFamily),
+    bodyMediumEmphasized = bodyMediumEmphasized.copy(fontFamily = fontFamily),
+    bodySmall = bodySmall.copy(fontFamily = fontFamily),
+    bodySmallEmphasized = bodySmallEmphasized.copy(fontFamily = fontFamily),
+    labelLarge = labelLarge.copy(fontFamily = fontFamily),
+    labelLargeEmphasized = labelLargeEmphasized.copy(fontFamily = fontFamily),
+    labelMedium = labelMedium.copy(fontFamily = fontFamily),
+    labelMediumEmphasized = labelMediumEmphasized.copy(fontFamily = fontFamily),
+    labelSmall = labelSmall.copy(fontFamily = fontFamily),
+    labelSmallEmphasized = labelSmallEmphasized.copy(fontFamily = fontFamily)
+)
