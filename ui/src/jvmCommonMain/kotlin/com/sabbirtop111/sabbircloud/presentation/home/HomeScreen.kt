@@ -224,7 +224,13 @@ fun HomeScreen(
 
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
-            if (event == Lifecycle.Event.ON_RESUME) viewModel.refreshPermissions()
+            if (event == Lifecycle.Event.ON_RESUME) {
+                viewModel.refreshPermissions()
+                homeSearchQuery = ""
+                homeSearchCategory = null
+                viewModel.setHomeSearchQuery("")
+                viewModel.setHomeSearchCategory(null)
+            }
         }
 
         lifecycleOwner.lifecycle.addObserver(observer)
@@ -355,11 +361,10 @@ fun HomeScreen(
                                         },
                                         style = MaterialTheme.typography.bodySmall,
                                         color = when {
-                                            uploadSpeed > 0 ->
-                                                MaterialTheme.colorScheme.tertiary
+                                            uploadSpeed > 0 -> Color(0xFF10B981)
 
                                             shown?.indicator == ConnectionIndicator.CONNECTED ->
-                                                MaterialTheme.colorScheme.tertiary
+                                                Color(0xFF10B981)
 
                                             shown?.indicator == ConnectionIndicator.WORKING ->
                                                 MaterialTheme.colorScheme.primary

@@ -133,63 +133,58 @@ private fun QuickActionTile(
     subtitle: String,
     onClick: () -> Unit
 ) {
-    val brush = when (variant) {
-        BentoVariant.Primary -> Brush.linearGradient(
-            listOf(Color(0xFF2563EB), Color(0xFF38BDF8))
-        )
-
-        BentoVariant.Mint -> Brush.linearGradient(
-            listOf(Color(0xFF10B981), Color(0xFF38BDF8))
-        )
-
-        BentoVariant.Plain -> Brush.linearGradient(
-            listOf(Color(0xFF4F46E5), Color(0xFF9333EA))
-        )
-
-        BentoVariant.Dark -> Brush.linearGradient(
-            listOf(Color(0xFF1E293B), Color(0xFF0F172A))
-        )
+    val accent = when (variant) {
+        BentoVariant.Primary -> Color(0xFF2563EB)
+        BentoVariant.Mint -> Color(0xFF10B981)
+        BentoVariant.Plain -> Color(0xFF6366F1)
+        BentoVariant.Dark -> Color(0xFF1E293B)
     }
-    val iconTint = if (variant == BentoVariant.Dark) Color(0xFFFBBF24) else Color.White
+    val accentLight = when (variant) {
+        BentoVariant.Primary -> Color(0xFF38BDF8)
+        BentoVariant.Mint -> Color(0xFF2DD4BF)
+        BentoVariant.Plain -> Color(0xFFA855F7)
+        BentoVariant.Dark -> Color(0xFF475569)
+    }
+    val scheme = MaterialTheme.colorScheme
 
     Box(
         modifier = modifier
             .clip(MaterialTheme.shapes.extraLarge)
-            .background(brush)
-            .border(1.dp, Color.White.copy(alpha = 0.14f), MaterialTheme.shapes.extraLarge)
+            .background(
+                Brush.verticalGradient(
+                    listOf(
+                        scheme.surfaceContainer,
+                        accent.copy(alpha = 0.14f)
+                    )
+                )
+            )
+            .border(1.dp, accent.copy(alpha = 0.35f), MaterialTheme.shapes.extraLarge)
             .clickable(role = Role.Button, onClick = onClick)
             .padding(16.dp)
     ) {
-        Box(
-            modifier = Modifier
-                .align(Alignment.TopEnd)
-                .offset(x = 20.dp, y = (-20).dp)
-                .size(80.dp)
-                .clip(CircleShape)
-                .background(Color.White.copy(alpha = 0.10f))
-        )
-        Box(
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = accent.copy(alpha = 0.12f),
             modifier = Modifier
                 .align(Alignment.BottomEnd)
-                .offset(x = 26.dp, y = 26.dp)
-                .size(104.dp)
-                .clip(CircleShape)
-                .background(Color.White.copy(alpha = 0.08f))
+                .offset(x = 14.dp, y = 14.dp)
+                .size(88.dp)
         )
 
         Column(modifier = Modifier.fillMaxWidth()) {
             Box(
                 modifier = Modifier
-                    .size(40.dp)
-                    .clip(CircleShape)
-                    .background(Color.White.copy(alpha = 0.22f)),
+                    .size(44.dp)
+                    .clip(MaterialTheme.shapes.large)
+                    .background(Brush.linearGradient(listOf(accent, accentLight))),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
                     icon,
                     contentDescription = null,
-                    tint = iconTint,
-                    modifier = Modifier.size(22.dp)
+                    tint = Color.White,
+                    modifier = Modifier.size(23.dp)
                 )
             }
             Spacer(Modifier.height(12.dp))
@@ -197,7 +192,7 @@ private fun QuickActionTile(
                 text = label,
                 style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.SemiBold,
-                color = Color.White,
+                color = scheme.onSurface,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
@@ -205,7 +200,7 @@ private fun QuickActionTile(
             Text(
                 text = subtitle,
                 style = MaterialTheme.typography.bodySmall,
-                color = Color.White.copy(alpha = 0.85f),
+                color = scheme.onSurfaceVariant,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis
             )

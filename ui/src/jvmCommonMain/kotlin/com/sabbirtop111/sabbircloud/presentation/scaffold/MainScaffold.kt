@@ -1,5 +1,6 @@
 package com.sabbirtop111.sabbircloud.presentation.scaffold
 
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import kotlin.math.abs
 import com.sabbirtop111.sabbircloud.presentation.navigation.TabRefreshBus
 import androidx.compose.runtime.mutableLongStateOf
@@ -107,14 +108,18 @@ internal fun MainScaffold(
     var lastTabClickMs by remember { mutableLongStateOf(0L) }
     var lastTabClickDest by remember { mutableStateOf<TopLevelDestination?>(null) }
 
-    fun onTabClicked(destination: TopLevelDestination) {
+    /** Returns true when this tap completes a double-tap on the active tab (refresh fired). */
+    fun onTabClicked(destination: TopLevelDestination): Boolean {
         val now = System.currentTimeMillis()
         val isCurrent = currentDestination.belongsTo(destination, useRail)
-        if (isCurrent && destination == lastTabClickDest && now - lastTabClickMs < DOUBLE_TAP_MS) {
+        val refreshed = isCurrent && destination == lastTabClickDest &&
+            now - lastTabClickMs < DOUBLE_TAP_MS
+        if (refreshed) {
             TabRefreshBus.emit(destination)
         }
         lastTabClickDest = destination
         lastTabClickMs = now
+        return refreshed
     }
 
     val swipeTabIndex = TopLevelDestination.entries.indexOfFirst { destination ->
@@ -193,6 +198,47 @@ internal fun MainScaffold(
         modifier = Modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
+            .then(
+                if (!useRail && isTopLevel) {
+                    Modifier.pointerInput(swipeTabIndex) {
+                        var firstX = 0f
+                        var firstY = 0f
+                        var lastX = 0f
+                        var lastY = 0f
+
+                        detectHorizontalDragGestures(
+                            onDragStart = { offset ->
+                                firstX = offset.x
+                                firstY = offset.y
+                                lastX = offset.x
+                                lastY = offset.y
+                            },
+                            onHorizontalDrag = { change, _ ->
+                                lastX = change.position.x
+                                lastY = change.position.y
+                            },
+                            onDragEnd = {
+                                val dx = lastX - firstX
+                                val dy = lastY - firstY
+                                if (abs(dx) > 100.dp.toPx() && abs(dx) > abs(dy)) {
+                                    val targetIndex = swipeTabIndex + if (dx > 0) 1 else -1
+                                    val target = TopLevelDestination.entries.getOrNull(targetIndex)
+                                    if (target != null) {
+                                        navigateTopLevel(
+                                            navController,
+                                            tabSwitch,
+                                            swipeTabIndex,
+                                            target
+                                        )
+                                    }
+                                }
+                            }
+                        )
+                    }
+                } else {
+                    Modifier
+                }
+            )
     ) {
         AnimatedVisibility(
             visible = showRail,
@@ -212,8 +258,8 @@ internal fun MainScaffold(
                     NavigationRailItem(
                         selected = selected,
                         onClick = {
-                            onTabClicked(destination)
-                            if (currentDestination?.hasRoute(destination.route::class) != true) {
+                            val refreshed = onTabClicked(destination)
+                            if (!refreshed && currentDestination?.hasRoute(destination.route::class) != true) {
                                 val from = TopLevelDestination.entries.indexOfFirst {
                                     currentDestination.belongsTo(it, useRail)
                                 }
@@ -262,58 +308,7 @@ internal fun MainScaffold(
                             }
                         )
                         .glassSource(navBackdrop)
-                        .then(
-                            if (!useRail && isTopLevel) {
-                                Modifier.pointerInput(swipeTabIndex) {
-                                    val thresholdPx = 140.dp.toPx()
-                                    awaitPointerEventScope {
-                                        while (true) {
-                                            val downEvent = awaitPointerEvent(PointerEventPass.Initial)
-                                            val down = downEvent.changes.firstOrNull { it.changedToDown() }
-                                                ?: continue
-                                            val downId = down.id
-                                            val downX = down.position.x
-                                            val downY = down.position.y
-                                            var upX = downX
-                                            var upY = downY
-                                            var released = false
-
-                                            while (!released) {
-                                                val event = awaitPointerEvent(PointerEventPass.Initial)
-                                                val change = event.changes.firstOrNull { it.id == downId }
-                                                    ?: break
-                                                if (change.changedToUp()) {
-                                                    upX = change.position.x
-                                                    upY = change.position.y
-                                                    released = true
-                                                }
-                                            }
-
-                                            if (!released) continue
-
-                                            val dx = upX - downX
-                                            val dy = upY - downY
-                                            if (abs(dx) > thresholdPx && abs(dx) > abs(dy) * 1.5f) {
-                                                val targetIndex =
-                                                    swipeTabIndex + if (dx > 0) 1 else -1
-                                                val target = TopLevelDestination.entries
-                                                    .getOrNull(targetIndex)
-                                                if (target != null) {
-                                                    navigateTopLevel(
-                                                        navController,
-                                                        tabSwitch,
-                                                        swipeTabIndex,
-                                                        target
-                                                    )
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
-                            } else {
-                                Modifier
-                            }
-                        ),
+,
                     verticalTabMotion = useRail
                 )
             }
@@ -340,9 +335,17 @@ internal fun MainScaffold(
                     FloatingNavigationBar(
                         backdrop = navBackdrop,
                         selectedIndex = selectedNavIndex,
-                        onNavigate = {
-                            onTabClicked(it)
-                            navigateTopLevel(navController, tabSwitch, selectedNavIndex, it)
+                        onNavigate = { destination ->
+                            val refreshed = onTabClicked(destination)
+                            val currentDest = TopLevelDestination.entries.getOrNull(topLevelIndex)
+                            if (!refreshed && destination != currentDest) {
+                                navigateTopLevel(
+                                    navController,
+                                    tabSwitch,
+                                    selectedNavIndex,
+                                    destination
+                                )
+                            }
                         },
                         slots = navSlots,
                         onSlotMeasured = { index, slot ->
@@ -397,7 +400,7 @@ private fun NavDestination?.belongsTo(destination: TopLevelDestination, rail: Bo
 
 private const val BAR_SLIDE_MS = 450
 
-private const val DOUBLE_TAP_MS = 450L
+private const val DOUBLE_TAP_MS = 600L
 
 private const val NAV_READY_TIMEOUT_MS = 5_000L
 private const val NAV_READY_POLL_MS = 50L
