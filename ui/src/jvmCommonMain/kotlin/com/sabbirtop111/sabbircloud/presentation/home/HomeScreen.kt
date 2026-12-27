@@ -1,5 +1,6 @@
 package com.sabbirtop111.sabbircloud.presentation.home
 
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.WindowInsets
 import com.sabbirtop111.sabbircloud.presentation.home.components.HomeSearchBar
@@ -169,6 +170,7 @@ fun HomeScreen(
     if (pendingSync.visible) shownSync = pendingSync
 
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    val homeListState = rememberLazyListState()
     val lifecycleOwner = LocalLifecycleOwner.current
     val permissionRequester = LocalPermissionRequester.current
     val capabilities = LocalPlatformCapabilities.current
@@ -228,6 +230,12 @@ fun HomeScreen(
     )
     val displayName = userFirstName
     val greetingTitle = if (displayName != null) "$greeting, $displayName" else greeting
+    val brandCollapsed by remember {
+        derivedStateOf {
+            homeListState.firstVisibleItemIndex > 0 ||
+                homeListState.firstVisibleItemScrollOffset > 32
+        }
+    }
 
     GlassScaffold(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
@@ -239,17 +247,22 @@ fun HomeScreen(
                     .windowInsetsPadding(WindowInsets.statusBars)
                     .padding(bottom = 4.dp)
             ) {
-                BrandWordmark(
-                    modifier = Modifier
-                        .align(Alignment.CenterHorizontally)
-                        .padding(top = 10.dp),
-                    fontSize = 19.sp
-                )
+                AnimatedVisibility(
+                    visible = !brandCollapsed,
+                    enter = fadeIn() + expandVertically(),
+                    exit = fadeOut() + shrinkVertically(),
+                    modifier = Modifier.align(Alignment.CenterHorizontally)
+                ) {
+                    BrandWordmark(
+                        modifier = Modifier.padding(top = 8.dp),
+                        fontSize = 19.sp
+                    )
+                }
 
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 12.dp, vertical = 10.dp),
+                        .padding(horizontal = 12.dp, vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     val photoPath = userPhotoPath
@@ -377,14 +390,13 @@ fun HomeScreen(
                 contentPadding = padding.add(
                     horizontal = 16.dp,
                     top = 8.dp,
-                    bottom = 24.dp + LocalBottomBarInset.current
+                    bottom = 28.dp + LocalBottomBarInset.current
                 )
             )
             return@GlassScaffold
         }
 
         Box {
-            val homeListState = rememberLazyListState()
 
             LazyColumn(
                 state = homeListState,
@@ -392,7 +404,7 @@ fun HomeScreen(
                 contentPadding = padding.add(
                     horizontal = 16.dp,
                     top = 8.dp,
-                    bottom = 24.dp + LocalBottomBarInset.current
+                    bottom = 28.dp + LocalBottomBarInset.current
                 ),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
@@ -421,6 +433,7 @@ fun HomeScreen(
                             },
                             results = homeSearchResults,
                             recentSearches = homeRecentSearches,
+                            onClearRecent = { viewModel.clearHomeRecentSearches() },
                             selectedCategory = homeSearchCategory,
                             onCategoryChange = { category ->
                                 homeSearchCategory = category

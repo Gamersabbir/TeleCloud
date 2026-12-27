@@ -1,5 +1,9 @@
 package com.sabbirtop111.sabbircloud.presentation.home.components
 
+import com.sabbirtop111.sabbircloud.resources.home_search_clear_all
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -79,6 +83,7 @@ internal fun HomeSearchBar(
     onQueryChange: (String) -> Unit,
     results: List<DriveFile>,
     recentSearches: List<String>,
+    onClearRecent: () -> Unit,
     selectedCategory: FileCategory?,
     onCategoryChange: (FileCategory?) -> Unit,
     onOpenFile: (DriveFile) -> Unit,
@@ -196,13 +201,30 @@ internal fun HomeSearchBar(
                 modifier = Modifier.fillMaxWidth(),
                 verticalArrangement = Arrangement.spacedBy(2.dp)
             ) {
-                Text(
-                    text = stringResource(Res.string.home_search_recent),
-                    style = MaterialTheme.typography.bodySmall,
-                    fontWeight = FontWeight.SemiBold,
-                    color = scheme.onSurfaceVariant,
-                    modifier = Modifier.padding(horizontal = 4.dp)
-                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = stringResource(Res.string.home_search_recent),
+                        style = MaterialTheme.typography.bodySmall,
+                        fontWeight = FontWeight.SemiBold,
+                        color = scheme.onSurfaceVariant,
+                        modifier = Modifier
+                            .weight(1f)
+                            .padding(start = 4.dp)
+                    )
+                    TextButton(
+                        onClick = onClearRecent,
+                        shapes = ButtonDefaults.shapes(),
+                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp)
+                    ) {
+                        Text(
+                            text = stringResource(Res.string.home_search_clear_all),
+                            style = MaterialTheme.typography.labelLarge
+                        )
+                    }
+                }
                 recentSearches.take(5).forEach { term ->
                     Row(
                         modifier = Modifier

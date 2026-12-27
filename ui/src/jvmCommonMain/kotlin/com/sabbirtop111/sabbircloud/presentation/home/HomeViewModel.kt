@@ -221,6 +221,14 @@ class HomeViewModel(
         homeSearchCategory.value = value
     }
 
+    fun clearHomeRecentSearches() {
+        viewModelScope.launch {
+            runCatching {
+                settingsRepository.update { it.copy(recentSearches = emptyList()) }
+            }
+        }
+    }
+
     fun cycleDrive(direction: Int) {
         viewModelScope.launch {
             val channels = channelRepository.observeChannels().first()
