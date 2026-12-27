@@ -112,7 +112,7 @@ internal fun AppearanceSection(state: SettingsUiState, viewModel: SettingsViewMo
 
     val themeColors = ThemeColor.entries.filter { it != ThemeColor.AUTO || capabilities.supportsDynamicColor }
     val themeColor = prefs.themeColor?.takeIf { it in themeColors }
-        ?: if (capabilities.supportsDynamicColor) ThemeColor.AUTO else ThemeColor.BLUE
+        ?: ThemeColor.BLUE
 
     if (showThemeDialog) {
         ChoiceDialog(

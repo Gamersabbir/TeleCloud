@@ -405,6 +405,7 @@ class DesktopTelegramClient(
     }
 
     override suspend fun getCurrentUser(): TelegramUser {
+        awaitAuthorizedOrParameters()
         val user = send(TdApi.GetMe())
         return TelegramUser(
             id = user.id,
@@ -414,7 +415,7 @@ class DesktopTelegramClient(
                 ?: user.usernames?.activeUsernames?.firstOrNull(),
             phoneNumber = user.phoneNumber,
             isPremium = user.isPremium,
-            photoPath = user.profilePhoto?.small?.let { runCatching { downloadedPhoto(it) }.getOrNull() }
+            photoPath = user.profilePhoto?.let { it.small ?: it.big }?.let { runCatching { downloadedPhoto(it) }.getOrNull() }
         )
     }
 

@@ -43,7 +43,7 @@ internal fun SearchSelectionBar(
     TopAppBar(
         colors = liftedTopAppBarColors(lifted),
         title = {
-            GlassToolbarTitle { Text(state.selection.size.toString()) }
+            GlassToolbarTitle(showBrand = false) { Text(state.selection.size.toString()) }
         },
         navigationIcon = {
             GlassToolbarItem {

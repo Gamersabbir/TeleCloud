@@ -1,5 +1,6 @@
 package com.sabbirtop111.sabbircloud.presentation.home.components
 
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -76,7 +77,7 @@ internal fun CloudCoreCard(
             )
             .border(
                 width = 1.dp,
-                color = scheme.primary.copy(alpha = 0.18f),
+                color = scheme.primary.copy(alpha = 0.28f),
                 shape = MaterialTheme.shapes.extraLarge
             )
     ) {
@@ -100,6 +101,16 @@ internal fun CloudCoreCard(
                     style = Stroke(width = 3.dp.toPx(), cap = StrokeCap.Round)
                 )
             }
+            drawCircle(
+                color = scheme.primary.copy(alpha = 0.10f),
+                radius = size.minDimension * 0.32f,
+                center = androidx.compose.ui.geometry.Offset(size.width * 0.92f, size.height * 0.08f)
+            )
+            drawCircle(
+                color = scheme.tertiary.copy(alpha = 0.10f),
+                radius = size.minDimension * 0.22f,
+                center = androidx.compose.ui.geometry.Offset(size.width * 0.04f, size.height * 0.95f)
+            )
             bgWave(size.height * 0.14f, 0.3f, size.height * 0.66f, scheme.primary.copy(alpha = 0.20f))
             bgWave(size.height * 0.10f, 2.1f, size.height * 0.82f, scheme.tertiary.copy(alpha = 0.18f))
         }
@@ -169,7 +180,41 @@ internal fun CloudCoreCard(
                 }
             }
 
-            Spacer(Modifier.height(18.dp))
+            Spacer(Modifier.height(16.dp))
+
+            if (totalFiles > 0) {
+                val fraction = (backedUpCount.toFloat() / totalFiles).coerceIn(0f, 1f)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(10.dp)
+                            .clip(CircleShape)
+                            .background(scheme.onSurface.copy(alpha = 0.08f))
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth(fraction)
+                                .fillMaxHeight()
+                                .clip(CircleShape)
+                                .background(
+                                    Brush.horizontalGradient(
+                                        listOf(scheme.primary, scheme.tertiary)
+                                    )
+                                )
+                        )
+                    }
+                    Spacer(Modifier.width(10.dp))
+                    Text(
+                        text = "${Formatters.percent(fraction)} · ${stringResource(Res.string.home_stat_backed_up)}",
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.Bold,
+                        color = scheme.primary,
+                        maxLines = 1
+                    )
+                }
+                Spacer(Modifier.height(14.dp))
+            }
 
             Row(
                 modifier = Modifier.fillMaxWidth(),

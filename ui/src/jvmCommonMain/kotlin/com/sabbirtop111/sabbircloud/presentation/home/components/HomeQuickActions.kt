@@ -1,5 +1,6 @@
 package com.sabbirtop111.sabbircloud.presentation.home.components
 
+import androidx.compose.foundation.border
 import androidx.compose.foundation.background
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.StrokeCap
@@ -132,10 +133,12 @@ private fun QuickActionTile(
     onClick: () -> Unit
 ) {
     val scheme = MaterialTheme.colorScheme
-    val tileBrush: Brush? = if (variant == BentoVariant.Primary) {
-        Brush.horizontalGradient(listOf(scheme.primary, scheme.tertiary))
-    } else {
-        null
+    val tileBrush: Brush? = when (variant) {
+        BentoVariant.Primary -> Brush.horizontalGradient(listOf(scheme.primary, scheme.tertiary))
+        BentoVariant.Mint -> Brush.horizontalGradient(
+            listOf(scheme.tertiaryContainer, scheme.surfaceContainer)
+        )
+        else -> null
     }
     val tileColor = when (variant) {
         BentoVariant.Primary -> Color.Transparent
@@ -177,6 +180,7 @@ private fun QuickActionTile(
                     else -> Modifier.background(tileColor)
                 }
             )
+            .border(1.dp, scheme.primary.copy(alpha = 0.10f), MaterialTheme.shapes.extraLarge)
             .clickable(role = Role.Button, onClick = onClick)
             .padding(16.dp)
     ) {

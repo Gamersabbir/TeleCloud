@@ -1247,6 +1247,8 @@
     <string name="about_update_download_failed">Download failed. Please try again.</string>
     <string name="home_cloudcore_title">Cloud Core</string>
     <string name="home_pending_label">Pending</string>
+    <string name="home_stat_failed">Failed</string>
+    <string name="home_search_all">All</string>
     <string name="home_backup_now">Back Up Now</string>
     <string name="home_bento_upload_sub">Photos, videos &amp; docs</string>
     <string name="home_bento_backup_sub">New files sync to Telegram</string>
@@ -1277,6 +1279,11 @@
     <string name="gallery_view_grid">Grid view</string>
     <string name="gallery_view_list">List view</string>
     <string name="home_sync_status">%1$s · Sync Active</string>
+    <string name="home_search_no_results">No results found</string>
+    <string name="home_search_recent">Recent searches</string>
+    <string name="home_search_clear">Clear search</string>
+    <string name="home_search_filters">Filters</string>
+    <string name="home_backup_last_label">Last backup</string>
     <string name="files_folders_title">Folders</string>
     <string name="files_media_videos">Media &amp; Videos</string>
     <string name="localstorage_title">Local Storage</string>

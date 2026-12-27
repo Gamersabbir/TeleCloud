@@ -17,7 +17,7 @@ fun SabbirCloudTheme(
     pureBlack: Boolean = false,
     content: @Composable () -> Unit
 ) {
-    val useSystem = themeColor == null || themeColor == ThemeColor.AUTO
+    val useSystem = themeColor == ThemeColor.AUTO
     val baseScheme = (if (useSystem) platformColorScheme(darkTheme) else null)
         ?: rememberDynamicColorScheme(
             seedColor = (themeColor ?: ThemeColor.BLUE).seedColor,
