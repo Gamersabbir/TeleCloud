@@ -21,6 +21,8 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Error
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.outlined.PhotoLibrary
 import androidx.compose.material3.CircularProgressIndicator
@@ -33,6 +35,8 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -48,6 +52,8 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import coil3.compose.AsyncImage
 import com.sabbirtop111.sabbircloud.domain.model.FileCategory
+import com.sabbirtop111.sabbircloud.domain.repository.FileRepository
+import com.sabbirtop111.sabbircloud.domain.repository.TransferRepository
 import com.sabbirtop111.sabbircloud.presentation.common.Formatters
 import com.sabbirtop111.sabbircloud.presentation.components.EmptyState
 import com.sabbirtop111.sabbircloud.presentation.components.IconTooltip
@@ -67,19 +73,23 @@ import com.sabbirtop111.sabbircloud.resources.localstorage_empty_title
 import com.sabbirtop111.sabbircloud.resources.localstorage_filtered_count
 import com.sabbirtop111.sabbircloud.resources.localstorage_title
 import org.jetbrains.compose.resources.stringResource
+import org.koin.compose.koinInject
 import java.io.File
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LocalStorageScreen(onBack: () -> Unit) {
     val scanner = LocalLocalMediaScanner.current
-    val factory = remember(scanner) {
+    val fileRepository = koinInject<FileRepository>()
+    val transferRepository = koinInject<TransferRepository>()
+    val factory = remember(scanner, fileRepository, transferRepository) {
         viewModelFactory {
             initializer {
-                LocalStorageViewModel(scanner)
+                LocalStorageViewModel(scanner, fileRepository, transferRepository)
             }
         }
     }
+    var viewerIndex by remember { mutableStateOf<Int?>(null) }
     val viewModel: LocalStorageViewModel = viewModel(factory = factory)
     val state by viewModel.uiState.collectAsStateWithLifecycle()
 
@@ -191,12 +201,30 @@ fun LocalStorageScreen(onBack: () -> Unit) {
 
                             is LocalListItem.Media -> LocalMediaTile(
                                 item = item.item,
-                                onClick = { viewModel.open(item.item) }
+                                backupState = state.backupStates[item.item.id],
+                                onClick = {
+                                    viewerIndex = state.media.indexOf(item.item)
+                                        .takeIf { it >= 0 }
+                                }
                             )
                         }
                     }
                 }
             }
+        }
+    }
+
+    viewerIndex?.let { index ->
+        if (index in state.media.indices) {
+            LocalMediaViewer(
+                items = state.media,
+                initialIndex = index,
+                backupStates = state.backupStates,
+                onBackup = { viewModel.backup(it) },
+                onOpenExternal = { viewModel.open(it) },
+                onDismiss = { viewerIndex = null },
+                modifier = Modifier.fillMaxSize()
+            )
         }
     }
 }
@@ -236,6 +264,7 @@ private fun LocalFilterChip(
 @Composable
 private fun LocalMediaTile(
     item: LocalMediaItem,
+    backupState: LocalBackupState?,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -252,6 +281,15 @@ private fun LocalMediaTile(
             contentScale = ContentScale.Crop,
             modifier = Modifier.fillMaxSize()
         )
+
+        if (backupState != null) {
+            BackupBadge(
+                state = backupState,
+                modifier = Modifier
+                    .align(Alignment.BottomStart)
+                    .padding(4.dp)
+            )
+        }
 
         if (item.isVideo) {
             Box(
@@ -283,6 +321,43 @@ private fun LocalMediaTile(
                         .padding(horizontal = 5.dp, vertical = 2.dp)
                 )
             }
+        }
+    }
+}
+
+@Composable
+private fun BackupBadge(
+    state: LocalBackupState,
+    modifier: Modifier = Modifier
+) {
+    Box(
+        modifier = modifier
+            .size(20.dp)
+            .clip(CircleShape)
+            .background(Color.Black.copy(alpha = 0.55f)),
+        contentAlignment = Alignment.Center
+    ) {
+        when (state) {
+            is LocalBackupState.Done -> Icon(
+                imageVector = Icons.Filled.CheckCircle,
+                contentDescription = null,
+                tint = Color(0xFF66BB6A),
+                modifier = Modifier.size(13.dp)
+            )
+
+            is LocalBackupState.Uploading -> CircularProgressIndicator(
+                progress = { state.progress },
+                modifier = Modifier.size(13.dp),
+                color = Color.White,
+                strokeWidth = 2.dp
+            )
+
+            is LocalBackupState.Failed -> Icon(
+                imageVector = Icons.Filled.Error,
+                contentDescription = null,
+                tint = Color(0xFFEF5350),
+                modifier = Modifier.size(13.dp)
+            )
         }
     }
 }

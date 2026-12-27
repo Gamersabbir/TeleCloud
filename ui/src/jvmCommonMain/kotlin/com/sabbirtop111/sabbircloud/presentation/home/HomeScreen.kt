@@ -9,6 +9,7 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
@@ -52,6 +53,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import java.time.LocalTime
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
@@ -318,11 +322,24 @@ fun HomeScreen(
                             }
                         )
                         val displayName = state.activeChannel?.title?.takeIf { it.isNotBlank() }
-                        Text(
-                            text = if (displayName != null) "$greeting, $displayName" else greeting,
-                            style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.ExtraBold
-                        )
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            state.activeChannel?.let { channel ->
+                                DriveAvatarSwitcher(
+                                    channel = channel,
+                                    canCycle = false,
+                                    onCycle = {},
+                                    size = 40.dp,
+                                    contentDescription = displayName ?: greeting
+                                )
+                                Spacer(Modifier.width(12.dp))
+                            }
+                            Text(
+                                text = if (displayName != null) "$greeting, $displayName" else greeting,
+                                style = MaterialTheme.typography.titleLarge,
+                                fontWeight = FontWeight.ExtraBold,
+                                maxLines = 2
+                            )
+                        }
                         Spacer(Modifier.height(12.dp))
                         Row(
                             modifier = Modifier
@@ -365,14 +382,11 @@ fun HomeScreen(
                     item(key = "quick-actions") {
                         Column(Modifier.animateItem()) {
                             QuickActionsRow(
-                                scanning = scanning,
                                 activeTransferCount = state.activeTransferCount,
                                 onUpload = onOpenAllFiles,
-                                onBackupNow = {
-                                    if (state.pendingCount > 0) viewModel.backUpPending() else viewModel.scanNow()
-                                },
+                                onSyncNow = viewModel::syncNow,
                                 onOpenTransfers = onOpenTransfers,
-                                onOpenTrash = onOpenTrash
+                                onOpenVault = onOpenSecuritySettings
                             )
                         }
                     }
@@ -506,6 +520,13 @@ fun HomeScreen(
                                                 overflow = TextOverflow.Ellipsis
                                             )
                                         }
+                                        Spacer(Modifier.width(10.dp))
+                                        DecorativeWaveform(
+                                            seed = file.name.hashCode(),
+                                            modifier = Modifier
+                                                .width(52.dp)
+                                                .height(20.dp)
+                                        )
                                     }
                                 }
                             }
@@ -625,3 +646,31 @@ fun HomeScreen(
 }
 
 private val AVATAR_SIZE = 32.dp
+
+/** Deterministic decorative audio-style bars, as in the mockup's Recent Activity rows. */
+@Composable
+private fun DecorativeWaveform(
+    seed: Int,
+    modifier: Modifier = Modifier
+) {
+    val color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.55f)
+    Canvas(modifier = modifier) {
+        val bars = 14
+        val gap = size.width / bars
+        val barWidth = gap * 0.45f
+        var state = seed
+        for (i in 0 until bars) {
+            state = state * 1103515245 + 12345
+            val frac = ((state ushr 8) % 100) / 100f
+            val barHeight = size.height * (0.25f + frac * 0.75f)
+            val x = i * gap + (gap - barWidth) / 2f
+            val y = (size.height - barHeight) / 2f
+            drawRoundRect(
+                color = color,
+                topLeft = Offset(x, y),
+                size = Size(barWidth, barHeight),
+                cornerRadius = CornerRadius(barWidth / 2f, barWidth / 2f)
+            )
+        }
+    }
+}

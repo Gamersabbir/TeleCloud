@@ -87,6 +87,7 @@ import com.sabbirtop111.sabbircloud.presentation.preview.PreviewSequence
 import com.sabbirtop111.sabbircloud.resources.Res
 import com.sabbirtop111.sabbircloud.resources.nav_files
 import com.sabbirtop111.sabbircloud.resources.file_count
+import com.sabbirtop111.sabbircloud.resources.folder_count
 import com.sabbirtop111.sabbircloud.resources.files_browse_type
 import com.sabbirtop111.sabbircloud.resources.files_segment_vault
 import com.sabbirtop111.sabbircloud.resources.files_segment_telegram
@@ -576,11 +577,20 @@ private fun FilesRootHeader(
                 items(folders.take(6), key = { "layered-folder-${it.id}" }) { folder ->
                     val index = folders.indexOf(folder)
                     val container = palette[index % palette.size]
-                    val countText = pluralStringResource(
+                    val filesText = pluralStringResource(
                         Res.plurals.file_count,
                         folder.fileCount,
                         folder.fileCount
                     )
+                    val countText = if (folder.folderCount > 0) {
+                        pluralStringResource(
+                            Res.plurals.folder_count,
+                            folder.folderCount,
+                            folder.folderCount
+                        ) + " · " + filesText
+                    } else {
+                        filesText
+                    }
 
                     Box(modifier = Modifier.size(width = 196.dp, height = 96.dp)) {
                         Box(
@@ -718,10 +728,11 @@ private fun BentoCategoryCard(
         Icon(
             imageVector = card.icon,
             contentDescription = null,
-            tint = card.color.copy(alpha = 0.55f),
+            tint = card.color.copy(alpha = 0.35f),
             modifier = Modifier
                 .align(Alignment.BottomEnd)
-                .size(44.dp)
+                .offset(x = 6.dp, y = 6.dp)
+                .size(58.dp)
         )
         Column(
             modifier = Modifier.align(Alignment.BottomStart)

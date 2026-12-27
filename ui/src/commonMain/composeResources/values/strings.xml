@@ -674,26 +674,26 @@
 
     <!-- Settings home -->
     <string name="settings">Settings</string>
-    <string name="settings_section_about_subtitle">Version, links and updates</string>
-    <string name="settings_section_about_title">About</string>
-    <string name="settings_section_account_subtitle">Drives, index, log out</string>
-    <string name="settings_section_account_title">Account</string>
+    <string name="settings_section_about_subtitle">Version, update checker, GitHub links</string>
+    <string name="settings_section_about_title">Support &amp; About</string>
+    <string name="settings_section_account_subtitle">Profile, indexing, connected drives, logout</string>
+    <string name="settings_section_account_title">Account &amp; Cloud Drives</string>
     <string name="settings_section_advanced_subtitle">Proxy, transfers, debugging</string>
     <string name="settings_section_advanced_title">Advanced</string>
-    <string name="settings_section_appearance_subtitle">Theme, grid, layout</string>
-    <string name="settings_section_appearance_title">Appearance</string>
-    <string name="settings_section_backup_subtitle">Folders, schedule, rules</string>
-    <string name="settings_section_backup_title">Backup</string>
-    <string name="settings_section_notifications_subtitle">Backup results and failures</string>
-    <string name="settings_section_notifications_title">Notifications</string>
+    <string name="settings_section_appearance_subtitle">Themes, grid sizes, font scaling</string>
+    <string name="settings_section_appearance_title">Interface &amp; Appearance</string>
+    <string name="settings_section_backup_subtitle">Cloud auto-sync, background schedules</string>
+    <string name="settings_section_backup_title">Backup &amp; Sync Rules</string>
+    <string name="settings_section_notifications_subtitle">Backup status, push settings</string>
+    <string name="settings_section_notifications_title">Notifications &amp; Alerts</string>
     <string name="settings_section_permissions_subtitle">Storage, notifications, battery</string>
     <string name="settings_section_permissions_title">Permissions</string>
-    <string name="settings_section_playback_subtitle">Streaming, resume playback</string>
-    <string name="settings_section_playback_title">Playback</string>
-    <string name="settings_section_security_subtitle">Privacy, encryption</string>
-    <string name="settings_section_security_title">Security</string>
-    <string name="settings_section_storage_subtitle">Downloads, cache, trash</string>
-    <string name="settings_section_storage_title">Storage</string>
+    <string name="settings_section_playback_subtitle">Streaming quality, player controls</string>
+    <string name="settings_section_playback_title">Media Playback &amp; Player</string>
+    <string name="settings_section_security_subtitle">App lock, encryption keys</string>
+    <string name="settings_section_security_title">Security &amp; Encryption</string>
+    <string name="settings_section_storage_subtitle">Storage analytics, clear cache</string>
+    <string name="settings_section_storage_title">Storage &amp; Cache</string>
 
     <!-- Settings: account -->
     <string name="settings_files_stay_telegram_channel">Your files stay in the Telegram channel. This device drops its index, thumbnails and caches, and rebuilds them when you sign in again.</string>
@@ -1252,7 +1252,11 @@
     <string name="home_bento_backup_sub">New files sync to Telegram</string>
     <string name="home_bento_transfers_idle">Nothing moving right now</string>
     <string name="home_bento_transfers_active">%1$d active</string>
-    <string name="home_bento_vault_sub">Deleted items stay safe here</string>
+    <string name="home_bento_upload_title">Upload Anything</string>
+    <string name="home_bento_sync_title">Instant Tele-Sync</string>
+    <string name="home_bento_sync_sub">Refresh the cloud index</string>
+    <string name="home_bento_vault_title">Secure Vault</string>
+    <string name="home_bento_vault_sub">App lock &amp; hidden files</string>
     <string name="files_browse_type">Browse by type</string>
     <string name="files_uploading_status">%1$d uploading · %2$d%%</string>
     <string name="gallery_smart_stories">Smart Stories</string>
@@ -1268,6 +1272,11 @@
     <string name="files_folders_title">Folders</string>
     <string name="files_media_videos">Media &amp; Videos</string>
     <string name="localstorage_title">Local Storage</string>
+    <string name="localstorage_backup">Backup</string>
+    <string name="localstorage_backed_up">Backed up</string>
+    <string name="localstorage_backup_failed_retry">Backup failed · Retry</string>
+    <string name="localstorage_uploading_percent">Uploading %1$d%%</string>
+    <string name="localstorage_open_external">Open externally</string>
     <string name="localstorage_filtered_count">%1$d photos · %2$d videos</string>
     <string name="localstorage_all">All</string>
     <string name="localstorage_empty_title">No photos or videos found</string>
