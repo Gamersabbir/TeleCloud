@@ -1,5 +1,7 @@
 package com.sabbirtop111.sabbircloud.presentation.files
 
+import com.sabbirtop111.sabbircloud.presentation.navigation.TopLevelDestination
+import com.sabbirtop111.sabbircloud.presentation.navigation.TabRefreshBus
 import com.sabbirtop111.sabbircloud.presentation.files.components.UploadIsland
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.Arrangement
@@ -237,6 +239,13 @@ fun FilesScreen(
     viewModel: FilesViewModel = koinViewModel()
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+
+    LaunchedEffect(Unit) {
+        TabRefreshBus.events.collect { destination ->
+            if (destination == TopLevelDestination.FILES) viewModel.refresh()
+        }
+    }
+
     val storageByCategory by viewModel.storageByCategory.collectAsStateWithLifecycle()
     val activeUpload by viewModel.activeUpload.collectAsStateWithLifecycle()
     val renameTarget by viewModel.renameTarget.collectAsStateWithLifecycle()
@@ -507,7 +516,8 @@ fun FilesScreen(
             add(
                 MenuAction(
                     label = stringResource(Res.string.common_move_trash),
-                    icon = Icons.Filled.DeleteOutline
+                    icon = Icons.Filled.DeleteOutline,
+                    destructive = true
                 ) { confirmTrash = true }
             )
         }

@@ -227,7 +227,8 @@ fun TrashScreen(
                                     IconButton(onClick = { confirmDeleteSelected = true }) {
                                         Icon(
                                             Icons.Filled.DeleteForever,
-                                            contentDescription = stringResource(Res.string.common_delete_forever)
+                                            contentDescription = stringResource(Res.string.common_delete_forever),
+                                            tint = MaterialTheme.colorScheme.error
                                         )
                                     }
                                 }

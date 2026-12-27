@@ -71,13 +71,24 @@ fun ActionMenu(
             }
 
             (parent?.children ?: actions).forEach { action ->
+                val actionColor = if (action.destructive) {
+                    MaterialTheme.colorScheme.error
+                } else {
+                    MaterialTheme.colorScheme.onSurface
+                }
                 DropdownMenuItem(
-                    text = { Text(action.label) },
+                    text = {
+                        Text(
+                            text = action.label,
+                            color = actionColor
+                        )
+                    },
                     leadingIcon = action.icon?.let { icon ->
                         {
                             Icon(
                                 imageVector = icon,
                                 contentDescription = null,
+                                tint = actionColor,
                                 modifier = Modifier.size(ICON_SIZE)
                             )
                         }

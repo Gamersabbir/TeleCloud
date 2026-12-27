@@ -168,7 +168,8 @@ internal fun searchSelectionActions(
         add(
             MenuAction(
                 label = stringResource(Res.string.common_move_trash),
-                icon = Icons.Filled.DeleteOutline
+                icon = Icons.Filled.DeleteOutline,
+                destructive = true
             ) { viewModel.trashSelected() }
         )
     }

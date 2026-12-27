@@ -1,5 +1,8 @@
 package com.sabbirtop111.sabbircloud.presentation.home
 
+import com.sabbirtop111.sabbircloud.presentation.navigation.TopLevelDestination
+import com.sabbirtop111.sabbircloud.presentation.navigation.TabRefreshBus
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.WindowInsets
@@ -163,14 +166,31 @@ fun HomeScreen(
     val uploadSpeed by viewModel.uploadSpeedBytesPerSecond.collectAsStateWithLifecycle()
     val homeSearchResults by viewModel.homeSearchResults.collectAsStateWithLifecycle()
     val homeRecentSearches by viewModel.homeRecentSearches.collectAsStateWithLifecycle()
-    var homeSearchQuery by rememberSaveable { mutableStateOf("") }
+    var homeSearchQuery by remember { mutableStateOf("") }
     var homeSearchCategory by remember { mutableStateOf<FileCategory?>(null) }
+
+    LaunchedEffect(Unit) {
+        homeSearchQuery = ""
+        homeSearchCategory = null
+        viewModel.setHomeSearchQuery("")
+        viewModel.setHomeSearchCategory(null)
+    }
+
 
     var shownSync by remember { mutableStateOf(pendingSync) }
     if (pendingSync.visible) shownSync = pendingSync
 
-    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     val homeListState = rememberLazyListState()
+
+    LaunchedEffect(Unit) {
+        TabRefreshBus.events.collect { destination ->
+            if (destination == TopLevelDestination.HOME) {
+                homeListState.animateScrollToItem(0)
+                viewModel.refreshPermissions()
+                viewModel.syncNow()
+            }
+        }
+    }
     val lifecycleOwner = LocalLifecycleOwner.current
     val permissionRequester = LocalPermissionRequester.current
     val capabilities = LocalPlatformCapabilities.current
@@ -238,7 +258,6 @@ fun HomeScreen(
     }
 
     GlassScaffold(
-        modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         snackbarHost = { BottomBarSnackbarHost(snackbarHostState) },
         topBar = {
             Column(
@@ -335,7 +354,21 @@ fun HomeScreen(
                                             shown?.let { stringResource(it.labelRes) }.orEmpty()
                                         },
                                         style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        color = when {
+                                            uploadSpeed > 0 ->
+                                                MaterialTheme.colorScheme.tertiary
+
+                                            shown?.indicator == ConnectionIndicator.CONNECTED ->
+                                                MaterialTheme.colorScheme.tertiary
+
+                                            shown?.indicator == ConnectionIndicator.WORKING ->
+                                                MaterialTheme.colorScheme.primary
+
+                                            shown?.indicator == ConnectionIndicator.OFFLINE ->
+                                                MaterialTheme.colorScheme.error
+
+                                            else -> MaterialTheme.colorScheme.onSurfaceVariant
+                                        },
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis
                                     )
