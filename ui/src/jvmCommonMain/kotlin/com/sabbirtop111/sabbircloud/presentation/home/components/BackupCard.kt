@@ -117,7 +117,7 @@ internal fun BackupCard(
         ),
         border = BorderStroke(
             1.dp,
-            MaterialTheme.colorScheme.primary.copy(alpha = 0.16f)
+            MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f)
         ),
         shape = MaterialTheme.shapes.extraLarge
     ) {
@@ -147,11 +147,11 @@ internal fun BackupCard(
                 .fillMaxWidth()
                 .background(
                     Brush.linearGradient(
-                        colors = listOf(
-                            tint.copy(alpha = 0.20f).compositeOver(surface),
-                            MaterialTheme.colorScheme.tertiary.copy(alpha = 0.10f).compositeOver(surface),
-                            tint.copy(alpha = 0.05f).compositeOver(surface)
-                        ),
+                        colors = if (alert) {
+                            listOf(Color(0xFF7F1D1D), Color(0xFF450A0A))
+                        } else {
+                            listOf(Color(0xFF1E293B), Color(0xFF1D4ED8))
+                        },
                         start = androidx.compose.ui.geometry.Offset.Zero,
                         end = androidx.compose.ui.geometry.Offset.Infinite
                     )
@@ -166,11 +166,7 @@ internal fun BackupCard(
                 .padding(20.dp)
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                val chipBrush: Brush = if (alert) {
-                    SolidColor(accent.copy(alpha = 0.16f))
-                } else {
-                    Brush.linearGradient(listOf(accent, MaterialTheme.colorScheme.tertiary))
-                }
+                val chipBrush: Brush = SolidColor(Color.White.copy(alpha = if (alert) 0.14f else 0.20f))
                 Box(
                     contentAlignment = Alignment.Center,
                     modifier = Modifier
@@ -181,7 +177,7 @@ internal fun BackupCard(
                     Icon(
                         imageVector = statusIcon,
                         contentDescription = null,
-                        tint = if (alert) accent else MaterialTheme.colorScheme.onPrimary,
+                        tint = if (alert) Color(0xFFFCA5A5) else Color.White,
                         modifier = Modifier.size(28.dp)
                     )
                 }
@@ -233,7 +229,7 @@ internal fun BackupCard(
                             else -> stringResource(Res.string.app_backed_up)
                         },
                         style = MaterialTheme.typography.titleLarge,
-                        color = MaterialTheme.colorScheme.onSurface
+                        color = Color.White
                     )
 
                     val session = state.activeBackup
@@ -267,7 +263,7 @@ internal fun BackupCard(
                             )
                         },
                         style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = if (alert) Color(0xFFFECACA) else Color.White.copy(alpha = 0.78f)
                     )
                 }
             }
@@ -280,6 +276,7 @@ internal fun BackupCard(
             HeroTransfers(
                 progress = state.transferProgress,
                 showProgress = transfersRunning,
+                dark = true,
                 failedCount = if (idle && !transfersFailedOnly) state.failedTransferCount else 0,
                 onOpenTransfers = onOpenTransfers,
                 onRetryFailed = onRetryFailedTransfers
@@ -307,6 +304,7 @@ internal fun BackupCard(
                         HeroTransfers(
                             progress = state.transferProgress,
                             showProgress = false,
+                            dark = true,
                             failedCount = state.failedTransferCount,
                             onOpenTransfers = onOpenTransfers,
                             onRetryFailed = onRetryFailedTransfers
@@ -320,18 +318,30 @@ internal fun BackupCard(
                             if (session.status == BackupSessionStatus.PAUSED) {
                                 Button(
                                     onClick = { onResume(session.id) },
-                                    shapes = ButtonDefaults.shapes()
+                                    shapes = ButtonDefaults.shapes(),
+                                    colors = ButtonDefaults.buttonColors(
+                                        containerColor = Color.White,
+                                        contentColor = Color(0xFF1E293B)
+                                    )
                                 ) { Text(stringResource(Res.string.common_resume)) }
                             } else {
                                 Button(
                                     onClick = { onPause(session.id) },
-                                    shapes = ButtonDefaults.shapes()
+                                    shapes = ButtonDefaults.shapes(),
+                                    colors = ButtonDefaults.buttonColors(
+                                        containerColor = Color.White,
+                                        contentColor = Color(0xFF1E293B)
+                                    )
                                 ) { Text(stringResource(Res.string.common_pause)) }
                             }
 
                             OutlinedButton(
                                 onClick = { onCancel(session.id) },
-                                shapes = ButtonDefaults.shapes()
+                                shapes = ButtonDefaults.shapes(),
+                                colors = ButtonDefaults.outlinedButtonColors(
+                                    contentColor = Color.White
+                                ),
+                                border = BorderStroke(1.dp, Color.White.copy(alpha = 0.55f))
                             ) { Text(stringResource(Res.string.common_cancel)) }
                         }
                     }
@@ -370,6 +380,10 @@ internal fun BackupCard(
                                 else -> onChooseFolders
                             },
                             shapes = ButtonDefaults.shapes(),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = Color.White,
+                                contentColor = Color(0xFF1E293B)
+                            ),
                             enabled = !scanning
                         ) {
                             Text(
@@ -390,7 +404,11 @@ internal fun BackupCard(
                         if (transfersFailedOnly) {
                             OutlinedButton(
                                 onClick = onRetryFailedTransfers,
-                                shapes = ButtonDefaults.shapes()
+                                shapes = ButtonDefaults.shapes(),
+                                colors = ButtonDefaults.outlinedButtonColors(
+                                    contentColor = Color.White
+                                ),
+                                border = BorderStroke(1.dp, Color.White.copy(alpha = 0.55f))
                             ) { Text(stringResource(Res.string.common_retry)) }
                         }
                     }
@@ -453,19 +471,19 @@ private fun BackupStatsRow(state: HomeUiState) {
                 modifier = Modifier.weight(1f),
                 value = state.backedUpCount.toString(),
                 label = stringResource(Res.string.home_stat_backed_up),
-                tint = scheme.primary
+                tint = Color(0xFF34D399)
             )
             BackupStatBox(
                 modifier = Modifier.weight(1f),
                 value = state.pendingCount.toString(),
                 label = stringResource(Res.string.home_pending_label),
-                tint = scheme.tertiary
+                tint = Color(0xFFFBBF24)
             )
             BackupStatBox(
                 modifier = Modifier.weight(1f),
                 value = state.failedCount.toString(),
                 label = stringResource(Res.string.home_stat_failed),
-                tint = scheme.error
+                tint = Color(0xFFFCA5A5)
             )
         }
 
@@ -475,7 +493,7 @@ private fun BackupStatsRow(state: HomeUiState) {
                     .weight(1f)
                     .height(10.dp)
                     .clip(MaterialTheme.shapes.large)
-                    .background(scheme.onSurface.copy(alpha = 0.08f))
+                    .background(Color.White.copy(alpha = 0.18f))
             ) {
                 Box(
                     modifier = Modifier
@@ -494,7 +512,7 @@ private fun BackupStatsRow(state: HomeUiState) {
                 text = Formatters.percent(fraction),
                 style = MaterialTheme.typography.labelLarge,
                 fontWeight = FontWeight.Bold,
-                color = scheme.primary
+                color = Color(0xFF34D399)
             )
         }
     }
@@ -510,7 +528,7 @@ private fun BackupStatBox(
     Column(
         modifier = modifier
             .clip(MaterialTheme.shapes.large)
-            .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.55f))
+            .background(Color.White.copy(alpha = 0.10f))
             .padding(vertical = 10.dp, horizontal = 6.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
@@ -525,7 +543,7 @@ private fun BackupStatBox(
         Text(
             text = label,
             style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            color = Color.White.copy(alpha = 0.65f),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )

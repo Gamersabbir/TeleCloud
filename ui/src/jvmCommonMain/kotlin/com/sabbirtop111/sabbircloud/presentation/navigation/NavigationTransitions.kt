@@ -60,14 +60,22 @@ object NavigationTransitions {
     fun tabEnter(forward: Boolean, rtl: Boolean = false): EnterTransition =
         slideInHorizontally(
             animationSpec = tween(ENTER_MS, easing = EmphasizedDecelerate)
-        ) { fullWidth -> if (forward != rtl) fullWidth else -fullWidth } +
-                fadeIn(tween(ENTER_MS / 2))
+        ) { fullWidth -> if (forward != rtl) fullWidth / 2 else -fullWidth / 2 } +
+                fadeIn(tween(ENTER_MS / 2)) +
+                scaleIn(
+                    initialScale = 0.92f,
+                    animationSpec = tween(ENTER_MS, easing = EmphasizedDecelerate)
+                )
 
     fun tabExit(forward: Boolean, rtl: Boolean = false): ExitTransition =
         slideOutHorizontally(
             animationSpec = tween(ENTER_MS, easing = EmphasizedDecelerate)
-        ) { fullWidth -> if (forward != rtl) -fullWidth else fullWidth } +
-                fadeOut(tween(ENTER_MS / 2))
+        ) { fullWidth -> if (forward != rtl) -fullWidth / 2 else fullWidth / 2 } +
+                fadeOut(tween(ENTER_MS / 2)) +
+                scaleOut(
+                    targetScale = 0.92f,
+                    animationSpec = tween(ENTER_MS, easing = EmphasizedDecelerate)
+                )
 
     fun previewEnter(): EnterTransition =
         fadeIn(tween(ENTER_MS / 2)) +

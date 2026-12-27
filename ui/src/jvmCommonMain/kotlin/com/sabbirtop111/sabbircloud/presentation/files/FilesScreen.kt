@@ -240,12 +240,6 @@ fun FilesScreen(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
 
-    LaunchedEffect(Unit) {
-        TabRefreshBus.events.collect { destination ->
-            if (destination == TopLevelDestination.FILES) viewModel.refresh()
-        }
-    }
-
     val storageByCategory by viewModel.storageByCategory.collectAsStateWithLifecycle()
     val activeUpload by viewModel.activeUpload.collectAsStateWithLifecycle()
     val renameTarget by viewModel.renameTarget.collectAsStateWithLifecycle()
@@ -563,6 +557,17 @@ fun FilesScreen(
     )
 
     val gridState = rememberLazyGridState()
+
+    LaunchedEffect(Unit) {
+        TabRefreshBus.events.collect { destination ->
+            if (destination == TopLevelDestination.FILES) {
+                viewModel.refresh()
+                if (gridState.firstVisibleItemIndex > 0) {
+                    gridState.animateScrollToItem(0)
+                }
+            }
+        }
+    }
     gridState.rememberPosition(viewModel.listPosition, state.folders.size + files.itemCount)
 
     var fabVisible by remember { mutableStateOf(true) }

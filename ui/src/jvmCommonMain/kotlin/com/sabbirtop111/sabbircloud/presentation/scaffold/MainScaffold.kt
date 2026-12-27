@@ -1,5 +1,10 @@
 package com.sabbirtop111.sabbircloud.presentation.scaffold
 
+import com.sabbirtop111.sabbircloud.presentation.navigation.ForegroundBus
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.Lifecycle
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import kotlin.math.abs
 import com.sabbirtop111.sabbircloud.presentation.navigation.TabRefreshBus
@@ -93,6 +98,15 @@ internal fun MainScaffold(
     driveMissing: Flow<Unit>
 ) {
     val navController = rememberNavController()
+
+    val rootLifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(rootLifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) ForegroundBus.emit()
+        }
+        rootLifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { rootLifecycleOwner.lifecycle.removeObserver(observer) }
+    }
     val tabSwitch = remember { TabSwitch() }
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = backStackEntry?.destination
@@ -221,7 +235,8 @@ internal fun MainScaffold(
                                 val dx = lastX - firstX
                                 val dy = lastY - firstY
                                 if (abs(dx) > 100.dp.toPx() && abs(dx) > abs(dy)) {
-                                    val targetIndex = swipeTabIndex + if (dx > 0) 1 else -1
+                                    // FB/IG style: swipe right -> previous (left) tab, swipe left -> next (right) tab.
+                                    val targetIndex = swipeTabIndex + if (dx > 0) -1 else 1
                                     val target = TopLevelDestination.entries.getOrNull(targetIndex)
                                     if (target != null) {
                                         navigateTopLevel(

@@ -1,5 +1,7 @@
 package com.sabbirtop111.sabbircloud.presentation.home
 
+import androidx.compose.material3.LinearProgressIndicator
+import kotlinx.coroutines.delay
 import com.sabbirtop111.sabbircloud.presentation.navigation.TopLevelDestination
 import com.sabbirtop111.sabbircloud.presentation.navigation.TabRefreshBus
 import androidx.compose.runtime.LaunchedEffect
@@ -166,15 +168,8 @@ fun HomeScreen(
     val uploadSpeed by viewModel.uploadSpeedBytesPerSecond.collectAsStateWithLifecycle()
     val homeSearchResults by viewModel.homeSearchResults.collectAsStateWithLifecycle()
     val homeRecentSearches by viewModel.homeRecentSearches.collectAsStateWithLifecycle()
-    var homeSearchQuery by remember { mutableStateOf("") }
-    var homeSearchCategory by remember { mutableStateOf<FileCategory?>(null) }
-
-    LaunchedEffect(Unit) {
-        homeSearchQuery = ""
-        homeSearchCategory = null
-        viewModel.setHomeSearchQuery("")
-        viewModel.setHomeSearchCategory(null)
-    }
+    val homeSearchQuery by viewModel.homeSearchQueryText.collectAsStateWithLifecycle()
+    val homeSearchCategory by viewModel.homeSearchCategoryState.collectAsStateWithLifecycle()
 
 
     var shownSync by remember { mutableStateOf(pendingSync) }
@@ -182,9 +177,19 @@ fun HomeScreen(
 
     val homeListState = rememberLazyListState()
 
+    var tabRefreshing by remember { mutableStateOf(false) }
+
+    LaunchedEffect(tabRefreshing) {
+        if (tabRefreshing) {
+            delay(900)
+            tabRefreshing = false
+        }
+    }
+
     LaunchedEffect(Unit) {
         TabRefreshBus.events.collect { destination ->
             if (destination == TopLevelDestination.HOME) {
+                tabRefreshing = true
                 homeListState.animateScrollToItem(0)
                 viewModel.refreshPermissions()
                 viewModel.syncNow()
@@ -224,13 +229,7 @@ fun HomeScreen(
 
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
-            if (event == Lifecycle.Event.ON_RESUME) {
-                viewModel.refreshPermissions()
-                homeSearchQuery = ""
-                homeSearchCategory = null
-                viewModel.setHomeSearchQuery("")
-                viewModel.setHomeSearchCategory(null)
-            }
+            if (event == Lifecycle.Event.ON_RESUME) viewModel.refreshPermissions()
         }
 
         lifecycleOwner.lifecycle.addObserver(observer)
@@ -436,6 +435,16 @@ fun HomeScreen(
 
         Box {
 
+            if (tabRefreshing) {
+                LinearProgressIndicator(
+                    modifier = Modifier
+                        .align(Alignment.TopCenter)
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp)
+                        .padding(top = 4.dp)
+                )
+            }
+
             LazyColumn(
                 state = homeListState,
                 modifier = Modifier.fillMaxSize(),
@@ -465,18 +474,12 @@ fun HomeScreen(
                     Column(Modifier.animateItem()) {
                         HomeSearchBar(
                             query = homeSearchQuery,
-                            onQueryChange = { value ->
-                                homeSearchQuery = value
-                                viewModel.setHomeSearchQuery(value)
-                            },
+                            onQueryChange = { value -> viewModel.setHomeSearchQuery(value) },
                             results = homeSearchResults,
                             recentSearches = homeRecentSearches,
                             onClearRecent = { viewModel.clearHomeRecentSearches() },
                             selectedCategory = homeSearchCategory,
-                            onCategoryChange = { category ->
-                                homeSearchCategory = category
-                                viewModel.setHomeSearchCategory(category)
-                            },
+                            onCategoryChange = { category -> viewModel.setHomeSearchCategory(category) },
                             onOpenFile = { file ->
                                 onOpenFile(
                                     file.id,
