@@ -41,12 +41,6 @@ jobs:
       - name: Run tests
         run: ./gradlew :shared:desktopTest :ui:desktopTest :desktop:test testDebugUnitTest
 
-      - name: TEMP diagnostics
-        if: failure()
-        run: |
-          ./gradlew :ui:compileKotlinDesktop --console=plain 2>&1 | grep -E "^e: " | sed 's/^/::error::/' | head -30
-          grep -rh "message=" --include="TEST-*.xml" . 2>/dev/null | sed 's/^/::error::/' | head -20
-          true
 
       - uses: actions/upload-artifact@v7
         if: failure()

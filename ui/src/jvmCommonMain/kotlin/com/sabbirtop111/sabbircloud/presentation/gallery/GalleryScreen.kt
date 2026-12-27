@@ -278,8 +278,13 @@ fun GalleryScreen(
     LaunchedEffect(Unit) {
         TabRefreshBus.events.collect { destination ->
             if (destination == TopLevelDestination.GALLERY) {
-                galleryRestoreIndex = scrolled.firstVisibleItemIndex
-                galleryRestoreOffset = scrolled.firstVisibleItemScrollOffset
+                if (state.viewMode == ViewMode.LIST) {
+                    galleryRestoreIndex = mediaListState.firstVisibleItemIndex
+                    galleryRestoreOffset = mediaListState.firstVisibleItemScrollOffset
+                } else {
+                    galleryRestoreIndex = mediaGridState.firstVisibleItemIndex
+                    galleryRestoreOffset = mediaGridState.firstVisibleItemScrollOffset
+                }
                 viewModel.refresh()
             }
         }
