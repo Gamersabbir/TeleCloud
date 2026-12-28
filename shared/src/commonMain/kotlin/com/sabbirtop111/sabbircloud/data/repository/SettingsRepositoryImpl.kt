@@ -128,8 +128,13 @@ class SettingsRepositoryImpl(
                 ?: defaults.quietEndMinutes,
             backupFolderFilters = this[PreferenceKeys.BACKUP_FOLDER_FILTERS]
                 ?: defaults.backupFolderFilters,
-            keepBackgroundWatch = this[PreferenceKeys.KEEP_BACKGROUND_WATCH]
-                ?: defaults.keepBackgroundWatch,
+            keepBackgroundWatch = if (this[PreferenceKeys.BACKGROUND_WATCH_DEFAULT_V2] == true) {
+                this[PreferenceKeys.KEEP_BACKGROUND_WATCH] ?: defaults.keepBackgroundWatch
+            } else {
+                // Older installs stored `false` (the old default) without ever opting out;
+                // phones that kill swiped-away apps need the watch service on.
+                true
+            },
             lastBackgroundCheckAt = this[PreferenceKeys.LAST_BACKGROUND_CHECK_AT]
                 ?: defaults.lastBackgroundCheckAt,
             recentSearches = this[PreferenceKeys.RECENT_SEARCHES]
@@ -269,6 +274,7 @@ class SettingsRepositoryImpl(
         this[PreferenceKeys.QUIET_END_MINUTES] = prefs.quietEndMinutes
         this[PreferenceKeys.BACKUP_FOLDER_FILTERS] = prefs.backupFolderFilters
         this[PreferenceKeys.KEEP_BACKGROUND_WATCH] = prefs.keepBackgroundWatch
+        this[PreferenceKeys.BACKGROUND_WATCH_DEFAULT_V2] = true
         this[PreferenceKeys.LAST_BACKGROUND_CHECK_AT] = prefs.lastBackgroundCheckAt
         this[PreferenceKeys.RECENT_SEARCHES] = prefs.recentSearches.joinToString("\n")
         this[PreferenceKeys.ENCRYPT_THUMBNAILS] = prefs.encryptThumbnails
