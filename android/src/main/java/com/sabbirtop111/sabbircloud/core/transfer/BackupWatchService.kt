@@ -51,6 +51,9 @@ class BackupWatchService : Service() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private var watcher: Job? = null
 
+    @Volatile
+    private var notificationVisible: Boolean = false
+
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -58,7 +61,7 @@ class BackupWatchService : Service() {
         ServiceCompat.startForeground(
             this,
             AppNotifications.NOTIFICATION_ID_WATCH,
-            notification(),
+            notification(notificationVisible),
             ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE
         )
 
@@ -95,6 +98,16 @@ class BackupWatchService : Service() {
             return false
         }
 
+        if (prefs.watchNotificationEnabled != notificationVisible) {
+            notificationVisible = prefs.watchNotificationEnabled
+            ServiceCompat.startForeground(
+                this,
+                AppNotifications.NOTIFICATION_ID_WATCH,
+                notification(notificationVisible),
+                ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE
+            )
+        }
+
         mediaTriggerScheduler.schedule()
         runCatching {
             settingsRepository.update {
@@ -115,8 +128,12 @@ class BackupWatchService : Service() {
         return true
     }
 
-    private fun notification() =
-        NotificationCompat.Builder(this, AppNotifications.CHANNEL_BACKUP_WATCH)
+    private fun notification(visible: Boolean) =
+        NotificationCompat.Builder(
+            this,
+            if (visible) AppNotifications.CHANNEL_BACKUP_WATCH
+            else AppNotifications.CHANNEL_BACKUP_WATCH_HIDDEN
+        )
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(getString(R.string.notification_watch_title))
             .setContentText(getString(R.string.notification_watch_text))

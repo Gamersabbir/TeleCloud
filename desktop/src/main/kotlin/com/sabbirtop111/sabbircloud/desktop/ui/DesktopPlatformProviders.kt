@@ -22,6 +22,9 @@ import com.sabbirtop111.sabbircloud.presentation.platform.LocalDownloadLocationC
 import com.sabbirtop111.sabbircloud.presentation.platform.LocalFilePicker
 import com.sabbirtop111.sabbircloud.presentation.platform.LocalFileRevealer
 import com.sabbirtop111.sabbircloud.presentation.platform.LocalFileSharer
+import com.sabbirtop111.sabbircloud.presentation.platform.AppCloser
+import com.sabbirtop111.sabbircloud.presentation.platform.LocalAppCloser
+import kotlin.system.exitProcess
 import com.sabbirtop111.sabbircloud.presentation.platform.LocalImageClipboard
 import com.sabbirtop111.sabbircloud.presentation.platform.LocalFolderPicker
 import com.sabbirtop111.sabbircloud.presentation.platform.LocalImagePicker
@@ -228,6 +231,7 @@ fun ProvideDesktopPlatformActions(content: @Composable () -> Unit) {
         LocalImagePicker provides imagePicker,
         LocalMultiFilePicker provides multiFilePicker,
         LocalFileSharer provides fileSharer,
+        LocalAppCloser provides remember { AppCloser { exitProcess(0) } },
         LocalImageClipboard provides imageClipboard,
         LocalDeleteConsentLauncher provides deleteConsentLauncher,
         LocalPermissionRequester provides permissionRequester,

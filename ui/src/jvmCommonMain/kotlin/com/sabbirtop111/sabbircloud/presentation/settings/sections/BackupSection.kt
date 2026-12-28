@@ -37,6 +37,13 @@ import com.sabbirtop111.sabbircloud.domain.model.BackupFolderFilter
 import com.sabbirtop111.sabbircloud.presentation.components.ChoiceDialog
 import com.sabbirtop111.sabbircloud.presentation.components.ConfirmDialog
 import com.sabbirtop111.sabbircloud.presentation.platform.LocalFolderPicker
+import com.sabbirtop111.sabbircloud.presentation.platform.LocalAppCloser
+import com.sabbirtop111.sabbircloud.resources.settings_close_app_completely
+import com.sabbirtop111.sabbircloud.resources.settings_close_app_completely_summary
+import com.sabbirtop111.sabbircloud.resources.settings_hide_from_recents
+import com.sabbirtop111.sabbircloud.resources.settings_hide_from_recents_summary
+import com.sabbirtop111.sabbircloud.resources.settings_watch_notification
+import com.sabbirtop111.sabbircloud.resources.settings_watch_notification_summary
 import com.sabbirtop111.sabbircloud.presentation.platform.LocalPlatformCapabilities
 import com.sabbirtop111.sabbircloud.presentation.platform.LocalStandardFolders
 import com.sabbirtop111.sabbircloud.presentation.platform.PickResult
@@ -331,6 +338,38 @@ internal fun BackupSection(
                 onChange = { value ->
                     viewModel.update { it.copy(keepBackgroundWatch = value) }
                 }
+            )
+
+            SettingsSwitchRow(
+                icon = Icons.Filled.WatchLater,
+                title = stringResource(Res.string.settings_watch_notification),
+                subtitle = stringResource(Res.string.settings_watch_notification_summary),
+                checked = prefs.watchNotificationEnabled,
+                onChange = { value ->
+                    viewModel.update { it.copy(watchNotificationEnabled = value) }
+                }
+            )
+        }
+
+        add(visible = capabilities.supportsBackupConditions) {
+            SettingsSwitchRow(
+                icon = Icons.Filled.Block,
+                title = stringResource(Res.string.settings_hide_from_recents),
+                subtitle = stringResource(Res.string.settings_hide_from_recents_summary),
+                checked = prefs.hideFromRecents,
+                onChange = { value ->
+                    viewModel.update { it.copy(hideFromRecents = value) }
+                }
+            )
+        }
+
+        add {
+            val appCloser = LocalAppCloser.current
+            SettingsClickRow(
+                icon = Icons.Filled.PowerSettingsNew,
+                title = stringResource(Res.string.settings_close_app_completely),
+                subtitle = stringResource(Res.string.settings_close_app_completely_summary),
+                onClick = { appCloser.closeAppCompletely() }
             )
         }
 

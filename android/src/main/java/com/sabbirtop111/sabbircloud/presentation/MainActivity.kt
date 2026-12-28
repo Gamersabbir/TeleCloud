@@ -1,6 +1,7 @@
 package com.sabbirtop111.sabbircloud.presentation
 
 import android.app.AlertDialog
+import android.app.ActivityManager
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -115,6 +116,32 @@ class MainActivity : FragmentActivity() {
                 throw e
             } catch (e: Throwable) {
                 SafeLog.w(TAG, "Launcher icon observation failed", e)
+            }
+        }
+    }
+
+    private fun observeRecentsVisibility() {
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                try {
+                    settingsRepository.preferences
+                        .map { it.hideFromRecents }
+                        .distinctUntilChanged()
+                        .collect { hide ->
+                            runCatching {
+                                getSystemService(ActivityManager::class.java)
+                                    ?.appTasks
+                                    ?.firstOrNull()
+                                    ?.setExcludeFromRecents(hide)
+                            }.onFailure {
+                                SafeLog.w(TAG, "Recents visibility update failed", it)
+                            }
+                        }
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Throwable) {
+                    SafeLog.w(TAG, "Recents visibility observation failed", e)
+                }
             }
         }
     }
@@ -264,6 +291,7 @@ class MainActivity : FragmentActivity() {
         applyWindowBackground()
         observeScreenshotProtection()
         observeLauncherIcon()
+        observeRecentsVisibility()
 
         if (savedInstanceState != null || intent.isFromHistory) {
             intent?.removeExtra(AppNotifications.EXTRA_CHAT_ID)

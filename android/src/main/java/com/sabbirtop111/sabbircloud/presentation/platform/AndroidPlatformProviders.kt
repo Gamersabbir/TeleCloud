@@ -1,6 +1,7 @@
 package com.sabbirtop111.sabbircloud.presentation.platform
 
 import android.app.Activity
+import android.content.Intent
 import android.os.Environment
 import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -23,6 +24,7 @@ import com.sabbirtop111.sabbircloud.BuildConfig
 import com.sabbirtop111.sabbircloud.R
 import com.sabbirtop111.sabbircloud.core.files.DocumentTreePaths
 import com.sabbirtop111.sabbircloud.core.files.StandardBackupFolder
+import com.sabbirtop111.sabbircloud.core.transfer.BackupWatchService
 import com.sabbirtop111.sabbircloud.core.permissions.manifestPermission
 import com.sabbirtop111.sabbircloud.core.permissions.openAutoStartSettings
 import com.sabbirtop111.sabbircloud.core.permissions.openAllFilesAccess
@@ -62,6 +64,15 @@ fun ProvidePlatformActions(content: @Composable () -> Unit) {
     }
 
     val urlOpener = remember(context) { UrlOpener { url -> openLink(context, url) } }
+    val appCloser = remember(context, activity) {
+        AppCloser {
+            runCatching {
+                context.stopService(Intent(context, BackupWatchService::class.java))
+            }
+            activity?.finishAffinity()
+            android.os.Process.killProcess(android.os.Process.myPid())
+        }
+    }
     val telegramLinkOpener = remember(context) { AndroidTelegramLinkOpener(context) }
 
     var activeFolderPickerCallback by remember { mutableStateOf<((PickResult) -> Unit)?>(null) }
@@ -234,6 +245,7 @@ fun ProvidePlatformActions(content: @Composable () -> Unit) {
         LocalImagePicker provides imagePicker,
         LocalMultiFilePicker provides multiFilePicker,
         LocalFileSharer provides fileSharer,
+        LocalAppCloser provides appCloser,
         LocalImageClipboard provides imageClipboard,
         LocalDeleteConsentLauncher provides deleteConsentLauncher,
         LocalPermissionRequester provides permissionRequester,
