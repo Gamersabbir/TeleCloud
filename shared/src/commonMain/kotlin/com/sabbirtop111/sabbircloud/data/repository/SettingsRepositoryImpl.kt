@@ -135,6 +135,10 @@ class SettingsRepositoryImpl(
                 // phones that kill swiped-away apps need the watch service on.
                 true
             },
+            hideFromRecents = this[PreferenceKeys.HIDE_FROM_RECENTS]
+                ?: defaults.hideFromRecents,
+            watchNotificationEnabled = this[PreferenceKeys.WATCH_NOTIFICATION_ENABLED]
+                ?: defaults.watchNotificationEnabled,
             lastBackgroundCheckAt = this[PreferenceKeys.LAST_BACKGROUND_CHECK_AT]
                 ?: defaults.lastBackgroundCheckAt,
             recentSearches = this[PreferenceKeys.RECENT_SEARCHES]
@@ -275,6 +279,8 @@ class SettingsRepositoryImpl(
         this[PreferenceKeys.BACKUP_FOLDER_FILTERS] = prefs.backupFolderFilters
         this[PreferenceKeys.KEEP_BACKGROUND_WATCH] = prefs.keepBackgroundWatch
         this[PreferenceKeys.BACKGROUND_WATCH_DEFAULT_V2] = true
+        this[PreferenceKeys.HIDE_FROM_RECENTS] = prefs.hideFromRecents
+        this[PreferenceKeys.WATCH_NOTIFICATION_ENABLED] = prefs.watchNotificationEnabled
         this[PreferenceKeys.LAST_BACKGROUND_CHECK_AT] = prefs.lastBackgroundCheckAt
         this[PreferenceKeys.RECENT_SEARCHES] = prefs.recentSearches.joinToString("\n")
         this[PreferenceKeys.ENCRYPT_THUMBNAILS] = prefs.encryptThumbnails

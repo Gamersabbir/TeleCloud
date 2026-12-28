@@ -93,6 +93,8 @@ object PreferenceKeys {
     val QUIET_END_MINUTES = intPreferencesKey("quiet_end_minutes")
     val BACKUP_FOLDER_FILTERS = stringSetPreferencesKey("backup_folder_filters")
     val KEEP_BACKGROUND_WATCH = booleanPreferencesKey("keep_background_watch")
+    val HIDE_FROM_RECENTS = booleanPreferencesKey("hide_from_recents")
+    val WATCH_NOTIFICATION_ENABLED = booleanPreferencesKey("watch_notification_enabled")
     val BACKGROUND_WATCH_DEFAULT_V2 = booleanPreferencesKey("background_watch_default_v2")
     val RECENT_SEARCHES = stringPreferencesKey("recent_searches")
     val LAST_BACKGROUND_CHECK_AT = longPreferencesKey("last_background_check_at")
