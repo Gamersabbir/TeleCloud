@@ -129,6 +129,8 @@ class SabbirCloudApplication : Application(), SingletonImageLoader.Factory {
                 .onFailure { SafeLog.w(TAG, "Transfer recovery failed", it) }
             runCatching { fileRepository.sweepImportOrphans() }
                 .onFailure { SafeLog.w(TAG, "Import sweep failed", it) }
+            // Let the first frame settle before heavier hygiene repairs (low-end phones).
+            kotlinx.coroutines.delay(2_000L)
             runCatching { folderOwnershipRepair.runOnce() }
                 .onFailure { SafeLog.w(TAG, "Folder ownership repair failed", it) }
             runCatching { folderOwnershipRepair.refileStrayFiles() }

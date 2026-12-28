@@ -27,7 +27,7 @@ val mediaModule = module {
                     add(GifDecoder.Factory())
                 }
             }
-            .crossfade(true)
+            .crossfade(false)
             .build()
     }
 
