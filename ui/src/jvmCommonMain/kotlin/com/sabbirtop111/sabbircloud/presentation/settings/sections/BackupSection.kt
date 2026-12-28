@@ -340,6 +340,13 @@ internal fun BackupSection(
                 }
             )
 
+        }
+
+        add(
+            visible = prefs.autoBackupEnabled &&
+                prefs.instantBackupEnabled &&
+                capabilities.supportsBackupConditions
+        ) {
             SettingsSwitchRow(
                 icon = Icons.Filled.WatchLater,
                 title = stringResource(Res.string.settings_watch_notification),
