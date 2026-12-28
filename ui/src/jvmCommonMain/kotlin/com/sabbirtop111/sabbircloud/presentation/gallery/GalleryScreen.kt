@@ -1,6 +1,5 @@
 package com.sabbirtop111.sabbircloud.presentation.gallery
 
-import androidx.compose.runtime.mutableIntStateOf
 import com.sabbirtop111.sabbircloud.presentation.navigation.TabRefreshBus
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.clickable
@@ -272,33 +271,18 @@ fun GalleryScreen(
         mediaGridState.rememberPosition(viewModel.listPosition, media.itemCount)
     }
 
-    var galleryRestoreIndex by remember { mutableStateOf<Int?>(null) }
-    var galleryRestoreOffset by remember { mutableIntStateOf(0) }
-
     LaunchedEffect(Unit) {
         TabRefreshBus.events.collect { destination ->
             if (destination == TopLevelDestination.GALLERY) {
-                if (state.viewMode == ViewMode.LIST) {
-                    galleryRestoreIndex = mediaListState.firstVisibleItemIndex
-                    galleryRestoreOffset = mediaListState.firstVisibleItemScrollOffset
-                } else {
-                    galleryRestoreIndex = mediaGridState.firstVisibleItemIndex
-                    galleryRestoreOffset = mediaGridState.firstVisibleItemScrollOffset
-                }
                 viewModel.refresh()
+                if (state.viewMode == ViewMode.LIST) {
+                    if (mediaListState.firstVisibleItemIndex > 0) {
+                        mediaListState.animateScrollToItem(0)
+                    }
+                } else if (mediaGridState.firstVisibleItemIndex > 0) {
+                    mediaGridState.animateScrollToItem(0)
+                }
             }
-        }
-    }
-
-    LaunchedEffect(refreshing) {
-        val index = galleryRestoreIndex
-        if (!refreshing && index != null && index > 0 && index < media.itemCount) {
-            if (state.viewMode == ViewMode.LIST) {
-                mediaListState.animateScrollToItem(index, galleryRestoreOffset)
-            } else {
-                mediaGridState.animateScrollToItem(index, galleryRestoreOffset)
-            }
-            galleryRestoreIndex = null
         }
     }
 
@@ -639,9 +623,7 @@ fun GalleryScreen(
                     if (state.selectionMode && !plainClick) {
                         GallerySelectionPill(
                             count = state.selection.size,
-                            expanded = showSelectionOverflow,
                             onExpandedChange = { showSelectionOverflow = it },
-                            actions = selectionActions,
                             modifier = Modifier
                                 .align(Alignment.BottomCenter)
                                 .padding(bottom = LocalBottomBarInset.current + 12.dp)
@@ -1285,9 +1267,7 @@ private const val TAB_SCROLL_THRESHOLD = 6f
 @Composable
 private fun GallerySelectionPill(
     count: Int,
-    expanded: Boolean,
     onExpandedChange: (Boolean) -> Unit,
-    actions: List<MenuAction>,
     modifier: Modifier = Modifier
 ) {
     Box(modifier = modifier) {
@@ -1318,10 +1298,5 @@ private fun GallerySelectionPill(
                 color = MaterialTheme.colorScheme.primary
             )
         }
-        ActionMenu(
-            expanded = expanded,
-            onDismissRequest = { onExpandedChange(false) },
-            actions = actions
-        )
     }
 }
