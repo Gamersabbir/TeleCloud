@@ -131,8 +131,7 @@ class MainActivity : FragmentActivity() {
                             runCatching {
                                 getSystemService(ActivityManager::class.java)
                                     ?.appTasks
-                                    ?.firstOrNull { it.taskInfo?.taskId == taskId }
-                                    ?.setExcludeFromRecents(hide)
+                                    ?.forEach { it.setExcludeFromRecents(hide) }
                             }.onFailure {
                                 SafeLog.w(TAG, "Recents visibility update failed", it)
                             }
