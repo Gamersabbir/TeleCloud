@@ -497,7 +497,8 @@
         <service
             android:name=".core.transfer.BackupWatchService"
             android:exported="false"
-            android:foregroundServiceType="specialUse" />
+            android:foregroundServiceType="specialUse"
+            android:stopWithTask="false" />
 
         <receiver
             android:name=".core.update.UpdateSkipReceiver"

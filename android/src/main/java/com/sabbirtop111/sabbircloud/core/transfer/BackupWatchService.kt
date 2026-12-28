@@ -46,6 +46,8 @@ class BackupWatchService : Service() {
     private val mediaTriggerScheduler: MediaTriggerScheduler by inject()
     private val appNotifications: AppNotifications by inject()
 
+    private val maintenanceScheduler: MaintenanceScheduler by inject()
+
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private var watcher: Job? = null
 
@@ -74,6 +76,14 @@ class BackupWatchService : Service() {
         }
 
         return START_STICKY
+    }
+
+    override fun onTaskRemoved(rootIntent: Intent?) {
+        // Task swiped away. Where a foreground service keeps running this is a no-op;
+        // where the process is killed anyway, an expedited restart brings the watch back.
+        runCatching { maintenanceScheduler.scheduleWatchRestart() }
+            .onFailure { SafeLog.w(TAG, "Watch restart scheduling failed", it) }
+        super.onTaskRemoved(rootIntent)
     }
 
     /** Returns false when watch conditions no longer hold and the service should stop. */

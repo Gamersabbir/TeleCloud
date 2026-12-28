@@ -14,4 +14,7 @@ interface MaintenanceScheduler {
     )
 
     fun setBackgroundWatch(enabled: Boolean)
+
+    /** Re-arm the background watch after the task is swiped away. */
+    fun scheduleWatchRestart() {}
 }

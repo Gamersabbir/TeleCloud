@@ -5,6 +5,9 @@ import androidx.work.Constraints
 import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.NetworkType
 import androidx.work.PeriodicWorkRequestBuilder
+import androidx.work.ExistingWorkPolicy
+import androidx.work.OneTimeWorkRequestBuilder
+import androidx.work.OutOfQuotaPolicy
 import androidx.work.WorkManager
 import java.util.concurrent.TimeUnit
 import com.sabbirtop111.sabbircloud.core.common.SafeLog
@@ -40,6 +43,20 @@ class WorkMaintenanceScheduler(
             if (enabled) BackupWatchService.start(context) else BackupWatchService.stop(context)
         }.onFailure {
             SafeLog.w(TAG, "Background watch ${if (enabled) "start" else "stop"} failed", it)
+        }
+    }
+
+    override fun scheduleWatchRestart() {
+        runCatching {
+            WorkManager.getInstance(context).enqueueUniqueWork(
+                WatchRestartWorker.UNIQUE_NAME,
+                ExistingWorkPolicy.REPLACE,
+                OneTimeWorkRequestBuilder<WatchRestartWorker>()
+                    .setExpedited(OutOfQuotaPolicy.RUN_AS_NON_EXPEDITED_WORK_REQUEST)
+                    .build()
+            )
+        }.onFailure {
+            SafeLog.w(TAG, "Watch restart scheduling failed", it)
         }
     }
 
