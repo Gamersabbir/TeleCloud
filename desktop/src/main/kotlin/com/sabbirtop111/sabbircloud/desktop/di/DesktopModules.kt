@@ -154,6 +154,9 @@ val desktopModule = module {
     singleOf(::TdlibDatabaseKeyProviderImpl) bind TdlibDatabaseKeyProvider::class
     singleOf(::DefaultDispatcherProvider) bind DispatcherProvider::class
     singleOf(::StreamCrypto)
+    single<com.sabbirtop111.sabbircloud.presentation.platform.InstalledAppsLoader> {
+        com.sabbirtop111.sabbircloud.desktop.ui.DesktopInstalledApps
+    }
     singleOf(::SecureFileDeleter)
     singleOf(::PassphraseKdf)
     singleOf(::KeyBackupCodec)

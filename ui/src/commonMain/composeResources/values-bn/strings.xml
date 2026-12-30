@@ -1171,6 +1171,17 @@
     <string name="settings_watch_notification_summary">ব্যাকগ্রাউন্ডে backup চলাকালীন ছোট স্থায়ী notification দেখায়। বন্ধ করলেও service নীরবে চলতে থাকবে।</string>
     <string name="settings_close_app_completely">অ্যাপ সম্পূর্ণ বন্ধ করুন</string>
     <string name="settings_close_app_completely_summary">ব্যাকগ্রাউন্ড backup বন্ধ করে সাথে সাথে অ্যাপ বন্ধ করে দেয়।</string>
+    <string name="apps_title">অ্যাপস</string>
+    <string name="apps_search_hint">অ্যাপ খুঁজুন</string>
+    <string name="apps_filter_all">সব</string>
+    <string name="apps_filter_user">ব্যবহারকারীর</string>
+    <string name="apps_filter_system">সিস্টেম</string>
+    <string name="apps_installed_count">%1$dটি ইনস্টল করা অ্যাপ</string>
+    <string name="apps_empty">কোনো অ্যাপ পাওয়া যায়নি</string>
+    <string name="apps_open_info">অ্যাপের তথ্য</string>
+    <string name="apps_share_apk">APK শেয়ার করুন</string>
+    <string name="home_apps_title">অ্যাপস</string>
+    <string name="home_apps_subtitle">ইনস্টল করা অ্যাপ, তথ্য এবং APK শেয়ারিং</string>
     <string name="settings_keep_background_watch_summary">যে ফোনগুলো ব্যাকগ্রাউন্ড অ্যাপ বন্ধ করে দেয় (Oppo, Vivo, Xiaomi) তাদের জন্য: অ্যাপ বন্ধ করার পরেও ফোল্ডার দেখতে থাকবে। একটি ছোট স্থায়ী notification দেখাবে।</string>
     <string name="settings_last_background_check">সর্বশেষ ব্যাকগ্রাউন্ড চেক: %1$s</string>
     <string name="about_update_cancel">বাতিল করুন</string>

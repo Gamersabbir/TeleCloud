@@ -30,4 +30,6 @@ class DesktopPlatformCapabilities(networkMonitor: DesktopNetworkMonitor) : Platf
     override val usesRemoteControl: Boolean = false
 
     override val usesPointerSelection: Boolean = true
+
+    override val supportsInstalledApps: Boolean = false
 }
