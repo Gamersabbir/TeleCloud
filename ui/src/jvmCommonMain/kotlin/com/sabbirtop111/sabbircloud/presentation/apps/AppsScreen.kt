@@ -67,7 +67,7 @@ import com.sabbirtop111.sabbircloud.resources.apps_share_apk
 import com.sabbirtop111.sabbircloud.resources.apps_title
 import com.sabbirtop111.sabbircloud.resources.common_back
 import org.jetbrains.compose.resources.stringResource
-import org.koin.androidx.compose.koinViewModel
+import org.koin.compose.viewmodel.koinViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
