@@ -90,4 +90,7 @@ sealed interface Route {
 
     @Serializable
     data object DuplicateFinder : Route
+
+    @Serializable
+    data object Apps : Route
 }

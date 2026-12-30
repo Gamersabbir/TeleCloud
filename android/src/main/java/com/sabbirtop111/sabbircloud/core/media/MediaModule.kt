@@ -10,6 +10,8 @@ import coil3.request.Options
 import coil3.request.crossfade
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.module.dsl.factoryOf
+import com.sabbirtop111.sabbircloud.presentation.platform.AndroidInstalledApps
+import com.sabbirtop111.sabbircloud.presentation.platform.InstalledAppsLoader
 import org.koin.core.module.dsl.singleOf
 import org.koin.dsl.bind
 import org.koin.dsl.module
@@ -32,6 +34,7 @@ val mediaModule = module {
     }
 
     singleOf(::AndroidThumbnailStore) bind ThumbnailStore::class
+    single<InstalledAppsLoader> { AndroidInstalledApps(androidContext()) }
     singleOf(::AndroidChannelPhotoPreparer) bind ChannelPhotoPreparer::class
     singleOf(::AndroidMediaMetadataExtractor) bind MediaMetadataExtractor::class
     factoryOf(::TelegramDataSourceFactory)

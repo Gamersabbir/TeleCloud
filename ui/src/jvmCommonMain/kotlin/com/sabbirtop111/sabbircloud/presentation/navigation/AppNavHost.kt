@@ -40,6 +40,7 @@ import com.sabbirtop111.sabbircloud.presentation.settings.SettingsSectionScreen
 import com.sabbirtop111.sabbircloud.presentation.settings.SettingsSectionType
 import com.sabbirtop111.sabbircloud.presentation.transfers.TransfersScreen
 import com.sabbirtop111.sabbircloud.presentation.trash.TrashScreen
+import com.sabbirtop111.sabbircloud.presentation.apps.AppsScreen
 import com.sabbirtop111.sabbircloud.presentation.storage.LargestFilesScreen
 import com.sabbirtop111.sabbircloud.presentation.storage.DuplicatesScreen
 import com.sabbirtop111.sabbircloud.presentation.navigation.components.UnderBottomBar
@@ -149,7 +150,8 @@ fun AppNavHost(
                             Route.SettingsSection(SettingsSectionType.SECURITY.name)
                         )
                     },
-                    onOpenSearch = { navController.navigateOnce(Route.Search()) }
+                    onOpenSearch = { navController.navigateOnce(Route.Search()) },
+                    onOpenApps = { navController.navigateOnce(Route.Apps) }
                 )
             }
         }
@@ -287,6 +289,10 @@ fun AppNavHost(
 
         composable<Route.Trash> {
             TrashScreen(onBack = { navController.popBackStackOnce() })
+        }
+
+        composable<Route.Apps> {
+            AppsScreen(onBack = { navController.popBackStackOnce() })
         }
 
         composable<Route.Settings> {

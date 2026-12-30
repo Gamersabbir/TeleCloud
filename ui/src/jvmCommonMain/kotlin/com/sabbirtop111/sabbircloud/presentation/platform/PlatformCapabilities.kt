@@ -20,6 +20,8 @@ interface PlatformCapabilities {
 
     val supportsPullToRefresh: Boolean
 
+    val supportsInstalledApps: Boolean
+
     val supportsAppLock: Boolean
 
     val supportsScreenCaptureBlocking: Boolean

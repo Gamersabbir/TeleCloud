@@ -1245,6 +1245,17 @@
     <string name="settings_watch_notification_summary">Shows the small permanent notification while backup watches in the background. Turn it off and the service keeps running silently.</string>
     <string name="settings_close_app_completely">Close app completely</string>
     <string name="settings_close_app_completely_summary">Stops background backup and closes the app right away.</string>
+    <string name="apps_title">Apps</string>
+    <string name="apps_search_hint">Search apps</string>
+    <string name="apps_filter_all">All</string>
+    <string name="apps_filter_user">User</string>
+    <string name="apps_filter_system">System</string>
+    <string name="apps_installed_count">%1$d installed apps</string>
+    <string name="apps_empty">No apps found</string>
+    <string name="apps_open_info">App info</string>
+    <string name="apps_share_apk">Share APK</string>
+    <string name="home_apps_title">Apps</string>
+    <string name="home_apps_subtitle">Installed apps, info and APK sharing</string>
     <string name="settings_keep_background_watch_summary">For phones that kill background apps (Oppo, Vivo, Xiaomi): keeps watching your folders after you close this app. Shows a small permanent notification.</string>
     <string name="settings_last_background_check">Last background check: %1$s</string>
     <string name="about_update_cancel">Cancel</string>

@@ -1,5 +1,11 @@
 package com.sabbirtop111.sabbircloud.presentation.home
 
+import com.sabbirtop111.sabbircloud.resources.home_apps_subtitle
+import com.sabbirtop111.sabbircloud.resources.home_apps_title
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Surface
+import androidx.compose.material.icons.filled.ChevronRight
+import androidx.compose.material.icons.filled.Apps
 import androidx.compose.material3.LinearProgressIndicator
 import kotlinx.coroutines.delay
 import com.sabbirtop111.sabbircloud.presentation.navigation.TopLevelDestination
@@ -156,6 +162,7 @@ fun HomeScreen(
     onOpenBackupSettings: () -> Unit,
     onOpenSecuritySettings: () -> Unit,
     onOpenSearch: () -> Unit,
+    onOpenApps: () -> Unit,
     viewModel: HomeViewModel = koinViewModel()
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -539,6 +546,14 @@ fun HomeScreen(
                     }
                 }
 
+                if (capabilities.supportsInstalledApps) {
+                    item(key = "apps") {
+                        Column(Modifier.animateItem()) {
+                            AppsEntryCard(onClick = onOpenApps)
+                        }
+                    }
+                }
+
                 if (capabilities.supportsAutoBackup) {
                     item(key = "backup") {
                         Column(Modifier.animateItem()) {
@@ -814,6 +829,54 @@ private fun DecorativeWaveform(
                 topLeft = Offset(x, y),
                 size = Size(barWidth, barHeight),
                 cornerRadius = CornerRadius(barWidth / 2f, barWidth / 2f)
+            )
+        }
+    }
+}
+
+@Composable
+private fun AppsEntryCard(onClick: () -> Unit) {
+    Surface(
+        shape = RoundedCornerShape(24.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(role = Role.Button, onClick = onClick)
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(44.dp)
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(MaterialTheme.colorScheme.primaryContainer),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    Icons.Filled.Apps,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onPrimaryContainer
+                )
+            }
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                Text(
+                    text = stringResource(Res.string.home_apps_title),
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold
+                )
+                Text(
+                    text = stringResource(Res.string.home_apps_subtitle),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            Icon(
+                Icons.Filled.ChevronRight,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
     }
