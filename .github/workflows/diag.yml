@@ -1,6 +1,8 @@
 name: Diag
 on:
   workflow_dispatch:
+  push:
+    branches: [arena/c9f8ce60-telecloud]
 jobs:
   diag:
     runs-on: ubuntu-latest

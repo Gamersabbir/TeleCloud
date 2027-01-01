@@ -26,7 +26,7 @@ fun rememberKeyboardCollection(
     val currentIsItem by rememberUpdatedState(isItem)
     val currentState = rememberSaveable(state) { mutableIntStateOf(0) }
 
-    return remember(state) {
+    return remember(state, indexOffset) {
         KeyboardCollectionState(
             currentState = currentState,
             scope = scope,
