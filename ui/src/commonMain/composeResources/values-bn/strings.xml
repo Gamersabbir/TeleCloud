@@ -1229,6 +1229,7 @@
     <string name="vault_recovery_subtitle">এই ১২টি শব্দ লিখে নিরাপদ জায়গায় রাখুন।</string>
     <string name="vault_recovery_warning">যার কাছে এই ফ্রেজটি আছে সে ভল্ট খুলতে পারবে। ফ্রেজ হারালে ভল্টের ফাইল আর কোনোভাবেই ফেরত আনা যাবে না।</string>
     <string name="vault_recovery_saved">আমি সংরক্ষণ করেছি</string>
+    <string name="vault_copy_phrase">ফ্রেজ কপি করুন</string>
     <string name="vault_recovery_secured">রিকভারি ফ্রেজ সুরক্ষিত করা হয়েছে</string>
     <string name="vault_restore_action">রিকভারি ফ্রেজ দিয়ে পুনরুদ্ধার করুন</string>
     <string name="vault_restore_title">ভল্ট পুনরুদ্ধার করুন</string>

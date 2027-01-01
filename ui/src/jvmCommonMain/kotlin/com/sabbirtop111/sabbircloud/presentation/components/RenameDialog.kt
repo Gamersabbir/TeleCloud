@@ -25,7 +25,9 @@ fun RenameDialog(
     initialValue: String,
     confirmLabel: String,
     onConfirm: (String) -> Unit,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
+    /** Scan upload uses the default name as-is, so unchanged must stay confirmable. */
+    allowUnchanged: Boolean = false
 ) {
     var value by rememberSaveable(initialValue) { mutableStateOf(initialValue) }
 
@@ -48,7 +50,8 @@ fun RenameDialog(
                 Button(
                     onClick = { onConfirm(value.trim()) },
                     shapes = ButtonDefaults.shapes(),
-                    enabled = value.isNotBlank() && value.trim() != initialValue
+                    enabled = value.isNotBlank() &&
+                        (allowUnchanged || value.trim() != initialValue)
                 ) { Text(confirmLabel) }
             }
         },

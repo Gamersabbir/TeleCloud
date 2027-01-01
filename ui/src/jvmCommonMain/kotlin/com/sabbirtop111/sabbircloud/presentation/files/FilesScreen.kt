@@ -597,7 +597,10 @@ fun FilesScreen(
             }
         }
     }
-    gridState.rememberPosition(viewModel.listPosition, state.folders.size + files.itemCount)
+    gridState.rememberPosition(
+        viewModel.listPosition,
+        (if (state.folderId == null) 1 else 0) + state.folders.size + files.itemCount
+    )
 
     var fabVisible by remember { mutableStateOf(true) }
     val listScrolls by remember {
@@ -645,7 +648,7 @@ fun FilesScreen(
 
             val index = (start until end).firstOrNull { files.peek(it)?.id == target }
             if (index != null) {
-                gridState.animateScrollToItem(state.folders.size + index)
+                gridState.animateScrollToItem((if (state.folderId == null) 1 else 0) + state.folders.size + index)
                 highlightedFileId = target
                 delay(FOCUS_HIGHLIGHT_MS.milliseconds)
                 highlightedFileId = null
@@ -1195,7 +1198,8 @@ fun FilesScreen(
                 val prepared = documentScanner.prepareImport(reference, name)
                 viewModel.importAndUpload(listOf(prepared))
             },
-            onDismiss = { pendingScan = null }
+            onDismiss = { pendingScan = null },
+            allowUnchanged = true
         )
     }
 

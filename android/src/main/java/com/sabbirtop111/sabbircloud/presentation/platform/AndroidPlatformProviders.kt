@@ -10,6 +10,7 @@ import android.app.Activity
 import android.content.Context
 import android.content.Intent
 import android.os.Environment
+import android.provider.OpenableColumns
 import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.IntentSenderRequest
@@ -108,14 +109,23 @@ fun ProvidePlatformActions(content: @Composable () -> Unit) {
     val fileLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.OpenDocument()
     ) { uri ->
-        val path = uri?.let { DocumentTreePaths.documentToFilePath(context, it) }
-        fileCallback.fire(
-            when {
-                uri == null -> PickResult.Canceled
-                path == null -> PickResult.Unreadable
-                else -> PickResult.Picked(path)
+        if (uri == null) {
+            fileCallback.fire(PickResult.Canceled)
+        } else {
+            val path = DocumentTreePaths.documentToFilePath(context, uri)
+            if (path != null) {
+                fileCallback.fire(PickResult.Picked(path))
+            } else {
+                // Cloud/other providers have no real path: copy the content to cache so
+                // callers (e.g. vault add) always get a readable local file.
+                thread {
+                    val copy = copyPickedDocument(context, uri)
+                    fileCallback.fire(
+                        if (copy != null) PickResult.Picked(copy) else PickResult.Unreadable
+                    )
+                }
             }
-        )
+        }
     }
     val filePicker = remember {
         FilePicker { onPicked ->
@@ -377,6 +387,37 @@ fun ProvidePlatformActions(content: @Composable () -> Unit) {
 
 private const val PICKED_IMAGES_DIR = "picked-images"
 
+
+private fun copyPickedDocument(context: Context, uri: Uri): String? {
+    val displayName = runCatching {
+        context.contentResolver.query(
+            uri,
+            arrayOf(OpenableColumns.DISPLAY_NAME),
+            null,
+            null,
+            null
+        )?.use { cursor ->
+            if (cursor.moveToFirst()) cursor.getString(0) else null
+        }
+    }.getOrNull()?.let { raw ->
+        raw.map { ch -> if (ch == '/' || ch == '\\' || ch.code < 32) '_' else ch }
+            .joinToString("")
+            .trim()
+            .trimStart('.')
+    }?.takeIf { it.isNotBlank() } ?: "picked-file"
+
+    val copy = File(
+        context.cacheDir,
+        "picked_docs/${System.currentTimeMillis()}_$displayName"
+    )
+    return runCatching {
+        copy.parentFile?.mkdirs()
+        val copied = context.contentResolver.openInputStream(uri)?.use { input ->
+            copy.outputStream().use { output -> input.copyTo(output) }
+        } != null && copy.isFile && copy.length() > 0L
+        if (copied) copy.absolutePath else null
+    }.getOrNull()
+}
 
 private fun copyScannedPdf(context: Context, uri: Uri): String? {
     val dir = File(context.cacheDir, "scans").apply { mkdirs() }

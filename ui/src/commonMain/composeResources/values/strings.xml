@@ -1303,6 +1303,7 @@
     <string name="vault_recovery_subtitle">Write these 12 words down and keep them somewhere safe.</string>
     <string name="vault_recovery_warning">Anyone with this phrase can open the vault. If you lose it, the vault files can never be recovered.</string>
     <string name="vault_recovery_saved">I have saved it</string>
+    <string name="vault_copy_phrase">Copy phrase</string>
     <string name="vault_recovery_secured">Recovery phrase secured</string>
     <string name="vault_restore_action">Restore with recovery phrase</string>
     <string name="vault_restore_title">Restore vault</string>

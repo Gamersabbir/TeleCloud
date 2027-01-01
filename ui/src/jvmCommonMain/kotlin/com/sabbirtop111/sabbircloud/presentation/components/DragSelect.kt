@@ -33,6 +33,7 @@ import androidx.compose.ui.util.fastFirstOrNull
 @Composable
 fun rememberDragSelect(
     gridState: LazyGridState,
+    indexOffset: Int = 0,
     onStart: () -> Unit,
     onRange: (IntRange) -> Unit,
     onEnd: () -> Unit,
@@ -48,7 +49,7 @@ fun rememberDragSelect(
                     offset.x <= item.offset.x + item.size.width &&
                     y >= item.offset.y &&
                     y <= item.offset.y + item.size.height
-        }?.index
+        }?.let { (it.index - indexOffset).takeIf { index -> index >= 0 } }
     },
     onStart = onStart,
     onRange = onRange,
