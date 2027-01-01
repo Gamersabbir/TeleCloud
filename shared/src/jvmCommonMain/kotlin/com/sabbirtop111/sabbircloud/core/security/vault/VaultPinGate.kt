@@ -86,6 +86,15 @@ class VaultPinGate(
 
     fun vaultChatId(): Long? = loadState()?.vaultChatId?.takeIf { it != 0L }
 
+    /** Stores the vault channel id without implying a phrase backup exists yet. */
+    @Synchronized
+    fun setVaultChatId(chatId: Long): Boolean {
+        if (activeSession() == null || chatId == 0L) return false
+        val state = loadState() ?: return false
+        state.vaultChatId = chatId
+        return saveState(state)
+    }
+
     @Synchronized
     fun markRecoveryReady(chatId: Long): Boolean {
         if (activeSession() == null) return false

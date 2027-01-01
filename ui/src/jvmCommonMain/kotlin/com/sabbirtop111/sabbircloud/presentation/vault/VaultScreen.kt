@@ -14,20 +14,33 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Description
+import androidx.compose.material.icons.filled.EditNote
 import androidx.compose.material.icons.filled.Fingerprint
+import androidx.compose.material.icons.filled.Image
+import androidx.compose.material.icons.filled.Movie
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -43,6 +56,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -57,14 +72,34 @@ import com.sabbirtop111.sabbircloud.presentation.components.rememberToolbarLift
 import com.sabbirtop111.sabbircloud.resources.Res
 import com.sabbirtop111.sabbircloud.resources.common_back
 import com.sabbirtop111.sabbircloud.resources.common_cancel
+import com.sabbirtop111.sabbircloud.core.security.vault.VaultEntry
+import com.sabbirtop111.sabbircloud.presentation.platform.LocalFilePicker
+import com.sabbirtop111.sabbircloud.presentation.platform.LocalFileSharer
+import com.sabbirtop111.sabbircloud.presentation.platform.LocalMediaPhoto
+import com.sabbirtop111.sabbircloud.presentation.platform.LocalMediaVideo
 import com.sabbirtop111.sabbircloud.presentation.platform.LocalVaultBiometric
+import com.sabbirtop111.sabbircloud.presentation.platform.PickResult
+import java.io.File
 import com.sabbirtop111.sabbircloud.resources.home_bento_vault_title
 import com.sabbirtop111.sabbircloud.resources.vault_back_to_setup
 import com.sabbirtop111.sabbircloud.resources.vault_confirm_subtitle
 import com.sabbirtop111.sabbircloud.resources.vault_confirm_title
 import com.sabbirtop111.sabbircloud.resources.vault_continue
 import com.sabbirtop111.sabbircloud.resources.vault_empty_subtitle
+import com.sabbirtop111.sabbircloud.resources.vault_add_confirm
+import com.sabbirtop111.sabbircloud.resources.vault_add_file
+import com.sabbirtop111.sabbircloud.resources.vault_add_title
+import com.sabbirtop111.sabbircloud.resources.vault_delete_action
+import com.sabbirtop111.sabbircloud.resources.vault_delete_confirm_message
+import com.sabbirtop111.sabbircloud.resources.vault_delete_confirm_title
+import com.sabbirtop111.sabbircloud.resources.vault_delete_original
 import com.sabbirtop111.sabbircloud.resources.vault_empty_title
+import com.sabbirtop111.sabbircloud.resources.vault_export_action
+import com.sabbirtop111.sabbircloud.resources.vault_file_error
+import com.sabbirtop111.sabbircloud.resources.vault_file_name_hint
+import com.sabbirtop111.sabbircloud.resources.vault_files_title
+import com.sabbirtop111.sabbircloud.resources.vault_open_unsupported
+import com.sabbirtop111.sabbircloud.resources.vault_rename_action
 import com.sabbirtop111.sabbircloud.resources.vault_forgot_pin
 import com.sabbirtop111.sabbircloud.resources.vault_error_corrupt
 import com.sabbirtop111.sabbircloud.resources.vault_error_unavailable
@@ -107,6 +142,8 @@ fun VaultScreen(
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val lifecycleOwner = LocalLifecycleOwner.current
     val biometric = LocalVaultBiometric.current
+    val filePicker = LocalFilePicker.current
+    val fileSharer = LocalFileSharer.current
     val bioPromptTitle = stringResource(Res.string.vault_biometric_prompt_title)
     val bioPromptSubtitle = stringResource(Res.string.vault_biometric_prompt_subtitle)
     val lifted by rememberToolbarLift(rememberScrollState())
@@ -122,7 +159,7 @@ fun VaultScreen(
     DisposableEffect(lifecycleOwner, viewModel) {
         val observer = LifecycleEventObserver { _, event ->
             when (event) {
-                Lifecycle.Event.ON_STOP -> viewModel.lock()
+                Lifecycle.Event.ON_STOP -> viewModel.onAppBackgrounded()
                 Lifecycle.Event.ON_START -> viewModel.refreshLockState()
                 else -> Unit
             }
@@ -174,18 +211,42 @@ fun VaultScreen(
             when {
                 state.loading -> CircularProgressIndicator()
                 state.mode == VaultMode.UNLOCKED -> VaultUnlockedContent(
-                    onLock = viewModel::lock,
-                    recoveryReady = state.recoveryReady,
-                    phraseWords = state.phraseWords,
-                    phraseBusy = state.phraseBusy,
-                    biometricReady = state.biometricReady,
+                    state = state,
                     biometricSupported = biometric.isSupported,
+                    onLock = viewModel::lock,
                     onStartRecovery = viewModel::startRecoverySetup,
                     onConfirmRecovery = viewModel::confirmRecoverySaved,
                     onCancelRecovery = viewModel::cancelRecoverySetup,
                     onEnrollBiometric = {
                         viewModel.enrollBiometric(biometric, bioPromptTitle, bioPromptSubtitle)
-                    }
+                    },
+                    onAddClick = {
+                        viewModel.beginExternalFlow()
+                        filePicker.pick { result ->
+                            viewModel.endExternalFlow()
+                            if (result is PickResult.Picked) {
+                                viewModel.prepareAdd(result.path)
+                            }
+                        }
+                    },
+                    onPendingAddNameChange = viewModel::onPendingAddNameChange,
+                    onDeleteOriginalChange = viewModel::onDeleteOriginalCheckedChange,
+                    onConfirmAdd = viewModel::confirmAdd,
+                    onCancelAdd = viewModel::cancelAdd,
+                    onOpenEntry = viewModel::openEntry,
+                    onExportEntry = { entry ->
+                        viewModel.exportEntry(entry) { path, mime ->
+                            fileSharer.share(listOf(path), mime, entry.fileName)
+                        }
+                    },
+                    onStartRename = viewModel::startRename,
+                    onRenameInputChange = viewModel::onRenameInputChange,
+                    onConfirmRename = viewModel::confirmRename,
+                    onCancelRename = viewModel::cancelRename,
+                    onRequestDelete = viewModel::requestDelete,
+                    onConfirmDelete = viewModel::confirmDelete,
+                    onCancelDelete = viewModel::cancelDelete,
+                    onClosePreview = viewModel::closePreview
                 )
                 state.mode == VaultMode.RESTORE_PHRASE -> VaultRestoreContent(
                     state = state,
@@ -232,16 +293,208 @@ fun VaultScreen(
 
 @Composable
 private fun VaultUnlockedContent(
-    onLock: () -> Unit,
-    recoveryReady: Boolean,
-    phraseWords: List<String>,
-    phraseBusy: Boolean,
-    biometricReady: Boolean,
+    state: VaultUiState,
     biometricSupported: Boolean,
+    onLock: () -> Unit,
     onStartRecovery: () -> Unit,
     onConfirmRecovery: () -> Unit,
     onCancelRecovery: () -> Unit,
-    onEnrollBiometric: () -> Unit
+    onEnrollBiometric: () -> Unit,
+    onAddClick: () -> Unit,
+    onPendingAddNameChange: (String) -> Unit,
+    onDeleteOriginalChange: (Boolean) -> Unit,
+    onConfirmAdd: () -> Unit,
+    onCancelAdd: () -> Unit,
+    onOpenEntry: (VaultEntry) -> Unit,
+    onExportEntry: (VaultEntry) -> Unit,
+    onStartRename: (VaultEntry) -> Unit,
+    onRenameInputChange: (String) -> Unit,
+    onConfirmRename: () -> Unit,
+    onCancelRename: () -> Unit,
+    onRequestDelete: (String) -> Unit,
+    onConfirmDelete: () -> Unit,
+    onCancelDelete: () -> Unit,
+    onClosePreview: () -> Unit
+) {
+    if (state.phraseWords.isNotEmpty()) {
+        VaultPhrasePanel(
+            phraseWords = state.phraseWords,
+            phraseBusy = state.phraseBusy,
+            onConfirmRecovery = onConfirmRecovery,
+            onCancelRecovery = onCancelRecovery
+        )
+        return
+    }
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .widthIn(max = 640.dp)
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(
+                imageVector = Icons.Filled.Lock,
+                contentDescription = null,
+                modifier = Modifier.size(22.dp),
+                tint = MaterialTheme.colorScheme.primary
+            )
+            Spacer(Modifier.width(8.dp))
+            Text(
+                text = stringResource(Res.string.vault_files_title),
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold
+            )
+            Spacer(Modifier.weight(1f))
+            Button(onClick = onAddClick, enabled = !state.fileOpBusy) {
+                Icon(
+                    imageVector = Icons.Filled.Add,
+                    contentDescription = null,
+                    modifier = Modifier.size(18.dp)
+                )
+                Spacer(Modifier.width(6.dp))
+                Text(stringResource(Res.string.vault_add_file))
+            }
+        }
+
+        when {
+            state.filesLoading -> Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f),
+                contentAlignment = Alignment.Center
+            ) {
+                CircularProgressIndicator()
+            }
+
+            state.entries.isEmpty() -> Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f),
+                contentAlignment = Alignment.Center
+            ) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(
+                        text = stringResource(Res.string.vault_empty_title),
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    Spacer(Modifier.height(6.dp))
+                    Text(
+                        text = stringResource(Res.string.vault_empty_subtitle),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center
+                    )
+                }
+            }
+
+            else -> LazyColumn(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                items(state.entries, key = { it.id }) { entry ->
+                    VaultFileRow(
+                        entry = entry,
+                        enabled = !state.fileOpBusy && !state.openBusy,
+                        onOpen = { onOpenEntry(entry) },
+                        onRename = { onStartRename(entry) },
+                        onExport = { onExportEntry(entry) },
+                        onDelete = { onRequestDelete(entry.id) }
+                    )
+                }
+            }
+        }
+
+        if (state.fileOpBusy || state.openBusy) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.Center
+            ) {
+                CircularProgressIndicator(modifier = Modifier.size(22.dp))
+            }
+        }
+
+        if (state.filesError) {
+            Text(
+                text = stringResource(Res.string.vault_file_error),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.error,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
+
+        if (!state.recoveryReady) {
+            OutlinedButton(
+                onClick = onStartRecovery,
+                enabled = !state.fileOpBusy,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(stringResource(Res.string.vault_recovery_create_action))
+            }
+        } else {
+            Text(
+                text = stringResource(Res.string.vault_recovery_secured),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
+
+        if (biometricSupported && !state.biometricReady) {
+            OutlinedButton(
+                onClick = onEnrollBiometric,
+                enabled = !state.fileOpBusy,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Icon(
+                    imageVector = Icons.Filled.Fingerprint,
+                    contentDescription = null,
+                    modifier = Modifier.size(18.dp)
+                )
+                Spacer(Modifier.width(8.dp))
+                Text(stringResource(Res.string.vault_biometric_enable))
+            }
+        }
+
+        Button(
+            onClick = onLock,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text(stringResource(Res.string.vault_lock_action))
+        }
+    }
+
+    VaultDialogs(
+        state = state,
+        onPendingAddNameChange = onPendingAddNameChange,
+        onDeleteOriginalChange = onDeleteOriginalChange,
+        onConfirmAdd = onConfirmAdd,
+        onCancelAdd = onCancelAdd,
+        onRenameInputChange = onRenameInputChange,
+        onConfirmRename = onConfirmRename,
+        onCancelRename = onCancelRename,
+        onConfirmDelete = onConfirmDelete,
+        onCancelDelete = onCancelDelete,
+        onClosePreview = onClosePreview,
+        onExportEntry = onExportEntry
+    )
+}
+
+@Composable
+private fun VaultPhrasePanel(
+    phraseWords: List<String>,
+    phraseBusy: Boolean,
+    onConfirmRecovery: () -> Unit,
+    onCancelRecovery: () -> Unit
 ) {
     Column(
         modifier = Modifier
@@ -258,101 +511,317 @@ private fun VaultUnlockedContent(
             tint = MaterialTheme.colorScheme.primary
         )
         Text(
-            text = stringResource(Res.string.vault_empty_title),
-            style = MaterialTheme.typography.titleLarge,
-            fontWeight = FontWeight.SemiBold,
-            textAlign = TextAlign.Center
+            text = stringResource(Res.string.vault_recovery_title),
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.SemiBold
         )
         Text(
-            text = stringResource(Res.string.vault_empty_subtitle),
+            text = stringResource(Res.string.vault_recovery_subtitle),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center
         )
+        phraseWords.chunked(3).forEachIndexed { rowIndex, row ->
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                row.forEachIndexed { colIndex, word ->
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .clip(RoundedCornerShape(10.dp))
+                            .background(MaterialTheme.colorScheme.surfaceVariant)
+                            .padding(vertical = 10.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = "${rowIndex * 3 + colIndex + 1}. $word",
+                            style = MaterialTheme.typography.bodyMedium
+                        )
+                    }
+                }
+            }
+        }
+        Text(
+            text = stringResource(Res.string.vault_recovery_warning),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.error,
+            textAlign = TextAlign.Center
+        )
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            TextButton(onClick = onCancelRecovery, enabled = !phraseBusy) {
+                Text(stringResource(Res.string.common_cancel))
+            }
+            Button(onClick = onConfirmRecovery, enabled = !phraseBusy) {
+                if (phraseBusy) {
+                    CircularProgressIndicator(modifier = Modifier.size(20.dp))
+                } else {
+                    Text(stringResource(Res.string.vault_recovery_saved))
+                }
+            }
+        }
+    }
+}
 
-        if (phraseWords.isNotEmpty()) {
-            Spacer(Modifier.height(8.dp))
+@Composable
+private fun VaultFileRow(
+    entry: VaultEntry,
+    enabled: Boolean,
+    onOpen: () -> Unit,
+    onRename: () -> Unit,
+    onExport: () -> Unit,
+    onDelete: () -> Unit
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(14.dp))
+            .background(MaterialTheme.colorScheme.surfaceVariant)
+            .clickable(role = Role.Button, enabled = enabled, onClick = onOpen)
+            .padding(horizontal = 12.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(
+            imageVector = when {
+                entry.isImage -> Icons.Filled.Image
+                entry.isVideo -> Icons.Filled.Movie
+                else -> Icons.Filled.Description
+            },
+            contentDescription = null,
+            modifier = Modifier.size(26.dp),
+            tint = MaterialTheme.colorScheme.primary
+        )
+        Spacer(Modifier.width(10.dp))
+        Column(modifier = Modifier.weight(1f)) {
             Text(
-                text = stringResource(Res.string.vault_recovery_title),
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold
+                text = entry.fileName,
+                style = MaterialTheme.typography.bodyLarge,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
             )
             Text(
-                text = stringResource(Res.string.vault_recovery_subtitle),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center
+                text = formatVaultSize(entry.plainSize),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
-            phraseWords.chunked(3).forEachIndexed { rowIndex, row ->
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    row.forEachIndexed { colIndex, word ->
-                        Box(
-                            modifier = Modifier
-                                .weight(1f)
-                                .clip(RoundedCornerShape(10.dp))
-                                .background(MaterialTheme.colorScheme.surfaceVariant)
-                                .padding(vertical = 10.dp),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text(
-                                text = "${rowIndex * 3 + colIndex + 1}. $word",
-                                style = MaterialTheme.typography.bodyMedium
+        }
+        IconButton(onClick = onRename, enabled = enabled) {
+            Icon(
+                imageVector = Icons.Filled.EditNote,
+                contentDescription = stringResource(Res.string.vault_rename_action),
+                modifier = Modifier.size(20.dp)
+            )
+        }
+        IconButton(onClick = onExport, enabled = enabled) {
+            Icon(
+                imageVector = Icons.Filled.Share,
+                contentDescription = stringResource(Res.string.vault_export_action),
+                modifier = Modifier.size(20.dp)
+            )
+        }
+        IconButton(onClick = onDelete, enabled = enabled) {
+            Icon(
+                imageVector = Icons.Filled.Delete,
+                contentDescription = stringResource(Res.string.vault_delete_action),
+                modifier = Modifier.size(20.dp)
+            )
+        }
+    }
+}
+
+@Composable
+private fun VaultDialogs(
+    state: VaultUiState,
+    onPendingAddNameChange: (String) -> Unit,
+    onDeleteOriginalChange: (Boolean) -> Unit,
+    onConfirmAdd: () -> Unit,
+    onCancelAdd: () -> Unit,
+    onRenameInputChange: (String) -> Unit,
+    onConfirmRename: () -> Unit,
+    onCancelRename: () -> Unit,
+    onConfirmDelete: () -> Unit,
+    onCancelDelete: () -> Unit,
+    onClosePreview: () -> Unit,
+    onExportEntry: (VaultEntry) -> Unit
+) {
+    if (state.pendingAddPath != null) {
+        AlertDialog(
+            onDismissRequest = onCancelAdd,
+            title = { Text(stringResource(Res.string.vault_add_title)) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    OutlinedTextField(
+                        value = state.pendingAddName,
+                        onValueChange = onPendingAddNameChange,
+                        label = { Text(stringResource(Res.string.vault_file_name_hint)) },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    Text(
+                        text = formatVaultSize(state.pendingAddSize),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Checkbox(
+                            checked = state.deleteOriginalChecked,
+                            onCheckedChange = onDeleteOriginalChange
+                        )
+                        Text(
+                            text = stringResource(Res.string.vault_delete_original),
+                            style = MaterialTheme.typography.bodyMedium,
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
+                }
+            },
+            confirmButton = {
+                Button(onClick = onConfirmAdd, enabled = !state.fileOpBusy) {
+                    Text(stringResource(Res.string.vault_add_confirm))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = onCancelAdd, enabled = !state.fileOpBusy) {
+                    Text(stringResource(Res.string.common_cancel))
+                }
+            }
+        )
+    }
+
+    if (state.renameEntryId != null) {
+        AlertDialog(
+            onDismissRequest = onCancelRename,
+            title = { Text(stringResource(Res.string.vault_rename_action)) },
+            text = {
+                OutlinedTextField(
+                    value = state.renameInput,
+                    onValueChange = onRenameInputChange,
+                    label = { Text(stringResource(Res.string.vault_file_name_hint)) },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+            },
+            confirmButton = {
+                Button(onClick = onConfirmRename, enabled = !state.fileOpBusy) {
+                    Text(stringResource(Res.string.vault_rename_action))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = onCancelRename, enabled = !state.fileOpBusy) {
+                    Text(stringResource(Res.string.common_cancel))
+                }
+            }
+        )
+    }
+
+    if (state.deleteEntryId != null) {
+        AlertDialog(
+            onDismissRequest = onCancelDelete,
+            title = { Text(stringResource(Res.string.vault_delete_confirm_title)) },
+            text = { Text(stringResource(Res.string.vault_delete_confirm_message)) },
+            confirmButton = {
+                Button(onClick = onConfirmDelete, enabled = !state.fileOpBusy) {
+                    Text(stringResource(Res.string.vault_delete_action))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = onCancelDelete, enabled = !state.fileOpBusy) {
+                    Text(stringResource(Res.string.common_cancel))
+                }
+            }
+        )
+    }
+
+    val openPath = state.openFilePath
+    if (openPath != null) {
+        val openEntry = state.entries.firstOrNull { it.fileName == state.openFileName }
+        Dialog(
+            onDismissRequest = onClosePreview,
+            properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)
+        ) {
+            Surface(modifier = Modifier.fillMaxSize()) {
+                Column(modifier = Modifier.fillMaxSize()) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = state.openFileName,
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f)
+                        )
+                        IconButton(onClick = onClosePreview) {
+                            Icon(
+                                imageVector = Icons.Filled.Close,
+                                contentDescription = stringResource(Res.string.common_cancel)
                             )
+                        }
+                    }
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .weight(1f),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        when {
+                            state.openMime.startsWith("image/") -> LocalMediaPhoto(
+                                model = File(openPath),
+                                contentDescription = state.openFileName,
+                                modifier = Modifier.fillMaxSize()
+                            )
+                            state.openMime.startsWith("video/") -> LocalMediaVideo(
+                                path = openPath,
+                                active = true,
+                                onOpenExternal = {},
+                                modifier = Modifier.fillMaxSize()
+                            )
+                            else -> Text(
+                                text = stringResource(Res.string.vault_open_unsupported),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                textAlign = TextAlign.Center,
+                                modifier = Modifier.padding(horizontal = 24.dp)
+                            )
+                        }
+                    }
+                    if (openEntry != null) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(12.dp),
+                            horizontalArrangement = Arrangement.End
+                        ) {
+                            Button(
+                                onClick = { onExportEntry(openEntry) },
+                                enabled = !state.fileOpBusy
+                            ) {
+                                Text(stringResource(Res.string.vault_export_action))
+                            }
                         }
                     }
                 }
             }
-            Text(
-                text = stringResource(Res.string.vault_recovery_warning),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.error,
-                textAlign = TextAlign.Center
-            )
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                TextButton(onClick = onCancelRecovery, enabled = !phraseBusy) {
-                    Text(stringResource(Res.string.common_cancel))
-                }
-                Button(onClick = onConfirmRecovery, enabled = !phraseBusy) {
-                    if (phraseBusy) {
-                        CircularProgressIndicator(modifier = Modifier.size(20.dp))
-                    } else {
-                        Text(stringResource(Res.string.vault_recovery_saved))
-                    }
-                }
-            }
-        } else if (!recoveryReady) {
-            Spacer(Modifier.height(8.dp))
-            Button(onClick = onStartRecovery) {
-                Text(stringResource(Res.string.vault_recovery_create_action))
-            }
-        } else {
-            Text(
-                text = stringResource(Res.string.vault_recovery_secured),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
-
-        if (biometricSupported && !biometricReady && phraseWords.isEmpty()) {
-            OutlinedButton(onClick = onEnrollBiometric) {
-                Icon(
-                    imageVector = Icons.Filled.Fingerprint,
-                    contentDescription = null,
-                    modifier = Modifier.size(18.dp)
-                )
-                Spacer(Modifier.width(8.dp))
-                Text(stringResource(Res.string.vault_biometric_enable))
-            }
-        }
-
-        Spacer(Modifier.height(8.dp))
-        Button(onClick = onLock) {
-            Text(stringResource(Res.string.vault_lock_action))
         }
     }
+}
+
+private fun formatVaultSize(bytes: Long): String {
+    if (bytes < 1024L) return "$bytes B"
+    val units = listOf("KB", "MB", "GB", "TB")
+    var value = bytes.toDouble()
+    var unitIndex = -1
+    while (value >= 1024.0 && unitIndex < units.lastIndex) {
+        value /= 1024.0
+        unitIndex++
+    }
+    val text = if (value >= 100.0) value.toInt().toString() else "%.1f".format(value)
+    return "$text ${units[unitIndex]}"
 }
 
 @Composable

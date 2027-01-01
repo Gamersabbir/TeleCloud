@@ -4,7 +4,10 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.sabbirtop111.sabbircloud.core.common.AppResult
 import com.sabbirtop111.sabbircloud.core.security.vault.Bip39Phrase
+import com.sabbirtop111.sabbircloud.core.security.vault.VaultEntry
+import com.sabbirtop111.sabbircloud.core.security.vault.VaultFileService
 import com.sabbirtop111.sabbircloud.core.security.vault.VaultGateStatus
+import java.io.File
 import com.sabbirtop111.sabbircloud.core.security.vault.VaultRecoveryService
 import com.sabbirtop111.sabbircloud.presentation.platform.VaultBiometric
 import com.sabbirtop111.sabbircloud.core.security.vault.VaultPinGate
@@ -34,7 +37,8 @@ enum class VaultError {
     CORRUPT,
     UNAVAILABLE,
     RESTORE_INVALID,
-    RESTORE_NOT_FOUND
+    RESTORE_NOT_FOUND,
+    FILE_OP_FAILED
 }
 
 data class VaultUiState(
@@ -51,7 +55,22 @@ data class VaultUiState(
     val phraseBusy: Boolean = false,
     val restoreInput: String = "",
     val restoreBusy: Boolean = false,
-    val restoringSetup: Boolean = false
+    val restoringSetup: Boolean = false,
+    val entries: List<VaultEntry> = emptyList(),
+    val filesLoading: Boolean = false,
+    val filesError: Boolean = false,
+    val fileOpBusy: Boolean = false,
+    val pendingAddPath: String? = null,
+    val pendingAddName: String = "",
+    val pendingAddSize: Long = 0L,
+    val deleteOriginalChecked: Boolean = true,
+    val openFilePath: String? = null,
+    val openFileName: String = "",
+    val openMime: String = "",
+    val openBusy: Boolean = false,
+    val renameEntryId: String? = null,
+    val renameInput: String = "",
+    val deleteEntryId: String? = null
 )
 
 /**
@@ -60,7 +79,8 @@ data class VaultUiState(
  */
 class VaultViewModel(
     private val gate: VaultPinGate,
-    private val recoveryService: VaultRecoveryService
+    private val recoveryService: VaultRecoveryService,
+    private val fileService: VaultFileService
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(VaultUiState())
@@ -70,12 +90,30 @@ class VaultViewModel(
     private var restoredMasterKey: ByteArray? = null
     private var restoredChatId: Long = 0L
 
+    /** Own picker/share/biometric flows must not trigger an accidental vault lock. */
+    @Volatile
+    private var externalFlowUntilMs: Long = 0L
+
     init {
         loadGateState()
     }
 
     fun setScreenVisible(visible: Boolean) {
         gate.setScreenVisible(visible)
+    }
+
+    fun beginExternalFlow(durationMs: Long = 30_000L) {
+        externalFlowUntilMs = System.currentTimeMillis() + durationMs
+    }
+
+    fun endExternalFlow() {
+        externalFlowUntilMs = 0L
+    }
+
+    /** Lock on background, unless one of the vault's own external flows is running. */
+    fun onAppBackgrounded() {
+        if (System.currentTimeMillis() < externalFlowUntilMs) return
+        lock()
     }
 
     fun onDigit(digit: Int) {
@@ -174,6 +212,7 @@ class VaultViewModel(
                                     error = null
                                 )
                             }
+                            loadFiles()
                             VaultSetupResult.AlreadySetUp -> _uiState.update {
                                 it.copy(
                                     mode = VaultMode.UNLOCK,
@@ -208,6 +247,7 @@ class VaultViewModel(
                                     error = null
                                 )
                             }
+                            loadFiles()
                             is VaultUnlockResult.WrongPin -> _uiState.update {
                                 it.copy(
                                     busy = false,
@@ -409,7 +449,9 @@ class VaultViewModel(
             return
         }
         val masterKey = gate.masterKeyCopyForBackup() ?: return
+        beginExternalFlow(20_000L)
         biometric.encapsulate(masterKey, title, subtitle) { sealed ->
+            endExternalFlow()
             masterKey.fill(0)
             if (sealed != null && gate.storeBiometricSealed(sealed)) {
                 _uiState.update { it.copy(biometricReady = true) }
@@ -426,7 +468,9 @@ class VaultViewModel(
             return
         }
         val sealed = gate.biometricSealed() ?: return
+        beginExternalFlow(20_000L)
         biometric.decapsulate(sealed, title, subtitle) { key ->
+            endExternalFlow()
             sealed.fill(0)
             if (key == null) return@decapsulate
             _uiState.update { it.copy(busy = true, error = null) }
@@ -443,6 +487,7 @@ class VaultViewModel(
                                 error = null
                             )
                         }
+                        loadFiles()
                         is VaultUnlockResult.Locked -> _uiState.update {
                             it.copy(
                                 busy = false,
@@ -457,9 +502,331 @@ class VaultViewModel(
         }
     }
 
+    // ---------- Step 4: vault files ----------
+
+    fun loadFiles() {
+        val state = _uiState.value
+        if (state.filesLoading || !gate.isUnlocked()) return
+        val masterKey = gate.masterKeyCopyForBackup() ?: return
+        _uiState.update { it.copy(filesLoading = true, filesError = false) }
+        viewModelScope.launch(Dispatchers.Default) {
+            try {
+                val chatId = fileService.ensureChatId(gate.vaultChatId())
+                if (chatId == null) {
+                    withContext(Dispatchers.Main) {
+                        _uiState.update { it.copy(filesLoading = false, filesError = true) }
+                    }
+                    return@launch
+                }
+                gate.setVaultChatId(chatId)
+                val index = fileService.loadIndex(masterKey, chatId)
+                withContext(Dispatchers.Main) {
+                    if (gate.isUnlocked()) {
+                        _uiState.update {
+                            it.copy(
+                                filesLoading = false,
+                                filesError = false,
+                                entries = index.entries.sortedByDescending { e -> e.createdAtMs }
+                            )
+                        }
+                    }
+                }
+            } catch (_: kotlinx.coroutines.CancellationException) {
+                throw kotlinx.coroutines.CancellationException()
+            } catch (_: Exception) {
+                withContext(Dispatchers.Main) {
+                    _uiState.update { it.copy(filesLoading = false, filesError = true) }
+                }
+            } finally {
+                masterKey.fill(0)
+            }
+        }
+    }
+
+    fun prepareAdd(path: String) {
+        val file = File(path)
+        if (!file.isFile) {
+            _uiState.update { it.copy(filesError = true) }
+            return
+        }
+        _uiState.update {
+            it.copy(
+                pendingAddPath = path,
+                pendingAddName = sanitizeVaultName(file.name),
+                pendingAddSize = file.length(),
+                deleteOriginalChecked = true,
+                filesError = false
+            )
+        }
+    }
+
+    fun onPendingAddNameChange(value: String) {
+        _uiState.update { it.copy(pendingAddName = value.take(MAX_VAULT_NAME_LENGTH)) }
+    }
+
+    fun onDeleteOriginalCheckedChange(checked: Boolean) {
+        _uiState.update { it.copy(deleteOriginalChecked = checked) }
+    }
+
+    fun cancelAdd() {
+        _uiState.update {
+            it.copy(pendingAddPath = null, pendingAddName = "", pendingAddSize = 0L)
+        }
+    }
+
+    fun confirmAdd() {
+        val state = _uiState.value
+        val path = state.pendingAddPath ?: return
+        if (state.mode != VaultMode.UNLOCKED || state.fileOpBusy) return
+        val masterKey = gate.masterKeyCopyForBackup() ?: return
+        val displayName = sanitizeVaultName(state.pendingAddName).ifBlank { "vault-file" }
+        _uiState.update { it.copy(fileOpBusy = true, filesError = false) }
+        viewModelScope.launch(Dispatchers.Default) {
+            try {
+                val chatId = fileService.ensureChatId(gate.vaultChatId())
+                if (chatId == null) {
+                    withContext(Dispatchers.Main) {
+                        _uiState.update { it.copy(fileOpBusy = false, filesError = true) }
+                    }
+                    return@launch
+                }
+                gate.setVaultChatId(chatId)
+                val outcome = fileService.addFile(
+                    masterKey = masterKey,
+                    chatId = chatId,
+                    sourcePath = path,
+                    displayName = displayName,
+                    mimeType = mimeTypeForName(displayName),
+                    deleteOriginal = state.deleteOriginalChecked,
+                    isUnlocked = { gate.isUnlocked() }
+                )
+                withContext(Dispatchers.Main) {
+                    _uiState.update { current ->
+                        val committed = outcome as? VaultFileService.AddOutcome.Committed
+                        current.copy(
+                            fileOpBusy = false,
+                            pendingAddPath = null,
+                            pendingAddName = "",
+                            pendingAddSize = 0L,
+                            filesError = outcome is VaultFileService.AddOutcome.Failed,
+                            entries = if (committed != null && gate.isUnlocked()) {
+                                (current.entries + committed.entry)
+                                    .sortedByDescending { e -> e.createdAtMs }
+                            } else {
+                                current.entries
+                            }
+                        )
+                    }
+                }
+            } catch (_: kotlinx.coroutines.CancellationException) {
+                throw kotlinx.coroutines.CancellationException()
+            } catch (_: Exception) {
+                withContext(Dispatchers.Main) {
+                    _uiState.update {
+                        it.copy(fileOpBusy = false, filesError = true, pendingAddPath = null)
+                    }
+                }
+            } finally {
+                masterKey.fill(0)
+            }
+        }
+    }
+
+    fun openEntry(entry: VaultEntry) {
+        val state = _uiState.value
+        if (state.mode != VaultMode.UNLOCKED || state.fileOpBusy || state.openBusy) return
+        val masterKey = gate.masterKeyCopyForBackup() ?: return
+        _uiState.update { it.copy(openBusy = true, filesError = false) }
+        viewModelScope.launch(Dispatchers.Default) {
+            var preparedPath: String? = null
+            try {
+                val chatId = gate.vaultChatId() ?: fileService.ensureChatId(null)
+                if (chatId != null) {
+                    preparedPath = fileService.preparePreview(masterKey, chatId, entry)?.absolutePath
+                }
+            } catch (_: kotlinx.coroutines.CancellationException) {
+                throw kotlinx.coroutines.CancellationException()
+            } catch (_: Exception) {
+                preparedPath = null
+            } finally {
+                masterKey.fill(0)
+            }
+            withContext(Dispatchers.Main) {
+                if (preparedPath != null && gate.isUnlocked()) {
+                    _uiState.update {
+                        it.copy(
+                            openBusy = false,
+                            openFilePath = preparedPath,
+                            openFileName = entry.fileName,
+                            openMime = entry.mimeType
+                        )
+                    }
+                } else {
+                    fileService.deleteTempFile(preparedPath)
+                    _uiState.update { it.copy(openBusy = false, filesError = preparedPath == null) }
+                }
+            }
+        }
+    }
+
+    fun closePreview() {
+        val path = _uiState.value.openFilePath
+        _uiState.update {
+            it.copy(openFilePath = null, openFileName = "", openMime = "")
+        }
+        fileService.deleteTempFile(path)
+    }
+
+    fun exportEntry(entry: VaultEntry, share: (path: String, mimeType: String) -> Unit) {
+        val state = _uiState.value
+        if (state.mode != VaultMode.UNLOCKED || state.fileOpBusy) return
+        val masterKey = gate.masterKeyCopyForBackup() ?: return
+        _uiState.update { it.copy(fileOpBusy = true, filesError = false) }
+        viewModelScope.launch(Dispatchers.Default) {
+            var preparedPath: String? = null
+            try {
+                val chatId = gate.vaultChatId() ?: fileService.ensureChatId(null)
+                if (chatId != null) {
+                    preparedPath = fileService.prepareExport(masterKey, chatId, entry)?.absolutePath
+                }
+            } catch (_: kotlinx.coroutines.CancellationException) {
+                throw kotlinx.coroutines.CancellationException()
+            } catch (_: Exception) {
+                preparedPath = null
+            } finally {
+                masterKey.fill(0)
+            }
+            withContext(Dispatchers.Main) {
+                _uiState.update { it.copy(fileOpBusy = false, filesError = preparedPath == null) }
+                if (preparedPath != null && gate.isUnlocked()) {
+                    beginExternalFlow()
+                    share(preparedPath, entry.mimeType)
+                } else if (preparedPath != null) {
+                    fileService.deleteTempFile(preparedPath)
+                }
+            }
+        }
+    }
+
+    fun startRename(entry: VaultEntry) {
+        val state = _uiState.value
+        if (state.mode != VaultMode.UNLOCKED || state.fileOpBusy) return
+        _uiState.update { it.copy(renameEntryId = entry.id, renameInput = entry.fileName) }
+    }
+
+    fun onRenameInputChange(value: String) {
+        _uiState.update { it.copy(renameInput = value.take(MAX_VAULT_NAME_LENGTH)) }
+    }
+
+    fun cancelRename() {
+        _uiState.update { it.copy(renameEntryId = null, renameInput = "") }
+    }
+
+    fun confirmRename() {
+        val state = _uiState.value
+        val entryId = state.renameEntryId ?: return
+        val entry = state.entries.firstOrNull { it.id == entryId } ?: return
+        if (state.fileOpBusy) return
+        val newName = sanitizeVaultName(state.renameInput)
+        if (newName.isBlank() || newName == entry.fileName) {
+            cancelRename()
+            return
+        }
+        val masterKey = gate.masterKeyCopyForBackup() ?: return
+        _uiState.update { it.copy(fileOpBusy = true, filesError = false) }
+        viewModelScope.launch(Dispatchers.Default) {
+            var done = false
+            try {
+                val chatId = gate.vaultChatId() ?: fileService.ensureChatId(null)
+                done = chatId != null && fileService.renameEntry(
+                    masterKey = masterKey,
+                    chatId = chatId,
+                    entry = entry,
+                    newName = newName,
+                    isUnlocked = { gate.isUnlocked() }
+                )
+            } catch (_: kotlinx.coroutines.CancellationException) {
+                throw kotlinx.coroutines.CancellationException()
+            } catch (_: Exception) {
+                done = false
+            } finally {
+                masterKey.fill(0)
+            }
+            withContext(Dispatchers.Main) {
+                _uiState.update { current ->
+                    current.copy(
+                        fileOpBusy = false,
+                        filesError = !done && gate.isUnlocked(),
+                        renameEntryId = null,
+                        renameInput = "",
+                        entries = if (done && gate.isUnlocked()) {
+                            current.entries.map { existing ->
+                                if (existing.id == entry.id) existing.copy(fileName = newName) else existing
+                            }
+                        } else {
+                            current.entries
+                        }
+                    )
+                }
+            }
+        }
+    }
+
+    fun requestDelete(entryId: String) {
+        if (_uiState.value.fileOpBusy) return
+        _uiState.update { it.copy(deleteEntryId = entryId) }
+    }
+
+    fun cancelDelete() {
+        _uiState.update { it.copy(deleteEntryId = null) }
+    }
+
+    fun confirmDelete() {
+        val state = _uiState.value
+        val entryId = state.deleteEntryId ?: return
+        val entry = state.entries.firstOrNull { it.id == entryId } ?: return
+        if (state.fileOpBusy) return
+        val masterKey = gate.masterKeyCopyForBackup() ?: return
+        _uiState.update { it.copy(fileOpBusy = true, filesError = false) }
+        viewModelScope.launch(Dispatchers.Default) {
+            var done = false
+            try {
+                val chatId = gate.vaultChatId() ?: fileService.ensureChatId(null)
+                done = chatId != null && fileService.deleteEntry(masterKey, chatId, entry)
+            } catch (_: kotlinx.coroutines.CancellationException) {
+                throw kotlinx.coroutines.CancellationException()
+            } catch (_: Exception) {
+                done = false
+            } finally {
+                masterKey.fill(0)
+            }
+            withContext(Dispatchers.Main) {
+                _uiState.update { current ->
+                    val wasOpen = current.openFileName == entry.fileName
+                    current.copy(
+                        fileOpBusy = false,
+                        filesError = !done && gate.isUnlocked(),
+                        deleteEntryId = null,
+                        entries = if (done && gate.isUnlocked()) {
+                            current.entries.filter { it.id != entry.id }
+                        } else {
+                            current.entries
+                        },
+                        openFilePath = if (done && wasOpen) null else current.openFilePath,
+                        openFileName = if (done && wasOpen) "" else current.openFileName,
+                        openMime = if (done && wasOpen) "" else current.openMime
+                    )
+                }
+                if (done && wasOpen) fileService.deleteTempFile(state.openFilePath)
+            }
+        }
+    }
+
     fun lock() {
         gate.lock()
+        externalFlowUntilMs = 0L
         clearRestoredKey()
+        viewModelScope.launch(Dispatchers.IO) { fileService.clearTempFiles() }
         _uiState.update { state ->
             if (state.mode == VaultMode.UNLOCKED || state.setupExists) {
                 state.copy(
@@ -469,7 +836,21 @@ class VaultViewModel(
                     error = null,
                     phraseWords = emptyList(),
                     restoreInput = "",
-                    restoringSetup = false
+                    restoringSetup = false,
+                    entries = emptyList(),
+                    filesLoading = false,
+                    filesError = false,
+                    fileOpBusy = false,
+                    pendingAddPath = null,
+                    pendingAddName = "",
+                    pendingAddSize = 0L,
+                    openFilePath = null,
+                    openFileName = "",
+                    openMime = "",
+                    openBusy = false,
+                    renameEntryId = null,
+                    renameInput = "",
+                    deleteEntryId = null
                 )
             } else {
                 state.copy(
@@ -477,7 +858,21 @@ class VaultViewModel(
                     busy = false,
                     phraseWords = emptyList(),
                     restoreInput = "",
-                    restoringSetup = false
+                    restoringSetup = false,
+                    entries = emptyList(),
+                    filesLoading = false,
+                    filesError = false,
+                    fileOpBusy = false,
+                    pendingAddPath = null,
+                    pendingAddName = "",
+                    pendingAddSize = 0L,
+                    openFilePath = null,
+                    openFileName = "",
+                    openMime = "",
+                    openBusy = false,
+                    renameEntryId = null,
+                    renameInput = "",
+                    deleteEntryId = null
                 )
             }
         }
@@ -502,6 +897,7 @@ class VaultViewModel(
         gate.lock()
         clearPendingPin()
         clearRestoredKey()
+        fileService.clearTempFiles()
         super.onCleared()
     }
 
@@ -573,6 +969,7 @@ class VaultViewModel(
                         )
                     }
                 }
+                if (unlocked) loadFiles()
             }
         }
     }
@@ -582,6 +979,32 @@ class VaultViewModel(
         pendingPin = null
     }
 
+    private fun sanitizeVaultName(name: String): String =
+        name.map { ch -> if (ch == '/' || ch == '\\' || ch.code < 32) '_' else ch }
+            .joinToString("")
+            .trim()
+            .trimStart('.')
+
     private fun VaultUiState.canEditPin(): Boolean =
         !loading && !busy && mode != VaultMode.UNLOCKED && lockedRemainingMs <= 0L
+}
+
+private const val MAX_VAULT_NAME_LENGTH = 80
+
+private fun mimeTypeForName(name: String): String {
+    val ext = name.substringAfterLast('.', "").lowercase()
+    return when (ext) {
+        "jpg", "jpeg" -> "image/jpeg"
+        "png" -> "image/png"
+        "gif" -> "image/gif"
+        "webp" -> "image/webp"
+        "mp4" -> "video/mp4"
+        "mkv" -> "video/x-matroska"
+        "webm" -> "video/webm"
+        "mov" -> "video/quicktime"
+        "mp3" -> "audio/mpeg"
+        "pdf" -> "application/pdf"
+        "txt" -> "text/plain"
+        else -> "application/octet-stream"
+    }
 }
