@@ -88,6 +88,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.sabbirtop111.sabbircloud.domain.model.BackupSessionStatus
 import com.sabbirtop111.sabbircloud.domain.model.FileCategory
 import com.sabbirtop111.sabbircloud.domain.model.FileSortField
 import com.sabbirtop111.sabbircloud.domain.model.SortDirection
@@ -161,7 +162,7 @@ fun HomeScreen(
     onOpenCategory: (FileCategory) -> Unit,
     onOpenBackupSettings: () -> Unit,
     onOpenSecuritySettings: () -> Unit,
-    onOpenSearch: () -> Unit,
+    onOpenSearch: (String) -> Unit,
     onOpenApps: () -> Unit,
     viewModel: HomeViewModel = koinViewModel()
 ) {
@@ -174,6 +175,7 @@ fun HomeScreen(
     val userPhotoPath by viewModel.userPhotoPath.collectAsStateWithLifecycle()
     val uploadSpeed by viewModel.uploadSpeedBytesPerSecond.collectAsStateWithLifecycle()
     val homeSearchResults by viewModel.homeSearchResults.collectAsStateWithLifecycle()
+    val homeSearchFolders by viewModel.homeSearchFolders.collectAsStateWithLifecycle()
     val homeRecentSearches by viewModel.homeRecentSearches.collectAsStateWithLifecycle()
     val homeSearchQuery by viewModel.homeSearchQueryText.collectAsStateWithLifecycle()
     val homeSearchCategory by viewModel.homeSearchCategoryState.collectAsStateWithLifecycle()
@@ -499,7 +501,10 @@ fun HomeScreen(
                                         sortDirection = SortDirection.ASCENDING
                                     )
                                 )
-                            }
+                            },
+                            folderResults = homeSearchFolders,
+                            onOpenFolder = { folder -> onOpenFolder(folder.id) },
+                            onSeeAllResults = onOpenSearch
                         )
                     }
                 }
@@ -523,6 +528,8 @@ fun HomeScreen(
                                 backedUpCount = state.backedUpCount,
                                 pendingCount = state.pendingCount,
                                 scanning = scanning,
+                                backupRunning = scanning ||
+                                    state.activeBackup?.status == BackupSessionStatus.RUNNING,
                                 showBackupAction = capabilities.supportsAutoBackup,
                                 onBackupNow = {
                                     if (state.pendingCount > 0) viewModel.backUpPending() else viewModel.scanNow()

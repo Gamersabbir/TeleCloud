@@ -1,5 +1,8 @@
 package com.sabbirtop111.sabbircloud.presentation.settings
 
+import com.sabbirtop111.sabbircloud.resources.home_apps_subtitle
+import com.sabbirtop111.sabbircloud.resources.apps_title
+import androidx.compose.material.icons.filled.Apps
 import org.jetbrains.compose.resources.StringResource
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountCircle
@@ -60,6 +63,12 @@ enum class SettingsSectionType(
         Res.string.settings_section_storage_subtitle,
         Icons.Filled.Storage,
         Color(0xFF3B5BDB)
+    ),
+    APPS(
+        Res.string.apps_title,
+        Res.string.home_apps_subtitle,
+        Icons.Filled.Apps,
+        Color(0xFF0EA5E9)
     ),
     PERMISSIONS(
         Res.string.settings_section_permissions_title,

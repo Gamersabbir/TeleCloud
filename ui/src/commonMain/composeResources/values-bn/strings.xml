@@ -1223,6 +1223,7 @@
     <string name="gallery_view_list">লিস্ট ভিউ</string>
     <string name="home_sync_status">%1$s · সিঙ্ক চলছে</string>
     <string name="home_search_no_results">কোনো ফলাফল পাওয়া যায়নি</string>
+    <string name="home_search_see_all_results">সব ফলাফল দেখুন</string>
     <string name="home_search_recent">সাম্প্রতিক অনুসন্ধান</string>
     <string name="home_search_clear_all">সব মুছুন</string>
     <string name="home_search_clear">অনুসন্ধান মুছুন</string>

@@ -150,7 +150,11 @@ fun AppNavHost(
                             Route.SettingsSection(SettingsSectionType.SECURITY.name)
                         )
                     },
-                    onOpenSearch = { navController.navigateOnce(Route.Search()) },
+                    onOpenSearch = { query ->
+                        navController.navigateOnce(
+                            Route.Search(query = query.takeIf { it.isNotBlank() })
+                        )
+                    },
                     onOpenApps = { navController.navigateOnce(Route.Apps) }
                 )
             }
@@ -301,7 +305,8 @@ fun AppNavHost(
                     onBack = null,
                     onOpenSection = { section ->
                         navController.navigateOnce(Route.SettingsSection(section.name))
-                    }
+                    },
+                    onOpenApps = { navController.navigateOnce(Route.Apps) }
                 )
             }
         }

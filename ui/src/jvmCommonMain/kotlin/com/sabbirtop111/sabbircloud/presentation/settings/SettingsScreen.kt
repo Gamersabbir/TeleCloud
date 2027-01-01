@@ -66,6 +66,7 @@ import org.koin.compose.viewmodel.koinViewModel
 fun SettingsScreen(
     onBack: (() -> Unit)?,
     onOpenSection: (SettingsSectionType) -> Unit,
+    onOpenApps: () -> Unit,
     viewModel: SettingsViewModel = koinViewModel()
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -250,6 +251,7 @@ fun SettingsScreen(
                     if (!capabilities.supportsAutoBackup) add(SettingsSectionType.BACKUP)
                     if (!capabilities.requiresPermissions) add(SettingsSectionType.PERMISSIONS)
                     if (!capabilities.supportsNotificationSettings) add(SettingsSectionType.NOTIFICATIONS)
+                    if (!capabilities.supportsInstalledApps) add(SettingsSectionType.APPS)
                 }
 
                 SECTION_GROUPS
@@ -259,7 +261,18 @@ fun SettingsScreen(
                         if (index > 0) Spacer(Modifier.height(GROUP_GAP))
                         SettingsGroup {
                             group.forEach { section ->
-                                add { SectionRow(section = section, onClick = { onOpenSection(section) }) }
+                                add {
+                                    SectionRow(
+                                        section = section,
+                                        onClick = {
+                                            if (section == SettingsSectionType.APPS) {
+                                                onOpenApps()
+                                            } else {
+                                                onOpenSection(section)
+                                            }
+                                        }
+                                    )
+                                }
                             }
                         }
                     }
@@ -291,6 +304,7 @@ private val SECTION_GROUPS = listOf(
     ),
     listOf(
         SettingsSectionType.SECURITY,
+        SettingsSectionType.APPS,
         SettingsSectionType.PERMISSIONS,
         SettingsSectionType.ADVANCED
     ),
