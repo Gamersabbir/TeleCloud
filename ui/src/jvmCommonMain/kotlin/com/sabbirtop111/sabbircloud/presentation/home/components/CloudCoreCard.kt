@@ -1,5 +1,12 @@
 package com.sabbirtop111.sabbircloud.presentation.home.components
 
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.runtime.getValue
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -56,11 +63,13 @@ internal fun CloudCoreCard(
     backedUpCount: Int,
     pendingCount: Int,
     scanning: Boolean,
+    backupRunning: Boolean = false,
     onBackupNow: () -> Unit,
     modifier: Modifier = Modifier,
     showBackupAction: Boolean = true
 ) {
     val scheme = MaterialTheme.colorScheme
+    val phase = if (backupRunning) runningWavePhase() else 0f
 
     Box(
         modifier = modifier
@@ -111,8 +120,8 @@ internal fun CloudCoreCard(
                 radius = size.minDimension * 0.22f,
                 center = androidx.compose.ui.geometry.Offset(size.width * 0.04f, size.height * 0.95f)
             )
-            bgWave(size.height * 0.14f, 0.3f, size.height * 0.66f, scheme.primary.copy(alpha = 0.20f))
-            bgWave(size.height * 0.10f, 2.1f, size.height * 0.82f, scheme.tertiary.copy(alpha = 0.18f))
+            bgWave(size.height * 0.14f, 0.3f + phase, size.height * 0.66f, scheme.primary.copy(alpha = 0.20f))
+            bgWave(size.height * 0.10f, 2.1f + phase, size.height * 0.82f, scheme.tertiary.copy(alpha = 0.18f))
         }
         Column(modifier = Modifier.padding(20.dp)) {
             Row(
@@ -167,6 +176,7 @@ internal fun CloudCoreCard(
                     WaveLines(
                         primary = scheme.primary,
                         tertiary = scheme.tertiary,
+                        phase = phase,
                         modifier = Modifier.fillMaxWidth().height(118.dp)
                     )
                     Icon(
@@ -176,6 +186,11 @@ internal fun CloudCoreCard(
                         modifier = Modifier
                             .align(Alignment.TopEnd)
                             .size(20.dp)
+                            .graphicsLayer {
+                                val pulse = 1f + 0.15f * sin(phase)
+                                scaleX = pulse
+                                scaleY = pulse
+                            }
                     )
                 }
             }
@@ -290,10 +305,25 @@ private fun CoreStat(
 }
 
 @Composable
+private fun runningWavePhase(): Float {
+    val transition = rememberInfiniteTransition(label = "backupWave")
+    val phase by transition.animateFloat(
+        initialValue = 0f,
+        targetValue = (2 * PI).toFloat(),
+        animationSpec = infiniteRepeatable(
+            tween(durationMillis = 2600, easing = LinearEasing)
+        ),
+        label = "backupWavePhase"
+    )
+    return phase
+}
+
+@Composable
 private fun WaveLines(
     primary: Color,
     tertiary: Color,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    phase: Float = 0f
 ) {
     Canvas(modifier = modifier) {
         val width = size.width
@@ -313,12 +343,12 @@ private fun WaveLines(
         }
 
         drawPath(
-            path = wavePath(height * 0.2f, 0.4f, height * 0.42f),
+            path = wavePath(height * 0.2f, 0.4f + phase, height * 0.42f),
             color = primary.copy(alpha = 0.75f),
             style = Stroke(width = 3.dp.toPx(), cap = StrokeCap.Round)
         )
         drawPath(
-            path = wavePath(height * 0.16f, 2.1f, height * 0.66f),
+            path = wavePath(height * 0.16f, 2.1f + phase, height * 0.66f),
             color = tertiary.copy(alpha = 0.7f),
             style = Stroke(width = 3.dp.toPx(), cap = StrokeCap.Round)
         )

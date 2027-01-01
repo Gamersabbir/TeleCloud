@@ -28,6 +28,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.sabbirtop111.sabbircloud.presentation.common.CollectSnackbarMessages
+import com.sabbirtop111.sabbircloud.presentation.apps.AppsScreen
 import com.sabbirtop111.sabbircloud.presentation.components.BlockingProgressDialog
 import com.sabbirtop111.sabbircloud.presentation.components.ConfirmDialog
 import com.sabbirtop111.sabbircloud.presentation.components.IconTooltip
@@ -78,6 +79,10 @@ fun SettingsSectionScreen(
     onLoggedOut: () -> Unit,
     viewModel: SettingsViewModel = koinViewModel()
 ) {
+    if (section == SettingsSectionType.APPS) {
+        AppsScreen(onBack = onBack)
+        return
+    }
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
     var confirmLogout by remember { mutableStateOf(false) }
@@ -186,6 +191,7 @@ fun SettingsSectionScreen(
                     )
 
                     SettingsSectionType.ABOUT -> AboutSection(state, viewModel)
+                    SettingsSectionType.APPS -> Unit
                 }
 
                 Spacer(Modifier.height(24.dp + padding.calculateBottomPadding()))

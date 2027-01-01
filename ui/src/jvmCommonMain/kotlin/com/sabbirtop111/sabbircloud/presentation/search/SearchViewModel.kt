@@ -92,7 +92,7 @@ class SearchViewModel(
     val clickSelection: StateFlow<Boolean> = _clickSelection.asStateFlow()
 
     private val route = savedStateHandle.toRoute<Route.Search>()
-    private val query = MutableStateFlow("")
+    private val query = MutableStateFlow(route.query.orEmpty())
 
     init {
         viewModelScope.launch {

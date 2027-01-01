@@ -23,7 +23,7 @@ Back up and browse your files using a private Telegram channel as storage.
 
 ## Contents
 
-- [About](#about) · [Features](#features) · [Screenshots](#screenshots)
+- [About](#about) · [Features](#features) · [Latest updates](#latest-updates) · [Screenshots](#screenshots)
 - **Install**: [Windows](#windows) · [Linux (x86_64)](#linux-x86_64) · [macOS (Apple Silicon)](#macos-apple-silicon) · [Android](#android)
 - [Requirements](#requirements) · [Getting started](#getting-started) · [Packaging the desktop app](#packaging-the-desktop-app)
 - [Bringing existing files in](#bringing-existing-files-in) · [Good to know](#good-to-know)
@@ -44,10 +44,11 @@ transfers and the entire UI layer, and all of them browse the same drive.
 
 ## Features
 
-- **Automatic backup**: chosen folders upload on their own, with schedules and exclusion patterns, plus Wi-Fi and charging rules on Android, and each folder can keep every version of a changed file or replace it
+- **Automatic backup**: chosen folders upload on their own, with schedules and exclusion patterns, plus Wi-Fi and charging rules on Android, and each folder can keep every version of a changed file or replace it; on Android you can also hide the app from Recents, keep the
+  background watch notification silent, or close the app completely from Settings
 - **No file size limit**: a 20 GB video is one file in the app, whatever Telegram caps a message at
 - **Encryption**: optional AES-256-GCM for file bodies, names, captions and the folder tree, switched on per drive, new drives with their own key and passphrase
-- **File management**: folders, favorites, hidden and archived items, trash and bulk actions
+- **File management**: folders, favorites, hidden, archived and offline files, trash and bulk actions
 - **Streaming**: video and audio play straight from Telegram with seeking, encrypted files included
 - **Previews**: images, text and ZIP contents open inline, and PDFs too on Android
 - **Multiple drives**: separate channels for personal, work or photos on one account, each backing up its own folders
@@ -55,6 +56,38 @@ transfers and the entire UI layer, and all of them browse the same drive.
 - **Transfers**: parallel queue with pause and resume that survives reboots
 - **Recovery**: reinstall, sign in, enter your passphrase, and the whole drive is back
 - **Device security**: biometric app lock, screenshot blocking and an encrypted local cache
+- **Apps manager (Android)**: every installed app on the phone — icon, name, version, size
+  and a System/User tag — searchable with All, User and System filters. The info button
+  opens the system's App Info screen, and the share button sends the app's main APK
+  through the Android share sheet. Reachable from Home and from Settings
+- **Search that keeps up**: the Home search bar searches files and folders together, with
+  category filters and recent searches, and hands off to the full search page with the
+  same query for everything else
+- **Gallery**: photos and videos in a fast day-grouped grid, plus on-this-day memories
+  on Home
+- **Local storage**: see what is taking space on the device by category, reachable from
+  Files and from Settings
+- **Live Home dashboard**: cloud size, backup progress — animated while a backup runs —
+  recent files, favorites and storage at a glance
+- **Languages**: English and Bangla built in, or follow the system language
+
+## Latest updates
+
+- **Apps manager**: browse every installed app, including apps without a launcher icon,
+  with version, size and a System/User tag; open the system App Info screen or share the
+  APK. Available from Home and Settings, with search and All/User/System filters
+- **Advanced Home search**: results include folders as well as files, with category
+  filters, recent searches and a "See all results" jump into the full search page
+- **Animated backup card**: the Home cloud card animates its waves while a backup runs
+- **Modern collection tiles**: Favorites, Offline files, Archived, Hidden, Transfer
+  history and Trash now each have their own colorful gradient tile
+- **Smoother Files**: fixed the file list being pulled back to the old position while
+  paging loaded more items
+- **No surprise keyboard**: switching back to Home no longer reopens the keyboard
+- **Background control**: hide SABBIR-Cloud from Recents, silence the background watch
+  notification, or close the app completely, all from Settings > Backup
+- **Smoother scrolling**: thumbnail crossfades disabled and startup repairs deferred,
+  so long lists stay fluid
 
 ## Screenshots
 
@@ -261,7 +294,7 @@ ui/                   # KMP: every screen, theme and string resource
 ├── jvmCommonMain/        # screens, view models, components
 ├── androidMain/          # Android scrollbars, glass, theme colors, insets
 └── desktopMain/          # desktop scrollbars, glass, theme colors, file drop
-android/              # Android shell: Keystore, MediaStore, workers, media3 player
+android/              # Android shell: Keystore, MediaStore, workers, media3 player, installed-apps loader
 desktop/              # Desktop shell: window, tray, ciphers, schedulers, packaging
 ```
 

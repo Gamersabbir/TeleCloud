@@ -1,6 +1,13 @@
 package com.sabbirtop111.sabbircloud.presentation.platform
 
+import com.google.mlkit.vision.documentscanner.GmsDocumentScanning
+import com.google.mlkit.vision.documentscanner.GmsDocumentScannerOptions
+import com.google.mlkit.vision.documentscanner.GmsDocumentScanningResult
+import com.google.android.gms.common.GoogleApiAvailability
+import com.google.android.gms.common.ConnectionResult
+import android.net.Uri
 import android.app.Activity
+import android.content.Context
 import android.content.Intent
 import android.os.Environment
 import androidx.activity.compose.LocalActivity
@@ -159,6 +166,61 @@ fun ProvidePlatformActions(content: @Composable () -> Unit) {
         }
     }
 
+    val scanCallback = remember { CallbackHolder<String?>() }
+    val scanClient = remember(context) {
+        GmsDocumentScanning.getClient(
+            GmsDocumentScannerOptions.Builder()
+                .setScannerMode(GmsDocumentScannerOptions.SCANNER_MODE_FULL)
+                .setGalleryImportAllowed(true)
+                .setResultFormats(GmsDocumentScannerOptions.RESULT_FORMAT_PDF)
+                .build()
+        )
+    }
+    val scanLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.StartIntentSenderForResult()
+    ) { result ->
+        val output = if (result.resultCode == Activity.RESULT_OK) {
+            result.data?.let(GmsDocumentScanningResult::fromActivityResultIntent)
+        } else {
+            null
+        }
+        scanCallback.fire(output?.pdf?.uri?.let { copyScannedPdf(context, it) })
+    }
+    val documentScanner = remember(context) {
+        object : DocumentScanner {
+            override fun scan(onScanned: (String?) -> Unit, onUnavailable: () -> Unit) {
+                val available = GoogleApiAvailability.getInstance()
+                    .isGooglePlayServicesAvailable(context) == ConnectionResult.SUCCESS
+                if (!available) {
+                    onUnavailable()
+                    return
+                }
+                val hostActivity = activity
+                if (hostActivity == null) {
+                    onUnavailable()
+                    return
+                }
+                scanCallback.arm(onScanned)
+                try {
+                    scanClient.getStartScanIntent(hostActivity)
+                        .addOnSuccessListener { intentSender ->
+                            scanLauncher.launch(IntentSenderRequest.Builder(intentSender).build())
+                        }
+                        .addOnFailureListener {
+                            scanCallback.arm {}
+                            onUnavailable()
+                        }
+                } catch (error: Exception) {
+                    scanCallback.arm {}
+                    onUnavailable()
+                }
+            }
+
+            override fun prepareImport(reference: String, displayName: String): String =
+                renameScannedPdf(reference, displayName)
+        }
+    }
+
     val fileSharer = remember(context) {
         FileSharer { paths, mimeType, chooserTitle ->
             shareLocalFiles(context, paths, mimeType, chooserTitle)
@@ -205,6 +267,10 @@ fun ProvidePlatformActions(content: @Composable () -> Unit) {
         }
     }
 
+    val vaultBiometric = remember(activity) {
+        AndroidVaultBiometric(activity as? FragmentActivity)
+    }
+
     val deviceOwnerGate = remember(activity) {
         DeviceOwnerGate { title, subtitle, onDenied, onConfirmed ->
             requireDeviceOwner(
@@ -244,6 +310,8 @@ fun ProvidePlatformActions(content: @Composable () -> Unit) {
         LocalFilePicker provides filePicker,
         LocalImagePicker provides imagePicker,
         LocalMultiFilePicker provides multiFilePicker,
+        LocalDocumentScanner provides documentScanner,
+        LocalVaultBiometric provides vaultBiometric,
         LocalFileSharer provides fileSharer,
         LocalAppCloser provides appCloser,
         LocalImageClipboard provides imageClipboard,
@@ -310,3 +378,38 @@ fun ProvidePlatformActions(content: @Composable () -> Unit) {
 }
 
 private const val PICKED_IMAGES_DIR = "picked-images"
+
+
+private fun copyScannedPdf(context: Context, uri: Uri): String? {
+    val dir = File(context.cacheDir, "scans").apply { mkdirs() }
+    val target = File(dir, "scan_${System.currentTimeMillis()}.pdf")
+    return runCatching {
+        context.contentResolver.openInputStream(uri)?.use { input ->
+            target.outputStream().use { output -> input.copyTo(output) }
+        } ?: return null
+        target.absolutePath
+    }.getOrNull()
+}
+
+private fun renameScannedPdf(reference: String, displayName: String): String {
+    val source = File(reference)
+    if (!source.isFile) return reference
+
+    var safe = displayName
+        .replace("/", "_")
+        .replace("\\", "_")
+        .trim()
+        .trimEnd('.')
+    if (safe.isBlank()) safe = source.nameWithoutExtension
+    val finalName = if (safe.endsWith(".pdf", ignoreCase = true)) safe else "$safe.pdf"
+
+    val dir = source.parentFile ?: return reference
+    var target = File(dir, finalName)
+    var counter = 2
+    while (target.exists() && target.absolutePath != source.absolutePath) {
+        target = File(dir, "${finalName.dropLast(4)} ($counter).pdf")
+        counter++
+    }
+    if (target.absolutePath == source.absolutePath) return reference
+    return if (source.renameTo(target)) target.absolutePath else reference
+}

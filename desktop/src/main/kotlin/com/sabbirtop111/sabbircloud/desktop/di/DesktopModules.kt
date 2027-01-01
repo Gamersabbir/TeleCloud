@@ -34,6 +34,13 @@ import com.sabbirtop111.sabbircloud.core.proxy.ProxyProbe
 import com.sabbirtop111.sabbircloud.core.publish.PublishOutboxDrainer
 import com.sabbirtop111.sabbircloud.core.publish.PublishScheduler
 import com.sabbirtop111.sabbircloud.core.security.AppLockManager
+import com.sabbirtop111.sabbircloud.core.security.vault.FileVaultStateStore
+import com.sabbirtop111.sabbircloud.core.security.vault.VaultKeyring
+import com.sabbirtop111.sabbircloud.core.security.vault.VaultPinGate
+import com.sabbirtop111.sabbircloud.core.security.vault.VaultDecoyService
+import com.sabbirtop111.sabbircloud.core.security.vault.VaultFileService
+import com.sabbirtop111.sabbircloud.core.security.vault.VaultRecoveryService
+import com.sabbirtop111.sabbircloud.core.security.vault.VaultStateStore
 import com.sabbirtop111.sabbircloud.core.telegram.DesktopTelegramClient
 import com.sabbirtop111.sabbircloud.core.telegram.TdlibDatabaseKeyProvider
 import com.sabbirtop111.sabbircloud.core.telegram.TelegramClient
@@ -163,6 +170,12 @@ val desktopModule = module {
     singleOf(::TelegramPacer)
     singleOf(::ProxyProbe)
     singleOf(::AppLockManager)
+    singleOf(::FileVaultStateStore) bind VaultStateStore::class
+    single { VaultKeyring(get(), get(), get()) }
+    single { VaultPinGate(get(), get()) }
+    singleOf(::VaultRecoveryService)
+    singleOf(::VaultFileService)
+    singleOf(::VaultDecoyService)
     single { UpdateChecker(BuildInfo.VERSION) }
     singleOf(::UpdateNotices)
     singleOf(::DesktopPermissionChecker) bind PermissionChecker::class

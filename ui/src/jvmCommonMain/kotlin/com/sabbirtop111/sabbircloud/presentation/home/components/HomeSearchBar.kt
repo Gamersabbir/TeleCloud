@@ -1,5 +1,16 @@
 package com.sabbirtop111.sabbircloud.presentation.home.components
 
+import androidx.compose.foundation.layout.Box
+import com.sabbirtop111.sabbircloud.resources.home_search_see_all_results
+import org.jetbrains.compose.resources.pluralStringResource
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.Lifecycle
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.material.icons.filled.Folder
+import com.sabbirtop111.sabbircloud.domain.model.DriveFolder
 import com.sabbirtop111.sabbircloud.resources.home_search_clear_all
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.ButtonDefaults
@@ -63,6 +74,7 @@ import com.sabbirtop111.sabbircloud.resources.common_category_documents
 import com.sabbirtop111.sabbircloud.resources.common_category_other
 import com.sabbirtop111.sabbircloud.resources.common_category_photos
 import com.sabbirtop111.sabbircloud.resources.common_category_videos
+import com.sabbirtop111.sabbircloud.resources.file_count
 import com.sabbirtop111.sabbircloud.resources.home_search_all
 import com.sabbirtop111.sabbircloud.resources.home_search_clear
 import com.sabbirtop111.sabbircloud.resources.home_search_filters
@@ -82,16 +94,32 @@ internal fun HomeSearchBar(
     query: String,
     onQueryChange: (String) -> Unit,
     results: List<DriveFile>,
+    folderResults: List<DriveFolder>,
     recentSearches: List<String>,
     onClearRecent: () -> Unit,
     selectedCategory: FileCategory?,
     onCategoryChange: (FileCategory?) -> Unit,
     onOpenFile: (DriveFile) -> Unit,
+    onOpenFolder: (DriveFolder) -> Unit,
+    onSeeAllResults: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
     var filtersExpanded by remember { mutableStateOf(false) }
     val scheme = MaterialTheme.colorScheme
     val searching = query.isNotBlank() || selectedCategory != null
+
+    val lifecycleOwner = LocalLifecycleOwner.current
+    val focusManager = LocalFocusManager.current
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_PAUSE) focusManager.clearFocus()
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose {
+            lifecycleOwner.lifecycle.removeObserver(observer)
+            focusManager.clearFocus()
+        }
+    }
 
     val categories = listOf(
         FileCategory.IMAGE to stringResource(Res.string.common_category_photos),
@@ -267,7 +295,7 @@ internal fun HomeSearchBar(
                     .padding(8.dp),
                 verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
-                if (results.isEmpty()) {
+                if (folderResults.isEmpty() && results.isEmpty()) {
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -287,6 +315,53 @@ internal fun HomeSearchBar(
                         )
                     }
                 } else {
+                    folderResults.forEach { folder ->
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(MaterialTheme.shapes.large)
+                                .clickable(role = Role.Button) { onOpenFolder(folder) }
+                                .padding(8.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(width = 56.dp, height = 42.dp)
+                                    .clip(MaterialTheme.shapes.medium)
+                                    .background(scheme.surfaceContainerHighest),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Filled.Folder,
+                                    contentDescription = null,
+                                    tint = scheme.primary,
+                                    modifier = Modifier.size(22.dp)
+                                )
+                            }
+                            Spacer(Modifier.width(12.dp))
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = folder.name,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    fontWeight = FontWeight.Medium,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                                Text(
+                                    text = pluralStringResource(
+                                        Res.plurals.file_count,
+                                        folder.fileCount,
+                                        folder.fileCount
+                                    ),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = scheme.onSurfaceVariant,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
+                        }
+                    }
+
                     results.forEach { file ->
                         Row(
                             modifier = Modifier
@@ -320,6 +395,31 @@ internal fun HomeSearchBar(
                                     overflow = TextOverflow.Ellipsis
                                 )
                             }
+                        }
+                    }
+
+                    if (query.isNotBlank()) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(MaterialTheme.shapes.large)
+                                .clickable(role = Role.Button) { onSeeAllResults(query) }
+                                .padding(8.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = stringResource(Res.string.home_search_see_all_results),
+                                style = MaterialTheme.typography.bodyMedium,
+                                fontWeight = FontWeight.SemiBold,
+                                color = scheme.primary,
+                                modifier = Modifier.weight(1f)
+                            )
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Filled.ArrowForward,
+                                contentDescription = null,
+                                tint = scheme.primary,
+                                modifier = Modifier.size(18.dp)
+                            )
                         }
                     }
                 }

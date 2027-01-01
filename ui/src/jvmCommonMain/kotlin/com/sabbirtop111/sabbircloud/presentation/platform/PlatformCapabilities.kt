@@ -22,6 +22,10 @@ interface PlatformCapabilities {
 
     val supportsInstalledApps: Boolean
 
+    val supportsDocumentScanner: Boolean
+
+    val supportsSecretVault: Boolean
+
     val supportsAppLock: Boolean
 
     val supportsScreenCaptureBlocking: Boolean

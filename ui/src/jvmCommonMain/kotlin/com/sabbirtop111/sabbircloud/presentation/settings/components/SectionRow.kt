@@ -28,10 +28,21 @@ import com.sabbirtop111.sabbircloud.presentation.settings.SettingsSectionType
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-internal fun SectionRow(section: SettingsSectionType, onClick: () -> Unit) {
+internal fun SectionRow(
+    section: SettingsSectionType,
+    onClick: () -> Unit,
+    highlightAlpha: Float = 0f
+) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .background(
+                if (highlightAlpha > 0f) {
+                    MaterialTheme.colorScheme.primary.copy(alpha = highlightAlpha)
+                } else {
+                    Color.Transparent
+                }
+            )
             .clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically

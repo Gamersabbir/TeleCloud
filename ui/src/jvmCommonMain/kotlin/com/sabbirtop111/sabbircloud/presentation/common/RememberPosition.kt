@@ -5,57 +5,56 @@ import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
+import kotlinx.coroutines.flow.first
 
 /**
- * Each new page is another chance to reach a deep position, and scrolling to the end asks Paging
- * for the next one.
+ * Restores the saved scroll position once, then leaves the user alone.
+ *
+ * The restore waits until either the saved index is loaded or the user has
+ * scrolled on their own; paging appends must never yank the list back while
+ * the user is browsing. Saving runs unconditionally so a manual jump (for
+ * example scroll-to-top on tab re-tap) is what gets remembered.
  */
 @Composable
 fun LazyGridState.rememberPosition(position: ListPosition, itemCount: Int) {
-    var restored by remember { mutableStateOf(false) }
+    val currentCount by rememberUpdatedState(itemCount)
 
-    LaunchedEffect(this, itemCount, restored) {
-        if (restored || itemCount == 0) return@LaunchedEffect
+    LaunchedEffect(this) {
+        if (position.index == 0 && position.offset == 0) return@LaunchedEffect
 
-        val target = position.index
-        if (target == 0 && position.offset == 0) {
-            restored = true
-            return@LaunchedEffect
+        val (_, first) = snapshotFlow { currentCount to firstVisibleItemIndex }
+            .first { (loaded, visible) -> visible != 0 || loaded > position.index }
+
+        if (first == 0 && position.index > 0) {
+            scrollToItem(position.index, position.offset)
         }
-
-        scrollToItem(minOf(target, itemCount - 1), position.offset)
-        if (itemCount > target) restored = true
     }
 
     LaunchedEffect(this) {
         snapshotFlow { firstVisibleItemIndex to firstVisibleItemScrollOffset }
-            .collect { (index, offset) -> if (restored) position.remember(index, offset) }
+            .collect { (index, offset) -> position.remember(index, offset) }
     }
 }
 
 @Composable
 fun LazyListState.rememberPosition(position: ListPosition, itemCount: Int) {
-    var restored by remember { mutableStateOf(false) }
+    val currentCount by rememberUpdatedState(itemCount)
 
-    LaunchedEffect(this, itemCount, restored) {
-        if (restored || itemCount == 0) return@LaunchedEffect
+    LaunchedEffect(this) {
+        if (position.index == 0 && position.offset == 0) return@LaunchedEffect
 
-        val target = position.index
-        if (target == 0 && position.offset == 0) {
-            restored = true
-            return@LaunchedEffect
+        val (_, first) = snapshotFlow { currentCount to firstVisibleItemIndex }
+            .first { (loaded, visible) -> visible != 0 || loaded > position.index }
+
+        if (first == 0 && position.index > 0) {
+            scrollToItem(position.index, position.offset)
         }
-
-        scrollToItem(minOf(target, itemCount - 1), position.offset)
-        if (itemCount > target) restored = true
     }
 
     LaunchedEffect(this) {
         snapshotFlow { firstVisibleItemIndex to firstVisibleItemScrollOffset }
-            .collect { (index, offset) -> if (restored) position.remember(index, offset) }
+            .collect { (index, offset) -> position.remember(index, offset) }
     }
 }

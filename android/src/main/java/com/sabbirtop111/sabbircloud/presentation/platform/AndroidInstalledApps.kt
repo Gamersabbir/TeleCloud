@@ -3,6 +3,7 @@ package com.sabbirtop111.sabbircloud.presentation.platform
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ApplicationInfo
+import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.net.Uri
@@ -23,25 +24,22 @@ class AndroidInstalledApps(private val context: Context) : InstalledAppsLoader {
     private val iconCache = ConcurrentHashMap<String, ImageBitmap>()
 
     override suspend fun loadApps(): List<InstalledAppInfo> = withContext(Dispatchers.IO) {
-        val launcherIntent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
-        val resolved = packageManager.queryIntentActivities(launcherIntent, 0)
-        val seen = HashSet<String>()
+        // Every installed package, including apps without a launcher icon.
+        val resolved = packageManager.getInstalledPackages(PackageManager.MATCH_DISABLED_COMPONENTS)
         val apps = ArrayList<InstalledAppInfo>(resolved.size)
-        for (resolveInfo in resolved) {
-            val info = resolveInfo.activityInfo.applicationInfo
-            val packageName = info.packageName
-            if (!seen.add(packageName)) continue
+        for (pkg in resolved) {
+            val info = pkg.applicationInfo ?: continue
+            val packageName = pkg.packageName
 
-            val versionName = runCatching {
-                packageManager.getPackageInfo(packageName, 0).versionName
-            }.getOrNull().orEmpty()
+            val versionName = runCatching { pkg.versionName }.getOrNull().orEmpty()
 
             var sizeBytes = File(info.sourceDir).length()
             info.splitSourceDirs?.forEach { sizeBytes += File(it).length() }
 
             apps += InstalledAppInfo(
                 packageName = packageName,
-                label = info.loadLabel(packageManager).toString(),
+                label = info.loadLabel(packageManager).toString()
+                    .ifBlank { packageName },
                 versionName = versionName,
                 sizeBytes = sizeBytes,
                 isSystem = info.flags and ApplicationInfo.FLAG_SYSTEM != 0

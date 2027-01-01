@@ -1,5 +1,7 @@
 package com.sabbirtop111.sabbircloud.presentation.files.fab
 
+import com.sabbirtop111.sabbircloud.resources.files_scan_document
+import androidx.compose.material.icons.filled.DocumentScanner
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.VectorConverter
@@ -124,6 +126,17 @@ internal fun FilesFabHost(
                     icon = { Icon(Icons.Filled.Upload, contentDescription = null) },
                     text = { Text(stringResource(Res.string.files_add_files)) }
                 )
+
+                last?.onScanDocument?.let { onScanDocument ->
+                    FloatingActionButtonMenuItem(
+                        onClick = {
+                            state.expanded = false
+                            onScanDocument()
+                        },
+                        icon = { Icon(Icons.Filled.DocumentScanner, contentDescription = null) },
+                        text = { Text(stringResource(Res.string.files_scan_document)) }
+                    )
+                }
 
                 FloatingActionButtonMenuItem(
                     onClick = {

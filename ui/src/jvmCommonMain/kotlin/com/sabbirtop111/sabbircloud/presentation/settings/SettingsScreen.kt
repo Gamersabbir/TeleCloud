@@ -1,5 +1,23 @@
 package com.sabbirtop111.sabbircloud.presentation.settings
 
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.Animatable
+import com.sabbirtop111.sabbircloud.resources.settings_search_no_results
+import com.sabbirtop111.sabbircloud.resources.settings_search_hint
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.Lifecycle
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.graphics.Color
+import androidx.compose.material3.TextFieldDefaults
+import androidx.compose.material3.TextField
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -66,11 +84,45 @@ import org.koin.compose.viewmodel.koinViewModel
 fun SettingsScreen(
     onBack: (() -> Unit)?,
     onOpenSection: (SettingsSectionType) -> Unit,
+    onOpenApps: () -> Unit,
     viewModel: SettingsViewModel = koinViewModel()
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val scrollState = rememberScrollState()
     val lifted by rememberToolbarLift(scrollState)
+
+    var query by remember { mutableStateOf("") }
+    val searching = query.isNotBlank()
+
+    var pendingHighlight by remember { mutableStateOf<SettingsSectionType?>(null) }
+    var highlightSection by remember { mutableStateOf<SettingsSectionType?>(null) }
+    val highlightAnim = remember { Animatable(0f) }
+    LaunchedEffect(highlightSection) {
+        val target = highlightSection ?: return@LaunchedEffect
+        highlightAnim.snapTo(0.30f)
+        highlightAnim.animateTo(0f, animationSpec = tween(durationMillis = 1800))
+        if (highlightSection == target) highlightSection = null
+    }
+
+    val lifecycleOwner = LocalLifecycleOwner.current
+    val focusManager = LocalFocusManager.current
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_PAUSE) focusManager.clearFocus()
+            if (event == Lifecycle.Event.ON_RESUME) {
+                val pending = pendingHighlight
+                if (pending != null) {
+                    pendingHighlight = null
+                    highlightSection = pending
+                }
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose {
+            lifecycleOwner.lifecycle.removeObserver(observer)
+            focusManager.clearFocus()
+        }
+    }
 
     GlassScaffold(
         topBar = {
@@ -104,6 +156,50 @@ fun SettingsScreen(
             ) {
                 Spacer(Modifier.height(padding.calculateTopPadding() + 8.dp))
 
+                TextField(
+                    value = query,
+                    onValueChange = { query = it },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp),
+                    singleLine = true,
+                    shape = CircleShape,
+                    placeholder = {
+                        Text(
+                            text = stringResource(Res.string.settings_search_hint),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    },
+                    leadingIcon = {
+                        Icon(
+                            imageVector = Icons.Filled.Search,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(20.dp)
+                        )
+                    },
+                    trailingIcon = {
+                        if (query.isNotEmpty()) {
+                            IconButton(onClick = { query = "" }) {
+                                Icon(
+                                    imageVector = Icons.Filled.Close,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        }
+                    },
+                    colors = TextFieldDefaults.colors(
+                        focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                        unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                        focusedIndicatorColor = Color.Transparent,
+                        unfocusedIndicatorColor = Color.Transparent
+                    )
+                )
+                Spacer(Modifier.height(16.dp))
+
+                if (!searching) {
                 state.user?.let { user ->
                     Card(
                         onClick = { onOpenSection(SettingsSectionType.ACCOUNT) },
@@ -244,25 +340,68 @@ fun SettingsScreen(
                     }
                 }
                 Spacer(Modifier.height(16.dp))
+                }
 
                 val capabilities = LocalPlatformCapabilities.current
                 val hiddenSections = buildSet {
                     if (!capabilities.supportsAutoBackup) add(SettingsSectionType.BACKUP)
                     if (!capabilities.requiresPermissions) add(SettingsSectionType.PERMISSIONS)
                     if (!capabilities.supportsNotificationSettings) add(SettingsSectionType.NOTIFICATIONS)
+                    if (!capabilities.supportsInstalledApps) add(SettingsSectionType.APPS)
                 }
 
-                SECTION_GROUPS
-                    .map { group -> group.filterNot { it in hiddenSections } }
+                val needle = query.trim()
+                val visibleGroups = SECTION_GROUPS
+                    .map { group ->
+                        group.filterNot { it in hiddenSections }
+                            .filter { section ->
+                                needle.isEmpty() ||
+                                    SECTION_SEARCH_LABELS[section]?.any { label ->
+                                        label.contains(needle, ignoreCase = true)
+                                    } == true
+                            }
+                    }
                     .filter { it.isNotEmpty() }
+
+                visibleGroups
                     .forEachIndexed { index, group ->
                         if (index > 0) Spacer(Modifier.height(GROUP_GAP))
                         SettingsGroup {
                             group.forEach { section ->
-                                add { SectionRow(section = section, onClick = { onOpenSection(section) }) }
+                                add {
+                                    SectionRow(
+                                        section = section,
+                                        highlightAlpha = if (section == highlightSection) {
+                                            highlightAnim.value
+                                        } else {
+                                            0f
+                                        },
+                                        onClick = {
+                                            if (searching) {
+                                                pendingHighlight = section
+                                                query = ""
+                                                focusManager.clearFocus()
+                                            }
+                                            if (section == SettingsSectionType.APPS) {
+                                                onOpenApps()
+                                            } else {
+                                                onOpenSection(section)
+                                            }
+                                        }
+                                    )
+                                }
                             }
                         }
                     }
+
+                if (searching && visibleGroups.isEmpty()) {
+                    Text(
+                        text = stringResource(Res.string.settings_search_no_results),
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 24.dp),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
 
                 Spacer(
                     Modifier.height(
@@ -282,6 +421,55 @@ fun SettingsScreen(
     }
 }
 
+// Settings search matches both languages no matter which one the UI uses.
+// Mirrors the EN (values) and BN (values-bn) section titles/subtitles.
+private val SECTION_SEARCH_LABELS: Map<SettingsSectionType, List<String>> = mapOf(
+    SettingsSectionType.ACCOUNT to listOf(
+        "Account & Cloud Drives", "Profile, indexing, connected drives, logout",
+        "অ্যাকাউন্ট ও ক্লাউড ড্রাইভ", "প্রোফাইল, ইনডেক্সিং, কানেক্টেড ড্রাইভ, লগআউট"
+    ),
+    SettingsSectionType.BACKUP to listOf(
+        "Backup & Sync Rules", "Cloud auto-sync, background schedules",
+        "ব্যাকআপ ও সিঙ্ক নিয়ম", "ক্লাউড অটো-সিঙ্ক, ব্যাকগ্রাউন্ড সময়সূচী"
+    ),
+    SettingsSectionType.STORAGE to listOf(
+        "Storage & Cache", "Storage analytics, clear cache",
+        "স্টোরেজ ও ক্যাশ", "স্টোরেজ বিশ্লেষণ, ক্যাশ পরিষ্কার"
+    ),
+    SettingsSectionType.APPS to listOf(
+        "Apps", "Installed apps, info and APK sharing",
+        "অ্যাপস", "ইনস্টল করা অ্যাপ, তথ্য এবং APK শেয়ারিং"
+    ),
+    SettingsSectionType.PERMISSIONS to listOf(
+        "Permissions", "Storage, notifications, battery",
+        "অনুমতি", "স্টোরেজ, নোটিফিকেশন, ব্যাটারি"
+    ),
+    SettingsSectionType.SECURITY to listOf(
+        "Security & Encryption", "App lock, encryption keys",
+        "নিরাপত্তা ও এনক্রিপশন", "অ্যাপ লক, এনক্রিপশন কী"
+    ),
+    SettingsSectionType.APPEARANCE to listOf(
+        "Interface & Appearance", "Themes, grid sizes, font scaling", "language",
+        "ইন্টারফেস ও চেহারা", "থিম, গ্রিড সাইজ, ফন্ট স্কেলিং", "ভাষা"
+    ),
+    SettingsSectionType.PLAYBACK to listOf(
+        "Media Playback & Player", "Streaming quality, player controls",
+        "মিডিয়া প্লেব্যাক ও প্লেয়ার", "স্ট্রিমিং কোয়ালিটি, প্লেয়ার কন্ট্রোল"
+    ),
+    SettingsSectionType.NOTIFICATIONS to listOf(
+        "Notifications & Alerts", "Backup status, push settings",
+        "নোটিফিকেশন ও সতর্কতা", "ব্যাকআপ স্ট্যাটাস, পুশ সেটিংস"
+    ),
+    SettingsSectionType.ADVANCED to listOf(
+        "Advanced", "Proxy, transfers, debugging",
+        "উন্নত", "প্রক্সি, ট্রান্সফার, ডিবাগিং"
+    ),
+    SettingsSectionType.ABOUT to listOf(
+        "Support & About", "Version, update checker, GitHub links",
+        "সাপোর্ট ও সম্পর্কে", "সংস্করণ, আপডেট চেকার, GitHub লিংক"
+    )
+)
+
 private val SECTION_GROUPS = listOf(
     listOf(SettingsSectionType.ACCOUNT, SettingsSectionType.BACKUP, SettingsSectionType.STORAGE),
     listOf(
@@ -291,6 +479,7 @@ private val SECTION_GROUPS = listOf(
     ),
     listOf(
         SettingsSectionType.SECURITY,
+        SettingsSectionType.APPS,
         SettingsSectionType.PERMISSIONS,
         SettingsSectionType.ADVANCED
     ),

@@ -51,6 +51,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import com.sabbirtop111.sabbircloud.data.mapper.toDomain
 import com.sabbirtop111.sabbircloud.domain.model.DriveFile
+import com.sabbirtop111.sabbircloud.domain.model.DriveFolder
 import com.sabbirtop111.sabbircloud.domain.model.TransferState
 import com.sabbirtop111.sabbircloud.domain.model.TransferType
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -213,7 +214,30 @@ class HomeViewModel(
                 if (spec == null) {
                     flowOf(emptyList())
                 } else {
-                    fileRepository.observeFiles(spec).map { it.take(6) }
+                    fileRepository.observeFiles(spec).map { it.take(12) }
+                }
+            }
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    /** Folder matches for the Home search bar, shown above the file results. */
+    @OptIn(FlowPreview::class)
+    val homeSearchFolders: StateFlow<List<DriveFolder>> =
+        combine(
+            homeSearchQuery.debounce(250.milliseconds).distinctUntilChanged(),
+            homeSearchCategory
+        ) { text, category ->
+            if (category == null) text.trim().takeIf { it.isNotBlank() } else null
+        }
+            .distinctUntilChanged()
+            .flatMapLatest { term ->
+                if (term == null) {
+                    flowOf(emptyList())
+                } else {
+                    fileRepository.searchFolders(
+                        nameQuery = term,
+                        showHidden = false,
+                        showArchived = true
+                    ).map { it.take(4) }
                 }
             }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())

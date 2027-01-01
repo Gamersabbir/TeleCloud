@@ -4,6 +4,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.SwapVert
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.sabbirtop111.sabbircloud.presentation.collection.CollectionType
 import com.sabbirtop111.sabbircloud.presentation.common.Formatters
@@ -40,6 +41,7 @@ internal fun CollectionLinks(
             add(visible = visible) {
                 CollectionRow(
                     icon = collection.icon,
+                    tileColor = collection.tileColor,
                     title = stringResource(collection.titleRes),
                     subtitle = if (
                         collection == CollectionType.AVAILABLE_OFFLINE && offlineBytes > 0
@@ -59,6 +61,7 @@ internal fun CollectionLinks(
         add {
             CollectionRow(
                 icon = Icons.Filled.SwapVert,
+                tileColor = Color(0xFF2563EB),
                 title = stringResource(Res.string.home_transfer_history),
                 subtitle = if (activeTransferCount > 0) {
                     pluralStringResource(
@@ -76,6 +79,7 @@ internal fun CollectionLinks(
         add {
             CollectionRow(
                 icon = Icons.Filled.Delete,
+                tileColor = Color(0xFFEF4444),
                 title = stringResource(Res.string.trash),
                 subtitle = stringResource(Res.string.home_deleted_files_kept_removal),
                 onClick = onOpenTrash
