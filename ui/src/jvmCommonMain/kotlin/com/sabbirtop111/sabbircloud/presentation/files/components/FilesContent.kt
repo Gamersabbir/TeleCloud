@@ -489,7 +489,7 @@ private fun FilesRootHeader(
             ).mapNotNull { byCategory[it] }
             val restCount = restSlices.sumOf { it.fileCount }
 
-            val cards = buildList {
+            val cards = remember(storageByCategory, onOpenCategory, onOpenGallery) { buildList {
                 byCategory[FileCategory.DOCUMENT]?.let { slice ->
                     add(
                         BentoCardData(
@@ -540,6 +540,7 @@ private fun FilesRootHeader(
                         )
                     )
                 }
+                }
             }
 
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -578,13 +579,13 @@ private fun FilesRootHeader(
                 modifier = Modifier.fillMaxWidth(),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                folders.take(6).chunked(2).forEach { rowFolders ->
+                folders.take(6).chunked(2).forEachIndexed { rowIndex, rowFolders ->
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        rowFolders.forEach { folder ->
-                    val index = folders.indexOf(folder)
+                        rowFolders.withIndex().forEach { (columnIndex, folder) ->
+                    val index = rowIndex * 2 + columnIndex
                     val container = palette[index % palette.size]
                     val filesText = pluralStringResource(
                         Res.plurals.file_count,
