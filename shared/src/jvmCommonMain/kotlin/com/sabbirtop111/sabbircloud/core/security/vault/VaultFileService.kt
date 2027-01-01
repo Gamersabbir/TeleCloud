@@ -15,7 +15,9 @@ import java.io.FileOutputStream
 import java.security.SecureRandom
 import java.util.Base64
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withTimeoutOrNull
 
 /**
  * Real-vault file storage (step 4).
@@ -60,21 +62,35 @@ class VaultFileService(
     suspend fun ensureChatId(knownChatId: Long?): Long? {
         if (knownChatId != null && knownChatId != 0L) return knownChatId
 
-        runCatching { channelRepository.refreshKnown() }
-        val known = try {
-            channelRepository.observeChannels().first()
-        } catch (_: Exception) {
-            emptyList()
+        findKnownChatId()?.let { return it }
+
+        // Only touch the network when the cached channel list has no vault
+        // channel yet, and never let a slow refresh stall vault operations:
+        // refreshKnown walks every known channel, which used to freeze adds.
+        withTimeoutOrNull(CHANNEL_REFRESH_TIMEOUT_MS) {
+            runCatching { channelRepository.refreshKnown() }
         }
-        known.firstOrNull {
-            it.label == VaultRecoveryService.VAULT_CHANNEL_TITLE ||
-                it.title.contains(VaultRecoveryService.VAULT_CHANNEL_TITLE)
-        }?.let { return it.chatId }
+        findKnownChatId()?.let { return it }
 
         return when (val created = channelRepository.create(VaultRecoveryService.VAULT_CHANNEL_TITLE)) {
             is AppResult.Success -> created.value.chatId
             is AppResult.Failure -> null
         }
+    }
+
+    private suspend fun findKnownChatId(): Long? {
+        val known = try {
+            withTimeoutOrNull(CHANNEL_LOOKUP_TIMEOUT_MS) {
+                channelRepository.observeChannels().first()
+            }
+        } catch (_: Exception) {
+            null
+        } ?: return null
+
+        return known.firstOrNull {
+            it.label == VaultRecoveryService.VAULT_CHANNEL_TITLE ||
+                it.title.contains(VaultRecoveryService.VAULT_CHANNEL_TITLE)
+        }?.chatId
     }
 
     /**
@@ -376,9 +392,23 @@ class VaultFileService(
     }
 
     private suspend fun verifyDocument(chatId: Long, uploaded: RemoteDocument, expectedSize: Long): Boolean {
-        val remote = runCatching { telegramClient.getDocument(chatId, uploaded.messageId) }
-            .getOrNull() ?: return false
-        return remote.sizeBytes == expectedSize
+        repeat(VERIFY_ATTEMPTS) { attempt ->
+            val remote = runCatching { telegramClient.getDocument(chatId, uploaded.messageId) }
+                .getOrNull()
+            if (remote != null) {
+                val sameFile = uploaded.uniqueFileId.isEmpty() ||
+                    remote.uniqueFileId == uploaded.uniqueFileId
+                // TDLib reports size 0 until the file has been downloaded, so a
+                // matching message identity is the upload proof when no size
+                // is known yet; a known non-matching size still fails.
+                val sizeOk = remote.sizeBytes == expectedSize ||
+                    remote.sizeBytes == 0L ||
+                    uploaded.sizeBytes == expectedSize
+                if (sameFile && sizeOk) return true
+            }
+            if (attempt < VERIFY_ATTEMPTS - 1) delay(VERIFY_RETRY_MS)
+        }
+        return false
     }
 
     private suspend fun downloadToFile(remoteFileId: String, destination: File): Boolean {
@@ -480,6 +510,10 @@ class VaultFileService(
         private const val INDEX_CACHE_PATH = "vault/index-cache.enc"
         private const val PAGE_SIZE = 100
         private const val MAX_PAGES = 100
+        private const val VERIFY_ATTEMPTS = 3
+        private const val VERIFY_RETRY_MS = 600L
+        private const val CHANNEL_LOOKUP_TIMEOUT_MS = 3_000L
+        private const val CHANNEL_REFRESH_TIMEOUT_MS = 5_000L
 
         fun isVaultFileDocument(document: RemoteDocument): Boolean =
             document.caption.contains(FILE_MARKER)
