@@ -11,7 +11,8 @@ import java.security.SecureRandom
  *
  * Plaintext layout (encrypted as one blob by the device credential cipher):
  * MAGIC(4) VERSION(1) SLOT_COUNT(1), then [SLOT_COUNT] fixed-size slots, then the fixed-size
- * backoff counters. The real PIN slot is: SALT(20) SEALED_MASTER_KEY(60), where the sealed key
+ * backoff counters, then a FLAGS(1) + VAULT_CHAT_ID(8) trailer (version 2; version 1 blobs
+ * without the trailer still parse). The real PIN slot is: SALT(20) SEALED_MASTER_KEY(60), where the sealed key
  * is AES-256-GCM under the fixed-cost PBKDF2 PIN key. The iteration count is deliberately not
  * stored in the slot, so a populated slot carries no field that an empty random slot lacks.
  * Only the real PIN slot is active in this step; the remaining slots are random filler of
@@ -72,6 +73,10 @@ class VaultKeyring(
             buffer.putLong(state.lockStartMonoMs)
             buffer.putLong(state.lockDeadlineMonoMs)
             buffer.putLong(state.remainingAtLastRefreshMs)
+            val flags = (if (state.recoveryReady) FLAG_RECOVERY_READY else 0) or
+                (if (state.biometricReady) FLAG_BIOMETRIC_READY else 0)
+            buffer.put(flags.toByte())
+            buffer.putLong(state.vaultChatId)
             return credentialCipher.encrypt(plaintext)
         } finally {
             plaintext.fill(0)
@@ -142,12 +147,18 @@ class VaultKeyring(
     }
 
     private fun parseState(plaintext: ByteArray): VaultState {
-        require(plaintext.size == STATE_SIZE) { "Invalid vault state size" }
+        require(plaintext.size == STATE_SIZE || plaintext.size == LEGACY_STATE_SIZE) {
+            "Invalid vault state size"
+        }
 
         val buffer = ByteBuffer.wrap(plaintext)
         val magic = ByteArray(MAGIC.size).also(buffer::get)
         require(magic.contentEquals(MAGIC)) { "Not vault state" }
-        require(buffer.get() == VERSION) { "Unsupported vault state version" }
+        val version = buffer.get()
+        require(
+            (plaintext.size == STATE_SIZE && version == VERSION) ||
+                (plaintext.size == LEGACY_STATE_SIZE && version == LEGACY_VERSION)
+        ) { "Unsupported vault state version" }
         require(buffer.get().toInt() == SLOT_COUNT) { "Invalid vault slot count" }
 
         val slots = MutableList(SLOT_COUNT) {
@@ -157,7 +168,7 @@ class VaultKeyring(
         val failCount = buffer.int
         require(failCount >= 0) { "Invalid vault fail count" }
 
-        return VaultState(
+        val state = VaultState(
             slots = slots,
             failCount = failCount,
             highWaterWallMs = buffer.long,
@@ -167,19 +178,30 @@ class VaultKeyring(
             lockDeadlineMonoMs = buffer.long,
             remainingAtLastRefreshMs = buffer.long
         )
+        if (plaintext.size == STATE_SIZE) {
+            val flags = buffer.get().toInt()
+            state.recoveryReady = flags and FLAG_RECOVERY_READY != 0
+            state.biometricReady = flags and FLAG_BIOMETRIC_READY != 0
+            state.vaultChatId = buffer.long
+        }
+        return state
     }
 
     companion object {
         const val MASTER_KEY_SIZE = 32
         const val SLOT_COUNT = 4
         const val SLOT_SIZE = 80
-        const val STATE_SIZE = 378
+        const val STATE_SIZE = 387
+        const val LEGACY_STATE_SIZE = 378
 
         private const val REAL_PIN_SLOT = 0
         private const val SALT_SIZE = 20
         private const val SEALED_SIZE = 60
         private const val MAX_ITERATIONS = 10_000_000
-        private const val VERSION: Byte = 1
+        private const val VERSION: Byte = 2
+        private const val LEGACY_VERSION: Byte = 1
+        private const val FLAG_RECOVERY_READY = 1
+        private const val FLAG_BIOMETRIC_READY = 2
         private val MAGIC = byteArrayOf(0x54, 0x43, 0x56, 0x31) // "TCV1"
     }
 }

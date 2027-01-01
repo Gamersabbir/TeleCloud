@@ -101,7 +101,10 @@ class VaultState(
     var lockDeadlineWallMs: Long = 0L,
     var lockStartMonoMs: Long = 0L,
     var lockDeadlineMonoMs: Long = 0L,
-    var remainingAtLastRefreshMs: Long = 0L
+    var remainingAtLastRefreshMs: Long = 0L,
+    var recoveryReady: Boolean = false,
+    var biometricReady: Boolean = false,
+    var vaultChatId: Long = 0L
 ) {
 
     fun resetBackoff() {

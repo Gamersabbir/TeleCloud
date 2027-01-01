@@ -176,6 +176,70 @@ class VaultPinGateTest {
     }
 
     @Test
+    fun `recovery and biometric flags persist in state`() {
+        val store = MemoryVaultStateStore()
+        val clock = FakeClock(wallMs = 1_700_000_000_000L, monoMs = 100_000L)
+        val gate = newGate(store, clock)
+        gate.setup("123456".toCharArray())
+
+        assertTrue(!gate.recoveryReady())
+        assertTrue(!gate.biometricReady())
+        assertEquals(null, gate.vaultChatId())
+
+        assertTrue(gate.markRecoveryReady(12_345L))
+        assertTrue(gate.recoveryReady())
+        assertEquals(12_345L, gate.vaultChatId())
+
+        val sealed = ByteArray(60) { 7 }
+        assertTrue(gate.storeBiometricSealed(sealed))
+        assertTrue(gate.biometricReady())
+        assertArrayEquals(sealed, gate.biometricSealed())
+
+        val restartedGate = newGate(store, clock)
+        assertTrue(restartedGate.recoveryReady())
+        assertTrue(restartedGate.biometricReady())
+        assertEquals(12_345L, restartedGate.vaultChatId())
+    }
+
+    @Test
+    fun `restoreWithMasterKey imports the key under a new PIN`() {
+        val clock = FakeClock(wallMs = 1_700_000_000_000L, monoMs = 100_000L)
+        val sourceGate = newGate(MemoryVaultStateStore(), clock)
+        sourceGate.setup("123456".toCharArray())
+        val masterKey = sourceGate.masterKeyCopyForBackup()!!
+        assertEquals(VaultKeyring.MASTER_KEY_SIZE, masterKey.size)
+
+        val restoredGate = newGate(MemoryVaultStateStore(), clock)
+        val result = restoredGate.restoreWithMasterKey(masterKey, "654321".toCharArray(), 999L)
+        masterKey.fill(0)
+
+        assertTrue(result is VaultSetupResult.Success)
+        assertTrue(restoredGate.recoveryReady())
+        assertEquals(999L, restoredGate.vaultChatId())
+        assertTrue(restoredGate.unlock("654321".toCharArray()) is VaultUnlockResult.Success)
+    }
+
+    @Test
+    fun `unlockWithMasterKey honors an active lockout`() {
+        val store = MemoryVaultStateStore()
+        val clock = FakeClock(wallMs = 1_700_000_000_000L, monoMs = 100_000L)
+        val gate = newGate(store, clock)
+        gate.setup("123456".toCharArray())
+        val masterKey = gate.masterKeyCopyForBackup()!!
+
+        gate.unlock("000000".toCharArray())
+
+        val locked = gate.unlockWithMasterKey(masterKey)
+        assertTrue(locked is VaultUnlockResult.Locked)
+        assertEquals(5_000L, (locked as VaultUnlockResult.Locked).retryAfterMs)
+
+        clock.monoMs += 5_000L
+        val unlocked = gate.unlockWithMasterKey(masterKey)
+        masterKey.fill(0)
+        assertTrue(unlocked is VaultUnlockResult.Success)
+    }
+
+    @Test
     fun `file state store round trips only the encrypted blob`() {
         val root = Files.createTempDirectory("vault-state-test").toFile()
         try {

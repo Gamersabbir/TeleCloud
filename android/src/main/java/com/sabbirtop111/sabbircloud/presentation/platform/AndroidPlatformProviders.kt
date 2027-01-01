@@ -267,6 +267,10 @@ fun ProvidePlatformActions(content: @Composable () -> Unit) {
         }
     }
 
+    val vaultBiometric = remember(activity) {
+        AndroidVaultBiometric(activity as? FragmentActivity)
+    }
+
     val deviceOwnerGate = remember(activity) {
         DeviceOwnerGate { title, subtitle, onDenied, onConfirmed ->
             requireDeviceOwner(
@@ -307,6 +311,7 @@ fun ProvidePlatformActions(content: @Composable () -> Unit) {
         LocalImagePicker provides imagePicker,
         LocalMultiFilePicker provides multiFilePicker,
         LocalDocumentScanner provides documentScanner,
+        LocalVaultBiometric provides vaultBiometric,
         LocalFileSharer provides fileSharer,
         LocalAppCloser provides appCloser,
         LocalImageClipboard provides imageClipboard,

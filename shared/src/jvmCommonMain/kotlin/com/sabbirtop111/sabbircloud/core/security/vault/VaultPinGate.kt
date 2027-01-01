@@ -80,6 +80,141 @@ class VaultPinGate(
         return remainingMs
     }
 
+    fun recoveryReady(): Boolean = loadState()?.recoveryReady ?: false
+
+    fun biometricReady(): Boolean = loadState()?.biometricReady ?: false
+
+    fun vaultChatId(): Long? = loadState()?.vaultChatId?.takeIf { it != 0L }
+
+    @Synchronized
+    fun markRecoveryReady(chatId: Long): Boolean {
+        if (activeSession() == null) return false
+        val state = loadState() ?: return false
+        state.recoveryReady = true
+        state.vaultChatId = chatId
+        return saveState(state)
+    }
+
+    /** A copy of the session master key for sealing into a recovery backup. Caller wipes it. */
+    fun masterKeyCopyForBackup(): ByteArray? =
+        activeSession()?.withKey { it.copyOf() }
+
+    @Synchronized
+    fun storeBiometricSealed(sealed: ByteArray): Boolean {
+        if (activeSession() == null || sealed.size != BIOMETRIC_SEALED_SIZE) return false
+        val state = loadState() ?: return false
+
+        val slot = ByteArray(VaultKeyring.SLOT_SIZE).also { random ->
+            secureRandom.nextBytes(random)
+            sealed.copyInto(random, BIOMETRIC_SEALED_OFFSET)
+        }
+        state.slots[BIOMETRIC_SLOT] = slot
+        state.biometricReady = true
+        return saveState(state)
+    }
+
+    fun biometricSealed(): ByteArray? {
+        val state = loadState() ?: return null
+        if (!state.biometricReady) return null
+        val slot = state.slots.getOrNull(BIOMETRIC_SLOT) ?: return null
+        if (slot.size != VaultKeyring.SLOT_SIZE) return null
+        return slot.copyOfRange(BIOMETRIC_SEALED_OFFSET, BIOMETRIC_SEALED_OFFSET + BIOMETRIC_SEALED_SIZE)
+    }
+
+    @Synchronized
+    fun clearBiometric(): Boolean {
+        if (activeSession() == null) return false
+        val state = loadState() ?: return false
+        state.slots[BIOMETRIC_SLOT] = ByteArray(VaultKeyring.SLOT_SIZE).also(secureRandom::nextBytes)
+        state.biometricReady = false
+        return saveState(state)
+    }
+
+    /**
+     * Creates the local vault state around a master key recovered from a phrase-sealed backup.
+     * The caller keeps ownership of [masterKey] and wipes its copy after this returns.
+     */
+    @Synchronized
+    fun restoreWithMasterKey(
+        masterKey: ByteArray,
+        newPin: CharArray,
+        chatId: Long
+    ): VaultSetupResult {
+        if (!VaultPinPolicy.isValid(newPin)) return VaultSetupResult.InvalidPin
+        if (masterKey.size != VaultKeyring.MASTER_KEY_SIZE) return VaultSetupResult.Unavailable
+
+        val existing = try {
+            stateStore.load()
+        } catch (_: Exception) {
+            return VaultSetupResult.Unavailable
+        }
+        if (existing != null) return VaultSetupResult.AlreadySetUp
+
+        try {
+            val state = keyring.createState(newPin, masterKey, clock.wallTimeMs())
+            state.recoveryReady = true
+            state.vaultChatId = chatId
+            stateStore.save(keyring.writeState(state))
+        } catch (_: Exception) {
+            return VaultSetupResult.Unavailable
+        }
+
+        session?.lock()
+        val newSession = VaultSession(masterKey.copyOf())
+        session = newSession
+        return VaultSetupResult.Success(newSession)
+    }
+
+    /**
+     * Unlocks with an already-unwrapped master key (biometric slot). Still honors an active
+     * PIN lockout, so biometrics cannot bypass the wait. Caller wipes its copy afterwards.
+     */
+    @Synchronized
+    fun unlockWithMasterKey(masterKey: ByteArray): VaultUnlockResult {
+        if (masterKey.size != VaultKeyring.MASTER_KEY_SIZE) {
+            return VaultUnlockResult.CorruptState
+        }
+
+        session?.lock()
+        session = null
+
+        val blob = try {
+            stateStore.load()
+        } catch (_: Exception) {
+            return VaultUnlockResult.Unavailable
+        } ?: return VaultUnlockResult.NotSetUp
+
+        val state = keyring.readState(blob) ?: return VaultUnlockResult.CorruptState
+        val (remainingMs, changed) = VaultBackoff.refresh(state, clock)
+        if (remainingMs > 0L) {
+            if (changed) saveState(state)
+            return VaultUnlockResult.Locked(remainingMs)
+        }
+
+        state.resetBackoff()
+        if (!saveState(state)) return VaultUnlockResult.Unavailable
+
+        val newSession = VaultSession(masterKey.copyOf())
+        session = newSession
+        return VaultUnlockResult.Success(newSession)
+    }
+
+    private fun loadState(): VaultState? {
+        val blob = try {
+            stateStore.load()
+        } catch (_: Exception) {
+            return null
+        } ?: return null
+        return keyring.readState(blob)
+    }
+
+    private fun saveState(state: VaultState): Boolean = try {
+        stateStore.save(keyring.writeState(state))
+        true
+    } catch (_: Exception) {
+        false
+    }
+
     @Synchronized
     fun setup(pin: CharArray): VaultSetupResult {
         if (!VaultPinPolicy.isValid(pin)) return VaultSetupResult.InvalidPin
@@ -165,4 +300,10 @@ class VaultPinGate(
         session?.lock()
         session = null
     }
+    private companion object {
+        const val BIOMETRIC_SLOT = 2
+        const val BIOMETRIC_SEALED_OFFSET = 20
+        const val BIOMETRIC_SEALED_SIZE = 60
+    }
+
 }
