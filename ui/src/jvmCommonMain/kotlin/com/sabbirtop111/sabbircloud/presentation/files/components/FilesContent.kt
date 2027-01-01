@@ -127,7 +127,11 @@ internal fun FilesContent(
     viewModel: FilesViewModel
 ) {
     val columns = if (state.viewMode == ViewMode.GRID) state.gridSize else 1
-    val keyboard = rememberKeyboardCollection(gridState, columns)
+    val isRoot = state.folderId == null
+    // The root header is the grid's first full-span item, so grid indices sit
+    // one past the logical folder/file indices; selection helpers subtract it.
+    val headerOffset = if (isRoot) 1 else 0
+    val keyboard = rememberKeyboardCollection(gridState, columns, indexOffset = headerOffset)
     val itemCount = state.folders.size + files.itemCount
 
     val toggleAt: (Int) -> Unit = { index ->
@@ -207,7 +211,7 @@ internal fun FilesContent(
         },
         open = openAt,
         isSelectable = { it < state.folders.size + files.itemCount },
-        indexAt = { locator.indexAt(gridState, it) },
+        indexAt = { offset -> locator.indexAt(gridState, offset)?.let { (it - headerOffset).takeIf { index -> index >= 0 } } },
         onContextMenu = onContextMenu
     )
 
@@ -239,6 +243,7 @@ internal fun FilesContent(
 
     val dragSelect = rememberDragSelect(
         gridState = gridState,
+        indexOffset = headerOffset,
         onStart = viewModel::startRangeSelection,
         onRange = { range ->
             loadedIdsIn(range)?.let { (fileIds, folderIds) -> viewModel.extendRangeSelection(fileIds, folderIds) }
@@ -247,28 +252,9 @@ internal fun FilesContent(
         onEnd = viewModel::endRangeSelection
     )
 
-    val isRoot = state.folderId == null
-    val gridPadding = if (isRoot) {
-        PaddingValues(bottom = padding.calculateBottomPadding())
-    } else {
-        padding
-    }
+    val gridPadding = padding
 
     Box(modifier = Modifier.fillMaxSize()) {
-        Column(modifier = Modifier.fillMaxSize()) {
-            if (isRoot) {
-                FilesRootHeader(
-                    storageByCategory = storageByCategory,
-                    folders = state.folders,
-                    onOpenFolder = onOpenFolder,
-                    onOpenCategory = onOpenCategory,
-                    onOpenLocalStorage = onOpenLocalStorage,
-                    onOpenVault = onOpenVault,
-                    onOpenGallery = onOpenGallery,
-                    modifier = Modifier.padding(top = padding.calculateTopPadding())
-                )
-            }
-
         LazyVerticalGrid(
             state = gridState,
             columns = GridCells.Fixed(columns),
@@ -297,6 +283,24 @@ internal fun FilesContent(
             horizontalArrangement = Arrangement.spacedBy(10.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
+            if (isRoot) {
+                item(
+                    key = "root-header",
+                    span = { GridItemSpan(maxLineSpan) }
+                ) {
+                    FilesRootHeader(
+                        storageByCategory = storageByCategory,
+                        folders = state.folders,
+                        onOpenFolder = onOpenFolder,
+                        onOpenCategory = onOpenCategory,
+                        onOpenLocalStorage = onOpenLocalStorage,
+                        onOpenVault = onOpenVault,
+                        onOpenGallery = onOpenGallery,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+            }
+
             items(
                 count = state.folders.size,
                 key = { "folder-${state.folders[it].id}" },
@@ -409,14 +413,13 @@ internal fun FilesContent(
                 }
             }
         }
-        }
 
         FastScroller(
             state = gridState,
             modifier = Modifier
                 .align(Alignment.TopEnd)
                 .padding(
-                    top = padding.calculateTopPadding() + if (isRoot) 168.dp else 12.dp,
+                    top = padding.calculateTopPadding() + 12.dp,
                     bottom = padding.calculateBottomPadding() + 16.dp
                 )
         )
@@ -435,9 +438,7 @@ private fun FilesRootHeader(
     modifier: Modifier = Modifier
 ) {
     Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(horizontal = 12.dp)
+        modifier = modifier.fillMaxWidth()
     ) {
         // Source segmented control (mockup): Telegram Drive is this screen;
         // the other two open their real screens.

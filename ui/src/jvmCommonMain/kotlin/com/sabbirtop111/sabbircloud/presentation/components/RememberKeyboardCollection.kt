@@ -19,7 +19,8 @@ import kotlinx.coroutines.flow.drop
 fun rememberKeyboardCollection(
     state: LazyGridState,
     columns: Int,
-    isItem: (Int) -> Boolean = { true }
+    isItem: (Int) -> Boolean = { true },
+    indexOffset: Int = 0
 ): KeyboardCollectionState {
     val scope = rememberCoroutineScope()
     val currentIsItem by rememberUpdatedState(isItem)
@@ -30,13 +31,18 @@ fun rememberKeyboardCollection(
             currentState = currentState,
             scope = scope,
             cells = {
-                state.layoutInfo.visibleItemsInfo.map {
-                    CollectionCell(it.index, it.row, it.column, it.offset.y, it.size.height)
+                state.layoutInfo.visibleItemsInfo.mapNotNull { item ->
+                    val index = item.index - indexOffset
+                    if (index < 0) {
+                        null
+                    } else {
+                        CollectionCell(index, item.row, item.column, item.offset.y, item.size.height)
+                    }
                 }
             },
             viewportHeight = { state.layoutInfo.viewportSize.height },
-            totalCount = { state.layoutInfo.totalItemsCount },
-            reveal = { state.scrollToItem(it) },
+            totalCount = { (state.layoutInfo.totalItemsCount - indexOffset).coerceAtLeast(0) },
+            reveal = { state.scrollToItem(it + indexOffset) },
             scrollBy = { state.scrollBy(it) }
         )
     }.also {
