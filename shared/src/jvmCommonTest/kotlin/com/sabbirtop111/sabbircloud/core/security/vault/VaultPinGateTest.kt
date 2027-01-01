@@ -240,6 +240,20 @@ class VaultPinGateTest {
     }
 
     @Test
+    fun `wipeLocalState removes the local vault`() {
+        val store = MemoryVaultStateStore()
+        val clock = FakeClock(wallMs = 1_700_000_000_000L, monoMs = 100_000L)
+        val gate = newGate(store, clock)
+        gate.setup("123456".toCharArray())
+        assertEquals(VaultGateStatus.READY, gate.status())
+
+        gate.wipeLocalState()
+
+        assertEquals(VaultGateStatus.NOT_SET_UP, gate.status())
+        assertTrue(!gate.isUnlocked())
+    }
+
+    @Test
     fun `file state store round trips only the encrypted blob`() {
         val root = Files.createTempDirectory("vault-state-test").toFile()
         try {
@@ -290,6 +304,10 @@ class VaultPinGateTest {
 
         override fun save(blob: ByteArray) {
             this.blob = blob.copyOf()
+        }
+
+        override fun clear() {
+            blob = null
         }
     }
 

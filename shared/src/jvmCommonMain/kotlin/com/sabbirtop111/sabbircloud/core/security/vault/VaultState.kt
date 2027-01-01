@@ -25,6 +25,9 @@ interface VaultStateStore {
     fun load(): ByteArray?
 
     fun save(blob: ByteArray)
+
+    /** Deletes the local vault state (used before a phrase restore overwrites it). */
+    fun clear() {}
 }
 
 /**

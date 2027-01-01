@@ -25,6 +25,11 @@ class FileVaultStateStore(
         return if (file.exists()) file.readBytes() else null
     }
 
+    override fun clear() {
+        runCatching { File(directory, STATE_FILE_NAME).delete() }
+        runCatching { File(directory, TEMP_FILE_NAME).delete() }
+    }
+
     override fun save(blob: ByteArray) {
         val dir = directory
         dir.mkdirs()

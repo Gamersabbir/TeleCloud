@@ -278,7 +278,30 @@ class VaultViewModel(
 
     fun cancelRestore() {
         _uiState.update {
-            it.copy(mode = VaultMode.SETUP_ENTER, restoreInput = "", error = null)
+            it.copy(
+                mode = VaultMode.SETUP_ENTER,
+                restoreInput = "",
+                error = null,
+                restoringSetup = false
+            )
+        }
+    }
+
+    /** Forgot-PIN path: wipe the local state, then restore from the recovery phrase. */
+    fun startForgotPinRestore() {
+        val state = _uiState.value
+        if (state.mode != VaultMode.UNLOCK || !state.recoveryReady) return
+        gate.wipeLocalState()
+        clearRestoredKey()
+        _uiState.update {
+            it.copy(
+                mode = VaultMode.RESTORE_PHRASE,
+                pin = "",
+                error = null,
+                setupExists = false,
+                restoreInput = "",
+                restoringSetup = false
+            )
         }
     }
 

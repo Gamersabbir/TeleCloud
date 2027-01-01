@@ -65,6 +65,7 @@ import com.sabbirtop111.sabbircloud.resources.vault_confirm_title
 import com.sabbirtop111.sabbircloud.resources.vault_continue
 import com.sabbirtop111.sabbircloud.resources.vault_empty_subtitle
 import com.sabbirtop111.sabbircloud.resources.vault_empty_title
+import com.sabbirtop111.sabbircloud.resources.vault_forgot_pin
 import com.sabbirtop111.sabbircloud.resources.vault_error_corrupt
 import com.sabbirtop111.sabbircloud.resources.vault_error_unavailable
 import com.sabbirtop111.sabbircloud.resources.vault_lock_action
@@ -215,6 +216,11 @@ fun VaultScreen(
                         !state.restoringSetup
                     ) {
                         viewModel::startRestore
+                    } else {
+                        null
+                    },
+                    onForgotPin = if (state.mode == VaultMode.UNLOCK && state.recoveryReady) {
+                        viewModel::startForgotPinRestore
                     } else {
                         null
                     }
@@ -431,7 +437,8 @@ private fun VaultPinContent(
     onSubmit: () -> Unit,
     onRestartSetup: () -> Unit,
     onBiometricUnlock: (() -> Unit)? = null,
-    onRestore: (() -> Unit)? = null
+    onRestore: (() -> Unit)? = null,
+    onForgotPin: (() -> Unit)? = null
 ) {
     val title = when (state.mode) {
         VaultMode.SETUP_ENTER -> stringResource(Res.string.vault_setup_title)
@@ -555,6 +562,12 @@ private fun VaultPinContent(
         if (onRestore != null) {
             TextButton(onClick = onRestore, enabled = !state.busy) {
                 Text(stringResource(Res.string.vault_restore_action))
+            }
+        }
+
+        if (onForgotPin != null) {
+            TextButton(onClick = onForgotPin, enabled = !state.busy) {
+                Text(stringResource(Res.string.vault_forgot_pin))
             }
         }
     }

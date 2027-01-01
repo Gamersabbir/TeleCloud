@@ -1240,6 +1240,7 @@
     <string name="vault_biometric_use">ফিঙ্গারপ্রিন্ট ব্যবহার করুন</string>
     <string name="vault_biometric_prompt_title">ভল্ট আনলক করুন</string>
     <string name="vault_biometric_prompt_subtitle">সিকিউর ভল্ট খুলতে ফিঙ্গারপ্রিন্ট ব্যবহার করুন</string>
+    <string name="vault_forgot_pin">PIN ভুলে গেছেন?</string>
     <string name="files_browse_type">ধরন অনুযায়ী দেখুন</string>
     <string name="files_uploading_status">%1$dটি আপলোড হচ্ছে · %2$d%%</string>
     <string name="gallery_smart_stories">স্মার্ট স্টোরিজ</string>

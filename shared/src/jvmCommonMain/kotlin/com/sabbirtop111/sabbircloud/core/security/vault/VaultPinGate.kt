@@ -199,6 +199,18 @@ class VaultPinGate(
         return VaultUnlockResult.Success(newSession)
     }
 
+    /** Drops the local state so a phrase restore can import the recovered key afresh. */
+    @Synchronized
+    fun wipeLocalState() {
+        session?.lock()
+        session = null
+        try {
+            stateStore.clear()
+        } catch (_: Exception) {
+            // Nothing else safe to do; a failed delete will surface as a corrupt/ready state.
+        }
+    }
+
     private fun loadState(): VaultState? {
         val blob = try {
             stateStore.load()
