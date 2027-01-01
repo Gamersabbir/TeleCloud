@@ -7,6 +7,7 @@ import com.google.android.gms.common.GoogleApiAvailability
 import com.google.android.gms.common.ConnectionResult
 import android.net.Uri
 import android.app.Activity
+import android.content.Context
 import android.content.Intent
 import android.os.Environment
 import androidx.activity.compose.LocalActivity
@@ -194,9 +195,14 @@ fun ProvidePlatformActions(content: @Composable () -> Unit) {
                     onUnavailable()
                     return
                 }
+                val hostActivity = activity
+                if (hostActivity == null) {
+                    onUnavailable()
+                    return
+                }
                 scanCallback.arm(onScanned)
                 try {
-                    scanClient.getStartScanIntent(activity)
+                    scanClient.getStartScanIntent(hostActivity)
                         .addOnSuccessListener { intentSender ->
                             scanLauncher.launch(IntentSenderRequest.Builder(intentSender).build())
                         }
