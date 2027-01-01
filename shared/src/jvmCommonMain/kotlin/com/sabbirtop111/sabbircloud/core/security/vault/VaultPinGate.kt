@@ -1,0 +1,106 @@
+package com.sabbirtop111.sabbircloud.core.security.vault
+
+import java.security.SecureRandom
+
+/**
+ * PIN verification and session gate for the real vault in this step.
+ *
+ * Backoff state is persisted inside the encrypted fixed-size vault state before it is relied on,
+ * so closing the app cannot reset the attempt count or an active lockout. Locking wipes the
+ * session master key immediately; nothing here retains a key copy for later index writes.
+ */
+class VaultPinGate(
+    private val stateStore: VaultStateStore,
+    private val keyring: VaultKeyring,
+    private val clock: VaultClock = SystemVaultClock()
+) {
+
+    private val secureRandom = SecureRandom()
+
+    @Volatile
+    private var session: VaultSession? = null
+
+    fun activeSession(): VaultSession? = session?.takeUnless { it.isLocked }
+
+    fun isUnlocked(): Boolean = activeSession() != null
+
+    @Synchronized
+    fun setup(pin: CharArray): VaultSetupResult {
+        if (!VaultPinPolicy.isValid(pin)) return VaultSetupResult.InvalidPin
+
+        val existing = try {
+            stateStore.load()
+        } catch (_: Exception) {
+            return VaultSetupResult.Unavailable
+        }
+        if (existing != null) return VaultSetupResult.AlreadySetUp
+
+        val masterKey = ByteArray(VaultKeyring.MASTER_KEY_SIZE).also(secureRandom::nextBytes)
+        try {
+            val state = keyring.createState(pin, masterKey, clock.wallTimeMs())
+            stateStore.save(keyring.writeState(state))
+        } catch (_: Exception) {
+            masterKey.fill(0)
+            return VaultSetupResult.Unavailable
+        }
+
+        val newSession = VaultSession(masterKey)
+        session = newSession
+        return VaultSetupResult.Success(newSession)
+    }
+
+    @Synchronized
+    fun unlock(pin: CharArray): VaultUnlockResult {
+        if (!VaultPinPolicy.isValid(pin)) return VaultUnlockResult.InvalidPin
+
+        session?.lock()
+        session = null
+
+        val blob = try {
+            stateStore.load()
+        } catch (_: Exception) {
+            return VaultUnlockResult.Unavailable
+        } ?: return VaultUnlockResult.NotSetUp
+
+        val state = keyring.readState(blob) ?: return VaultUnlockResult.CorruptState
+
+        val (remainingMs, changed) = VaultBackoff.refresh(state, clock)
+        if (changed) {
+            try {
+                stateStore.save(keyring.writeState(state))
+            } catch (_: Exception) {
+                return VaultUnlockResult.Unavailable
+            }
+        }
+        if (remainingMs > 0L) return VaultUnlockResult.Locked(remainingMs)
+
+        val masterKey = keyring.tryUnlockRealMasterKey(pin, state)
+        if (masterKey == null) {
+            val delayMs = VaultBackoff.recordFailure(state, clock)
+            try {
+                stateStore.save(keyring.writeState(state))
+            } catch (_: Exception) {
+                return VaultUnlockResult.Unavailable
+            }
+            return VaultUnlockResult.WrongPin(delayMs)
+        }
+
+        state.resetBackoff()
+        try {
+            stateStore.save(keyring.writeState(state))
+        } catch (_: Exception) {
+            masterKey.fill(0)
+            return VaultUnlockResult.Unavailable
+        }
+
+        val newSession = VaultSession(masterKey)
+        session = newSession
+        return VaultUnlockResult.Success(newSession)
+    }
+
+    @Synchronized
+    fun lock() {
+        session?.lock()
+        session = null
+    }
+}
