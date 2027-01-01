@@ -65,24 +65,30 @@ class VaultPinGate(
         val state = keyring.readState(blob) ?: return VaultUnlockResult.CorruptState
 
         val (remainingMs, changed) = VaultBackoff.refresh(state, clock)
-        if (changed) {
-            try {
-                stateStore.save(keyring.writeState(state))
-            } catch (_: Exception) {
-                return VaultUnlockResult.Unavailable
+        if (remainingMs > 0L) {
+            if (changed) {
+                try {
+                    stateStore.save(keyring.writeState(state))
+                } catch (_: Exception) {
+                    return VaultUnlockResult.Unavailable
+                }
             }
+            return VaultUnlockResult.Locked(remainingMs)
         }
-        if (remainingMs > 0L) return VaultUnlockResult.Locked(remainingMs)
+
+        // Persist the attempt (and its lockout window) before verifying the PIN. If the app
+        // is killed during the check, the attempt still counts. A correct PIN resets the
+        // counters below; a wrong PIN simply leaves this persisted state in place.
+        val attemptDelayMs = VaultBackoff.recordAttempt(state, clock)
+        try {
+            stateStore.save(keyring.writeState(state))
+        } catch (_: Exception) {
+            return VaultUnlockResult.Unavailable
+        }
 
         val masterKey = keyring.tryUnlockRealMasterKey(pin, state)
         if (masterKey == null) {
-            val delayMs = VaultBackoff.recordFailure(state, clock)
-            try {
-                stateStore.save(keyring.writeState(state))
-            } catch (_: Exception) {
-                return VaultUnlockResult.Unavailable
-            }
-            return VaultUnlockResult.WrongPin(delayMs)
+            return VaultUnlockResult.WrongPin(attemptDelayMs)
         }
 
         state.resetBackoff()

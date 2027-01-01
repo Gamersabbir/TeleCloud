@@ -175,7 +175,12 @@ object VaultBackoff {
         return remainingMono to changed
     }
 
-    fun recordFailure(state: VaultState, clock: VaultClock): Long {
+    /**
+     * Counts one verification attempt and arms its lockout window. The gate persists this
+     * before running the PIN check, so killing the app mid-verification cannot erase the
+     * attempt; a correct PIN resets the counters afterwards.
+     */
+    fun recordAttempt(state: VaultState, clock: VaultClock): Long {
         val effectiveWall = maxOf(clock.wallTimeMs(), state.highWaterWallMs)
         val monoNow = clock.monotonicMs()
         val delay = delayForFailure(state.failCount + 1)

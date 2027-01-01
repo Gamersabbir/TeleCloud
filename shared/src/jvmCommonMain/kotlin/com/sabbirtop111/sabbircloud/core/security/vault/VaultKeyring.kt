@@ -11,9 +11,11 @@ import java.security.SecureRandom
  *
  * Plaintext layout (encrypted as one blob by the device credential cipher):
  * MAGIC(4) VERSION(1) SLOT_COUNT(1), then [SLOT_COUNT] fixed-size slots, then the fixed-size
- * backoff counters. The real PIN slot is: SALT(16) ITERATIONS(4) SEALED_MASTER_KEY(60), where
- * the sealed key is AES-256-GCM under the fixed-cost PBKDF2 PIN key. Only the real PIN slot is
- * active in this step; the remaining slots are random filler of exactly the same size.
+ * backoff counters. The real PIN slot is: SALT(20) SEALED_MASTER_KEY(60), where the sealed key
+ * is AES-256-GCM under the fixed-cost PBKDF2 PIN key. The iteration count is deliberately not
+ * stored in the slot, so a populated slot carries no field that an empty random slot lacks.
+ * Only the real PIN slot is active in this step; the remaining slots are random filler of
+ * exactly the same size.
  */
 class VaultKeyring(
     private val passphraseKdf: PassphraseKdf,
@@ -84,9 +86,8 @@ class VaultKeyring(
         if (slot.size != SLOT_SIZE) return null
 
         val salt = slot.copyOfRange(0, SALT_SIZE)
-        val slotIterations = ByteBuffer.wrap(slot).getInt(SALT_SIZE)
-        val sealed = slot.copyOfRange(SALT_SIZE + ITERATIONS_SIZE, SLOT_SIZE)
-        if (slotIterations !in 1..MAX_ITERATIONS || sealed.size != SEALED_SIZE) {
+        val sealed = slot.copyOfRange(SALT_SIZE, SLOT_SIZE)
+        if (sealed.size != SEALED_SIZE) {
             salt.fill(0)
             sealed.fill(0)
             return null
@@ -95,7 +96,7 @@ class VaultKeyring(
         val pinCopy = pin.copyOf()
         var kek: ByteArray? = null
         return try {
-            kek = passphraseKdf.deriveKey(pinCopy, salt, slotIterations)
+            kek = passphraseKdf.deriveKey(pinCopy, salt, iterations)
             val masterKey = streamCrypto.decryptBytes(kek, sealed)
             if (masterKey.size != MASTER_KEY_SIZE) {
                 masterKey.fill(0)
@@ -122,7 +123,7 @@ class VaultKeyring(
     }
 
     private fun buildRealPinSlot(pin: CharArray, masterKey: ByteArray): ByteArray {
-        val salt = passphraseKdf.newSalt()
+        val salt = ByteArray(SALT_SIZE).also(secureRandom::nextBytes)
         val pinCopy = pin.copyOf()
         var kek: ByteArray? = null
         return try {
@@ -132,7 +133,6 @@ class VaultKeyring(
             ByteArray(SLOT_SIZE).also { slot ->
                 ByteBuffer.wrap(slot)
                     .put(salt)
-                    .putInt(iterations)
                     .put(sealed)
             }
         } finally {
@@ -176,8 +176,7 @@ class VaultKeyring(
         const val STATE_SIZE = 378
 
         private const val REAL_PIN_SLOT = 0
-        private const val SALT_SIZE = 16
-        private const val ITERATIONS_SIZE = 4
+        private const val SALT_SIZE = 20
         private const val SEALED_SIZE = 60
         private const val MAX_ITERATIONS = 10_000_000
         private const val VERSION: Byte = 1
