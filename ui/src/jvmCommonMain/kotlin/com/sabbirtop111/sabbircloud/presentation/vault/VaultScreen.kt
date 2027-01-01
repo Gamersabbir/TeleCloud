@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -55,6 +56,8 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.window.Dialog
@@ -87,6 +90,15 @@ import com.sabbirtop111.sabbircloud.resources.vault_confirm_title
 import com.sabbirtop111.sabbircloud.resources.vault_continue
 import com.sabbirtop111.sabbircloud.resources.vault_empty_subtitle
 import com.sabbirtop111.sabbircloud.resources.vault_add_confirm
+import com.sabbirtop111.sabbircloud.resources.vault_decoy_confirm_hint
+import com.sabbirtop111.sabbircloud.resources.vault_decoy_pin_hint
+import com.sabbirtop111.sabbircloud.resources.vault_decoy_remove_action
+import com.sabbirtop111.sabbircloud.resources.vault_decoy_remove_message
+import com.sabbirtop111.sabbircloud.resources.vault_decoy_remove_title
+import com.sabbirtop111.sabbircloud.resources.vault_decoy_same_error
+import com.sabbirtop111.sabbircloud.resources.vault_decoy_setup_action
+import com.sabbirtop111.sabbircloud.resources.vault_decoy_setup_title
+import com.sabbirtop111.sabbircloud.resources.vault_decoy_setup_warning
 import com.sabbirtop111.sabbircloud.resources.vault_add_file
 import com.sabbirtop111.sabbircloud.resources.vault_add_title
 import com.sabbirtop111.sabbircloud.resources.vault_delete_action
@@ -246,7 +258,15 @@ fun VaultScreen(
                     onRequestDelete = viewModel::requestDelete,
                     onConfirmDelete = viewModel::confirmDelete,
                     onCancelDelete = viewModel::cancelDelete,
-                    onClosePreview = viewModel::closePreview
+                    onClosePreview = viewModel::closePreview,
+                    onOpenDecoySetup = viewModel::openDecoySetup,
+                    onRequestRemoveDecoy = viewModel::requestRemoveDecoy,
+                    onDecoyPinChange = viewModel::onDecoyPinInput,
+                    onDecoyPinConfirmChange = viewModel::onDecoyPinConfirmInput,
+                    onConfirmDecoySetup = viewModel::confirmDecoySetup,
+                    onCancelDecoySetup = viewModel::cancelDecoySetup,
+                    onConfirmRemoveDecoy = viewModel::confirmRemoveDecoy,
+                    onCancelRemoveDecoy = viewModel::cancelRemoveDecoy
                 )
                 state.mode == VaultMode.RESTORE_PHRASE -> VaultRestoreContent(
                     state = state,
@@ -314,7 +334,15 @@ private fun VaultUnlockedContent(
     onRequestDelete: (String) -> Unit,
     onConfirmDelete: () -> Unit,
     onCancelDelete: () -> Unit,
-    onClosePreview: () -> Unit
+    onClosePreview: () -> Unit,
+    onOpenDecoySetup: () -> Unit,
+    onRequestRemoveDecoy: () -> Unit,
+    onDecoyPinChange: (String) -> Unit,
+    onDecoyPinConfirmChange: (String) -> Unit,
+    onConfirmDecoySetup: () -> Unit,
+    onCancelDecoySetup: () -> Unit,
+    onConfirmRemoveDecoy: () -> Unit,
+    onCancelRemoveDecoy: () -> Unit
 ) {
     if (state.phraseWords.isNotEmpty()) {
         VaultPhrasePanel(
@@ -431,7 +459,7 @@ private fun VaultUnlockedContent(
             )
         }
 
-        if (!state.recoveryReady) {
+        if (!state.isDecoy && !state.recoveryReady) {
             OutlinedButton(
                 onClick = onStartRecovery,
                 enabled = !state.fileOpBusy,
@@ -439,7 +467,7 @@ private fun VaultUnlockedContent(
             ) {
                 Text(stringResource(Res.string.vault_recovery_create_action))
             }
-        } else {
+        } else if (!state.isDecoy) {
             Text(
                 text = stringResource(Res.string.vault_recovery_secured),
                 style = MaterialTheme.typography.bodySmall,
@@ -449,7 +477,7 @@ private fun VaultUnlockedContent(
             )
         }
 
-        if (biometricSupported && !state.biometricReady) {
+        if (biometricSupported && !state.biometricReady && !state.isDecoy) {
             OutlinedButton(
                 onClick = onEnrollBiometric,
                 enabled = !state.fileOpBusy,
@@ -462,6 +490,26 @@ private fun VaultUnlockedContent(
                 )
                 Spacer(Modifier.width(8.dp))
                 Text(stringResource(Res.string.vault_biometric_enable))
+            }
+        }
+
+        if (!state.isDecoy) {
+            if (!state.hasDecoy) {
+                OutlinedButton(
+                    onClick = onOpenDecoySetup,
+                    enabled = !state.fileOpBusy,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(stringResource(Res.string.vault_decoy_setup_action))
+                }
+            } else {
+                OutlinedButton(
+                    onClick = onRequestRemoveDecoy,
+                    enabled = !state.fileOpBusy,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(stringResource(Res.string.vault_decoy_remove_action))
+                }
             }
         }
 
@@ -485,7 +533,13 @@ private fun VaultUnlockedContent(
         onConfirmDelete = onConfirmDelete,
         onCancelDelete = onCancelDelete,
         onClosePreview = onClosePreview,
-        onExportEntry = onExportEntry
+        onExportEntry = onExportEntry,
+        onDecoyPinInput = onDecoyPinChange,
+        onDecoyPinConfirmInput = onDecoyPinConfirmChange,
+        onConfirmDecoySetup = onConfirmDecoySetup,
+        onCancelDecoySetup = onCancelDecoySetup,
+        onConfirmRemoveDecoy = onConfirmRemoveDecoy,
+        onCancelRemoveDecoy = onCancelRemoveDecoy
     )
 }
 
@@ -643,7 +697,13 @@ private fun VaultDialogs(
     onConfirmDelete: () -> Unit,
     onCancelDelete: () -> Unit,
     onClosePreview: () -> Unit,
-    onExportEntry: (VaultEntry) -> Unit
+    onExportEntry: (VaultEntry) -> Unit,
+    onDecoyPinInput: (String) -> Unit,
+    onDecoyPinConfirmInput: (String) -> Unit,
+    onConfirmDecoySetup: () -> Unit,
+    onCancelDecoySetup: () -> Unit,
+    onConfirmRemoveDecoy: () -> Unit,
+    onCancelRemoveDecoy: () -> Unit
 ) {
     if (state.pendingAddPath != null) {
         AlertDialog(
@@ -727,6 +787,82 @@ private fun VaultDialogs(
             },
             dismissButton = {
                 TextButton(onClick = onCancelDelete, enabled = !state.fileOpBusy) {
+                    Text(stringResource(Res.string.common_cancel))
+                }
+            }
+        )
+    }
+
+    if (state.showDecoySetup) {
+        val decoyErrorText = when (state.decoyError) {
+            VaultError.PIN_TOO_SHORT -> stringResource(Res.string.vault_pin_short)
+            VaultError.PIN_MISMATCH -> stringResource(Res.string.vault_pin_mismatch)
+            VaultError.DECOY_SAME_AS_REAL -> stringResource(Res.string.vault_decoy_same_error)
+            VaultError.UNAVAILABLE -> stringResource(Res.string.vault_error_unavailable)
+            else -> null
+        }
+        AlertDialog(
+            onDismissRequest = onCancelDecoySetup,
+            title = { Text(stringResource(Res.string.vault_decoy_setup_title)) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text(
+                        text = stringResource(Res.string.vault_decoy_setup_warning),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    OutlinedTextField(
+                        value = state.decoyPinInput,
+                        onValueChange = onDecoyPinInput,
+                        label = { Text(stringResource(Res.string.vault_decoy_pin_hint)) },
+                        visualTransformation = PasswordVisualTransformation(),
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    OutlinedTextField(
+                        value = state.decoyPinConfirm,
+                        onValueChange = onDecoyPinConfirmInput,
+                        label = { Text(stringResource(Res.string.vault_decoy_confirm_hint)) },
+                        visualTransformation = PasswordVisualTransformation(),
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    if (decoyErrorText != null) {
+                        Text(
+                            text = decoyErrorText,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.error
+                        )
+                    }
+                }
+            },
+            confirmButton = {
+                Button(onClick = onConfirmDecoySetup) {
+                    Text(stringResource(Res.string.vault_decoy_setup_action))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = onCancelDecoySetup) {
+                    Text(stringResource(Res.string.common_cancel))
+                }
+            }
+        )
+    }
+
+    if (state.showRemoveDecoy) {
+        AlertDialog(
+            onDismissRequest = onCancelRemoveDecoy,
+            title = { Text(stringResource(Res.string.vault_decoy_remove_title)) },
+            text = { Text(stringResource(Res.string.vault_decoy_remove_message)) },
+            confirmButton = {
+                Button(onClick = onConfirmRemoveDecoy) {
+                    Text(stringResource(Res.string.vault_decoy_remove_action))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = onCancelRemoveDecoy) {
                     Text(stringResource(Res.string.common_cancel))
                 }
             }
@@ -936,6 +1072,7 @@ private fun VaultPinContent(
         VaultError.RESTORE_INVALID -> stringResource(Res.string.vault_restore_invalid)
         VaultError.RESTORE_NOT_FOUND -> stringResource(Res.string.vault_restore_not_found)
         VaultError.FILE_OP_FAILED -> stringResource(Res.string.vault_file_error)
+        VaultError.DECOY_SAME_AS_REAL -> stringResource(Res.string.vault_decoy_same_error)
         null -> null
     }
 

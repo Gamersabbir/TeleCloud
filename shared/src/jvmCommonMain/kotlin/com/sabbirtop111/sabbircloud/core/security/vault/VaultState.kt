@@ -34,7 +34,11 @@ interface VaultStateStore {
  * An unlocked vault master key. The key exists only in this object; [lock] wipes it in place.
  * Callers must not retain the array passed to [withKey] after the block returns.
  */
-class VaultSession internal constructor(private val masterKey: ByteArray) {
+class VaultSession internal constructor(
+    private val masterKey: ByteArray,
+    /** True when unlocked with the decoy PIN: local-only files, no recovery or biometric. */
+    val decoy: Boolean = false
+) {
 
     @Volatile
     var isLocked: Boolean = false
@@ -107,6 +111,7 @@ class VaultState(
     var remainingAtLastRefreshMs: Long = 0L,
     var recoveryReady: Boolean = false,
     var biometricReady: Boolean = false,
+    var decoyReady: Boolean = false,
     var vaultChatId: Long = 0L
 ) {
 

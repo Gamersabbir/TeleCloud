@@ -37,6 +37,7 @@ import com.sabbirtop111.sabbircloud.core.security.AppLockManager
 import com.sabbirtop111.sabbircloud.core.security.vault.FileVaultStateStore
 import com.sabbirtop111.sabbircloud.core.security.vault.VaultKeyring
 import com.sabbirtop111.sabbircloud.core.security.vault.VaultPinGate
+import com.sabbirtop111.sabbircloud.core.security.vault.VaultDecoyService
 import com.sabbirtop111.sabbircloud.core.security.vault.VaultFileService
 import com.sabbirtop111.sabbircloud.core.security.vault.VaultRecoveryService
 import com.sabbirtop111.sabbircloud.core.security.vault.VaultStateStore
@@ -174,6 +175,7 @@ val desktopModule = module {
     single { VaultPinGate(get(), get()) }
     singleOf(::VaultRecoveryService)
     singleOf(::VaultFileService)
+    singleOf(::VaultDecoyService)
     single { UpdateChecker(BuildInfo.VERSION) }
     singleOf(::UpdateNotices)
     singleOf(::DesktopPermissionChecker) bind PermissionChecker::class

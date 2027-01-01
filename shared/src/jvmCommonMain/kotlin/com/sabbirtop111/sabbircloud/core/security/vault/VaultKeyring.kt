@@ -15,8 +15,8 @@ import java.security.SecureRandom
  * without the trailer still parse). The real PIN slot is: SALT(20) SEALED_MASTER_KEY(60), where the sealed key
  * is AES-256-GCM under the fixed-cost PBKDF2 PIN key. The iteration count is deliberately not
  * stored in the slot, so a populated slot carries no field that an empty random slot lacks.
- * Only the real PIN slot is active in this step; the remaining slots are random filler of
- * exactly the same size.
+ * Slot 1 is the optional decoy PIN slot with the identical layout; slots 2-3 are biometric /
+ * random filler of exactly the same size.
  */
 class VaultKeyring(
     private val passphraseKdf: PassphraseKdf,
@@ -38,7 +38,7 @@ class VaultKeyring(
         val slots = MutableList(SLOT_COUNT) {
             ByteArray(SLOT_SIZE).also(secureRandom::nextBytes)
         }
-        slots[REAL_PIN_SLOT] = buildRealPinSlot(pin, masterKey)
+        slots[REAL_PIN_SLOT] = buildPinSlot(pin, masterKey)
 
         return VaultState(
             slots = slots,
@@ -74,7 +74,8 @@ class VaultKeyring(
             buffer.putLong(state.lockDeadlineMonoMs)
             buffer.putLong(state.remainingAtLastRefreshMs)
             val flags = (if (state.recoveryReady) FLAG_RECOVERY_READY else 0) or
-                (if (state.biometricReady) FLAG_BIOMETRIC_READY else 0)
+                (if (state.biometricReady) FLAG_BIOMETRIC_READY else 0) or
+                (if (state.decoyReady) FLAG_DECOY_READY else 0)
             buffer.put(flags.toByte())
             buffer.putLong(state.vaultChatId)
             return credentialCipher.encrypt(plaintext)
@@ -84,10 +85,16 @@ class VaultKeyring(
     }
 
     /** Returns the master key for a correct PIN, or null for a wrong PIN / unreadable slot. */
-    fun tryUnlockRealMasterKey(pin: CharArray, state: VaultState): ByteArray? {
+    fun tryUnlockRealMasterKey(pin: CharArray, state: VaultState): ByteArray? =
+        tryUnlockSlot(pin, state, REAL_PIN_SLOT)
+
+    fun tryUnlockDecoyMasterKey(pin: CharArray, state: VaultState): ByteArray? =
+        tryUnlockSlot(pin, state, DECOY_PIN_SLOT)
+
+    private fun tryUnlockSlot(pin: CharArray, state: VaultState, slotIndex: Int): ByteArray? {
         if (!VaultPinPolicy.isValid(pin)) return null
 
-        val slot = state.slots.getOrNull(REAL_PIN_SLOT) ?: return null
+        val slot = state.slots.getOrNull(slotIndex) ?: return null
         if (slot.size != SLOT_SIZE) return null
 
         val salt = slot.copyOfRange(0, SALT_SIZE)
@@ -124,10 +131,24 @@ class VaultKeyring(
         require(masterKey.size == MASTER_KEY_SIZE) { "Invalid vault master key size" }
         require(state.slots.size == SLOT_COUNT) { "Invalid vault slot count" }
 
-        state.slots[REAL_PIN_SLOT] = buildRealPinSlot(pin, masterKey)
+        state.slots[REAL_PIN_SLOT] = buildPinSlot(pin, masterKey)
     }
 
-    private fun buildRealPinSlot(pin: CharArray, masterKey: ByteArray): ByteArray {
+    /** Seals the decoy master key into the decoy PIN slot (identical layout to the real slot). */
+    fun sealDecoySlot(state: VaultState, pin: CharArray, masterKey: ByteArray) {
+        require(VaultPinPolicy.isValid(pin)) { "Invalid vault PIN" }
+        require(masterKey.size == MASTER_KEY_SIZE) { "Invalid vault master key size" }
+        require(state.slots.size == SLOT_COUNT) { "Invalid vault slot count" }
+
+        state.slots[DECOY_PIN_SLOT] = buildPinSlot(pin, masterKey)
+    }
+
+    fun clearDecoySlot(state: VaultState) {
+        require(state.slots.size == SLOT_COUNT) { "Invalid vault slot count" }
+        state.slots[DECOY_PIN_SLOT] = ByteArray(SLOT_SIZE).also(secureRandom::nextBytes)
+    }
+
+    private fun buildPinSlot(pin: CharArray, masterKey: ByteArray): ByteArray {
         val salt = ByteArray(SALT_SIZE).also(secureRandom::nextBytes)
         val pinCopy = pin.copyOf()
         var kek: ByteArray? = null
@@ -182,6 +203,7 @@ class VaultKeyring(
             val flags = buffer.get().toInt()
             state.recoveryReady = flags and FLAG_RECOVERY_READY != 0
             state.biometricReady = flags and FLAG_BIOMETRIC_READY != 0
+            state.decoyReady = flags and FLAG_DECOY_READY != 0
             state.vaultChatId = buffer.long
         }
         return state
@@ -195,6 +217,7 @@ class VaultKeyring(
         const val LEGACY_STATE_SIZE = 378
 
         private const val REAL_PIN_SLOT = 0
+        private const val DECOY_PIN_SLOT = 1
         private const val SALT_SIZE = 20
         private const val SEALED_SIZE = 60
         private const val MAX_ITERATIONS = 10_000_000
@@ -202,6 +225,7 @@ class VaultKeyring(
         private const val LEGACY_VERSION: Byte = 1
         private const val FLAG_RECOVERY_READY = 1
         private const val FLAG_BIOMETRIC_READY = 2
+        private const val FLAG_DECOY_READY = 4
         private val MAGIC = byteArrayOf(0x54, 0x43, 0x56, 0x31) // "TCV1"
     }
 }

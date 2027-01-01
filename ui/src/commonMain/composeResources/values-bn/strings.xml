@@ -1254,6 +1254,15 @@
     <string name="vault_delete_action">মুছে ফেলুন</string>
     <string name="vault_delete_confirm_title">ভল্ট থেকে মুছে ফেলবেন?</string>
     <string name="vault_delete_confirm_message">এই ফাইলটি ভল্ট থেকে স্থায়ীভাবে মুছে যাবে।</string>
+    <string name="vault_decoy_setup_action">ডিকয় PIN সেট করুন</string>
+    <string name="vault_decoy_setup_title">ডিকয় PIN সেট করুন</string>
+    <string name="vault_decoy_setup_warning">ডিকয় ফাইল শুধু এই ডিভাইসেই থাকবে, কখনো আপলোড হবে না। অ্যাপ রিইনস্টল করলে ডিকয় ভল্ট আর ফেরত আনা যাবে না।</string>
+    <string name="vault_decoy_pin_hint">ডিকয় PIN</string>
+    <string name="vault_decoy_confirm_hint">ডিকয় PIN নিশ্চিত করুন</string>
+    <string name="vault_decoy_same_error">ডিকয় PIN আসল PIN থেকে আলাদা হতে হবে।</string>
+    <string name="vault_decoy_remove_action">ডিকয় PIN সরান</string>
+    <string name="vault_decoy_remove_title">ডিকয় PIN সরাবেন?</string>
+    <string name="vault_decoy_remove_message">ডিকয় PIN সরিয়ে দেওয়া হবে এবং এর লোকাল ফাইলগুলো মুছে যাবে। এটি আর ফেরত আনা যাবে না।</string>
     <string name="files_browse_type">ধরন অনুযায়ী দেখুন</string>
     <string name="files_uploading_status">%1$dটি আপলোড হচ্ছে · %2$d%%</string>
     <string name="gallery_smart_stories">স্মার্ট স্টোরিজ</string>

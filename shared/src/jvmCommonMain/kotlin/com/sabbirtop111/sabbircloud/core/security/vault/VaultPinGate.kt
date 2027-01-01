@@ -84,6 +84,58 @@ class VaultPinGate(
 
     fun biometricReady(): Boolean = loadState()?.biometricReady ?: false
 
+    fun hasDecoyPin(): Boolean = loadState()?.decoyReady ?: false
+
+    /** True when [pin] verifies against the real PIN slot. Never counts as a PIN attempt. */
+    @Synchronized
+    fun matchesRealPin(pin: CharArray): Boolean {
+        if (!VaultPinPolicy.isValid(pin)) return false
+        val state = loadState() ?: return false
+        val key = keyring.tryUnlockRealMasterKey(pin, state) ?: return false
+        key.fill(0)
+        return true
+    }
+
+    /**
+     * Sets (or replaces) the decoy PIN with a fresh local-only decoy master key. Only a real
+     * session may do this, and the decoy PIN must differ from the real PIN. The decoy key is
+     * never sealed by the recovery phrase and never leaves the device.
+     */
+    @Synchronized
+    fun setDecoyPin(pin: CharArray): Boolean {
+        val session = activeSession() ?: return false
+        if (session.decoy) return false
+        if (!VaultPinPolicy.isValid(pin)) return false
+        val state = loadState() ?: return false
+        val realKey = keyring.tryUnlockRealMasterKey(pin, state)
+        if (realKey != null) {
+            realKey.fill(0)
+            return false
+        }
+
+        val decoyMasterKey = ByteArray(VaultKeyring.MASTER_KEY_SIZE).also(secureRandom::nextBytes)
+        return try {
+            keyring.sealDecoySlot(state, pin, decoyMasterKey)
+            state.decoyReady = true
+            saveState(state)
+        } catch (_: Exception) {
+            false
+        } finally {
+            decoyMasterKey.fill(0)
+        }
+    }
+
+    /** Removes the decoy PIN slot. Only a real session may do this. */
+    @Synchronized
+    fun clearDecoyPin(): Boolean {
+        val session = activeSession() ?: return false
+        if (session.decoy) return false
+        val state = loadState() ?: return false
+        keyring.clearDecoySlot(state)
+        state.decoyReady = false
+        return saveState(state)
+    }
+
     fun vaultChatId(): Long? = loadState()?.vaultChatId?.takeIf { it != 0L }
 
     /** Stores the vault channel id without implying a phrase backup exists yet. */
@@ -298,7 +350,13 @@ class VaultPinGate(
             return VaultUnlockResult.Unavailable
         }
 
-        val masterKey = keyring.tryUnlockRealMasterKey(pin, state)
+        val realKey = keyring.tryUnlockRealMasterKey(pin, state)
+        val decoyKey = if (realKey == null && state.decoyReady) {
+            keyring.tryUnlockDecoyMasterKey(pin, state)
+        } else {
+            null
+        }
+        val masterKey = realKey ?: decoyKey
         if (masterKey == null) {
             return VaultUnlockResult.WrongPin(attemptDelayMs)
         }
@@ -311,7 +369,7 @@ class VaultPinGate(
             return VaultUnlockResult.Unavailable
         }
 
-        val newSession = VaultSession(masterKey)
+        val newSession = VaultSession(masterKey, decoy = decoyKey != null)
         session = newSession
         return VaultUnlockResult.Success(newSession)
     }

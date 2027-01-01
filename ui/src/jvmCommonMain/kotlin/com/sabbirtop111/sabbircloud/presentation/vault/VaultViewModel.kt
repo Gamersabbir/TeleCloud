@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.sabbirtop111.sabbircloud.core.common.AppResult
 import com.sabbirtop111.sabbircloud.core.security.vault.Bip39Phrase
 import com.sabbirtop111.sabbircloud.core.security.vault.VaultEntry
+import com.sabbirtop111.sabbircloud.core.security.vault.VaultDecoyService
 import com.sabbirtop111.sabbircloud.core.security.vault.VaultFileService
 import com.sabbirtop111.sabbircloud.core.security.vault.VaultGateStatus
 import java.io.File
@@ -38,7 +39,8 @@ enum class VaultError {
     UNAVAILABLE,
     RESTORE_INVALID,
     RESTORE_NOT_FOUND,
-    FILE_OP_FAILED
+    FILE_OP_FAILED,
+    DECOY_SAME_AS_REAL
 }
 
 data class VaultUiState(
@@ -70,7 +72,14 @@ data class VaultUiState(
     val openBusy: Boolean = false,
     val renameEntryId: String? = null,
     val renameInput: String = "",
-    val deleteEntryId: String? = null
+    val deleteEntryId: String? = null,
+    val isDecoy: Boolean = false,
+    val hasDecoy: Boolean = false,
+    val showDecoySetup: Boolean = false,
+    val decoyPinInput: String = "",
+    val decoyPinConfirm: String = "",
+    val decoyError: VaultError? = null,
+    val showRemoveDecoy: Boolean = false
 )
 
 /**
@@ -80,7 +89,8 @@ data class VaultUiState(
 class VaultViewModel(
     private val gate: VaultPinGate,
     private val recoveryService: VaultRecoveryService,
-    private val fileService: VaultFileService
+    private val fileService: VaultFileService,
+    private val decoyService: VaultDecoyService
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(VaultUiState())
@@ -207,6 +217,7 @@ class VaultViewModel(
                                     busy = false,
                                     setupExists = true,
                                     recoveryReady = wasRestoring || it.recoveryReady,
+                                    isDecoy = false,
                                     restoringSetup = false,
                                     lockedRemainingMs = 0L,
                                     error = null
@@ -243,6 +254,7 @@ class VaultViewModel(
                                     mode = VaultMode.UNLOCKED,
                                     busy = false,
                                     setupExists = true,
+                                    isDecoy = result.session.decoy,
                                     lockedRemainingMs = 0L,
                                     error = null
                                 )
@@ -331,6 +343,7 @@ class VaultViewModel(
     fun startForgotPinRestore() {
         val state = _uiState.value
         if (state.mode != VaultMode.UNLOCK || !state.recoveryReady) return
+        decoyService.wipeAll()
         gate.wipeLocalState()
         clearRestoredKey()
         _uiState.update {
@@ -389,7 +402,11 @@ class VaultViewModel(
 
     fun startRecoverySetup() {
         val state = _uiState.value
-        if (state.mode != VaultMode.UNLOCKED || state.recoveryReady || state.phraseBusy) return
+        if (state.mode != VaultMode.UNLOCKED || state.isDecoy || state.recoveryReady ||
+            state.phraseBusy
+        ) {
+            return
+        }
         _uiState.update { it.copy(phraseWords = Bip39Phrase.generate(), error = null) }
     }
 
@@ -443,7 +460,7 @@ class VaultViewModel(
 
     fun enrollBiometric(biometric: VaultBiometric, title: String, subtitle: String) {
         val state = _uiState.value
-        if (state.mode != VaultMode.UNLOCKED || state.biometricReady ||
+        if (state.mode != VaultMode.UNLOCKED || state.isDecoy || state.biometricReady ||
             !biometric.isSupported
         ) {
             return
@@ -483,6 +500,7 @@ class VaultViewModel(
                             it.copy(
                                 mode = VaultMode.UNLOCKED,
                                 busy = false,
+                                isDecoy = false,
                                 lockedRemainingMs = 0L,
                                 error = null
                             )
@@ -502,6 +520,99 @@ class VaultViewModel(
         }
     }
 
+    // ---------- Step 5: decoy PIN ----------
+
+    fun openDecoySetup() {
+        val state = _uiState.value
+        if (state.mode != VaultMode.UNLOCKED || state.isDecoy || state.hasDecoy) return
+        _uiState.update {
+            it.copy(
+                showDecoySetup = true,
+                decoyPinInput = "",
+                decoyPinConfirm = "",
+                decoyError = null
+            )
+        }
+    }
+
+    fun onDecoyPinInput(value: String) {
+        _uiState.update {
+            it.copy(decoyPinInput = value.filter { ch -> ch.isDigit() }.take(64), decoyError = null)
+        }
+    }
+
+    fun onDecoyPinConfirmInput(value: String) {
+        _uiState.update {
+            it.copy(decoyPinConfirm = value.filter { ch -> ch.isDigit() }.take(64), decoyError = null)
+        }
+    }
+
+    fun cancelDecoySetup() {
+        _uiState.update {
+            it.copy(showDecoySetup = false, decoyPinInput = "", decoyPinConfirm = "", decoyError = null)
+        }
+    }
+
+    fun confirmDecoySetup() {
+        val state = _uiState.value
+        if (!state.showDecoySetup || state.isDecoy || state.hasDecoy) return
+
+        val pinChars = state.decoyPinInput.toCharArray()
+        val confirmChars = state.decoyPinConfirm.toCharArray()
+        try {
+            if (!VaultPinPolicy.isValid(pinChars)) {
+                _uiState.update { it.copy(decoyError = VaultError.PIN_TOO_SHORT) }
+                return
+            }
+            if (!pinChars.contentEquals(confirmChars)) {
+                _uiState.update { it.copy(decoyError = VaultError.PIN_MISMATCH) }
+                return
+            }
+            if (gate.matchesRealPin(pinChars)) {
+                _uiState.update { it.copy(decoyError = VaultError.DECOY_SAME_AS_REAL) }
+                return
+            }
+            val saved = gate.setDecoyPin(pinChars)
+            _uiState.update {
+                if (saved) {
+                    it.copy(
+                        showDecoySetup = false,
+                        hasDecoy = true,
+                        decoyPinInput = "",
+                        decoyPinConfirm = "",
+                        decoyError = null
+                    )
+                } else {
+                    it.copy(decoyError = VaultError.UNAVAILABLE)
+                }
+            }
+        } finally {
+            pinChars.fill(0.toChar())
+            confirmChars.fill(0.toChar())
+        }
+    }
+
+    fun requestRemoveDecoy() {
+        val state = _uiState.value
+        if (state.mode != VaultMode.UNLOCKED || state.isDecoy || !state.hasDecoy) return
+        _uiState.update { it.copy(showRemoveDecoy = true) }
+    }
+
+    fun cancelRemoveDecoy() {
+        _uiState.update { it.copy(showRemoveDecoy = false) }
+    }
+
+    fun confirmRemoveDecoy() {
+        val state = _uiState.value
+        if (state.isDecoy || !state.hasDecoy) return
+        if (gate.clearDecoyPin()) {
+            decoyService.wipeAll()
+            _uiState.update { it.copy(showRemoveDecoy = false, hasDecoy = false) }
+        } else {
+            _uiState.update { it.copy(showRemoveDecoy = false) }
+        }
+    }
+
     // ---------- Step 4: vault files ----------
 
     fun loadFiles() {
@@ -511,22 +622,30 @@ class VaultViewModel(
         _uiState.update { it.copy(filesLoading = true, filesError = false) }
         viewModelScope.launch(Dispatchers.Default) {
             try {
-                val chatId = fileService.ensureChatId(gate.vaultChatId())
-                if (chatId == null) {
-                    withContext(Dispatchers.Main) {
-                        _uiState.update { it.copy(filesLoading = false, filesError = true) }
+                val decoy = gate.activeSession()?.decoy == true
+                val decoyPresent = gate.hasDecoyPin()
+                val loadedEntries = if (decoy) {
+                    decoyService.loadIndex(masterKey).entries
+                } else {
+                    val chatId = fileService.ensureChatId(gate.vaultChatId())
+                    if (chatId == null) {
+                        withContext(Dispatchers.Main) {
+                            _uiState.update { it.copy(filesLoading = false, filesError = true) }
+                        }
+                        return@launch
                     }
-                    return@launch
+                    gate.setVaultChatId(chatId)
+                    fileService.loadIndex(masterKey, chatId).entries
                 }
-                gate.setVaultChatId(chatId)
-                val index = fileService.loadIndex(masterKey, chatId)
                 withContext(Dispatchers.Main) {
                     if (gate.isUnlocked()) {
                         _uiState.update {
                             it.copy(
                                 filesLoading = false,
                                 filesError = false,
-                                entries = index.entries.sortedByDescending { e -> e.createdAtMs }
+                                isDecoy = decoy,
+                                hasDecoy = decoyPresent,
+                                entries = loadedEntries.sortedByDescending { e -> e.createdAtMs }
                             )
                         }
                     }
@@ -583,23 +702,34 @@ class VaultViewModel(
         _uiState.update { it.copy(fileOpBusy = true, filesError = false) }
         viewModelScope.launch(Dispatchers.Default) {
             try {
-                val chatId = fileService.ensureChatId(gate.vaultChatId())
-                if (chatId == null) {
-                    withContext(Dispatchers.Main) {
-                        _uiState.update { it.copy(fileOpBusy = false, filesError = true) }
+                val outcome = if (gate.activeSession()?.decoy == true) {
+                    decoyService.addFile(
+                        masterKey = masterKey,
+                        sourcePath = path,
+                        displayName = displayName,
+                        mimeType = mimeTypeForName(displayName),
+                        deleteOriginal = state.deleteOriginalChecked,
+                        isUnlocked = { gate.isUnlocked() }
+                    )
+                } else {
+                    val chatId = fileService.ensureChatId(gate.vaultChatId())
+                    if (chatId == null) {
+                        withContext(Dispatchers.Main) {
+                            _uiState.update { it.copy(fileOpBusy = false, filesError = true) }
+                        }
+                        return@launch
                     }
-                    return@launch
+                    gate.setVaultChatId(chatId)
+                    fileService.addFile(
+                        masterKey = masterKey,
+                        chatId = chatId,
+                        sourcePath = path,
+                        displayName = displayName,
+                        mimeType = mimeTypeForName(displayName),
+                        deleteOriginal = state.deleteOriginalChecked,
+                        isUnlocked = { gate.isUnlocked() }
+                    )
                 }
-                gate.setVaultChatId(chatId)
-                val outcome = fileService.addFile(
-                    masterKey = masterKey,
-                    chatId = chatId,
-                    sourcePath = path,
-                    displayName = displayName,
-                    mimeType = mimeTypeForName(displayName),
-                    deleteOriginal = state.deleteOriginalChecked,
-                    isUnlocked = { gate.isUnlocked() }
-                )
                 withContext(Dispatchers.Main) {
                     _uiState.update { current ->
                         val committed = outcome as? VaultFileService.AddOutcome.Committed
@@ -640,9 +770,15 @@ class VaultViewModel(
         viewModelScope.launch(Dispatchers.Default) {
             var preparedPath: String? = null
             try {
-                val chatId = gate.vaultChatId() ?: fileService.ensureChatId(null)
-                if (chatId != null) {
-                    preparedPath = fileService.preparePreview(masterKey, chatId, entry)?.absolutePath
+                preparedPath = if (gate.activeSession()?.decoy == true) {
+                    decoyService.preparePreview(masterKey, entry)?.absolutePath
+                } else {
+                    val chatId = gate.vaultChatId() ?: fileService.ensureChatId(null)
+                    if (chatId != null) {
+                        fileService.preparePreview(masterKey, chatId, entry)?.absolutePath
+                    } else {
+                        null
+                    }
                 }
             } catch (_: kotlinx.coroutines.CancellationException) {
                 throw kotlinx.coroutines.CancellationException()
@@ -685,9 +821,15 @@ class VaultViewModel(
         viewModelScope.launch(Dispatchers.Default) {
             var preparedPath: String? = null
             try {
-                val chatId = gate.vaultChatId() ?: fileService.ensureChatId(null)
-                if (chatId != null) {
-                    preparedPath = fileService.prepareExport(masterKey, chatId, entry)?.absolutePath
+                preparedPath = if (gate.activeSession()?.decoy == true) {
+                    decoyService.prepareExport(masterKey, entry)?.absolutePath
+                } else {
+                    val chatId = gate.vaultChatId() ?: fileService.ensureChatId(null)
+                    if (chatId != null) {
+                        fileService.prepareExport(masterKey, chatId, entry)?.absolutePath
+                    } else {
+                        null
+                    }
                 }
             } catch (_: kotlinx.coroutines.CancellationException) {
                 throw kotlinx.coroutines.CancellationException()
@@ -737,14 +879,18 @@ class VaultViewModel(
         viewModelScope.launch(Dispatchers.Default) {
             var done = false
             try {
-                val chatId = gate.vaultChatId() ?: fileService.ensureChatId(null)
-                done = chatId != null && fileService.renameEntry(
+                done = if (gate.activeSession()?.decoy == true) {
+                    decoyService.renameEntry(masterKey, entry, newName) { gate.isUnlocked() }
+                } else {
+                    val chatId = gate.vaultChatId() ?: fileService.ensureChatId(null)
+                    chatId != null && fileService.renameEntry(
                     masterKey = masterKey,
                     chatId = chatId,
                     entry = entry,
                     newName = newName,
-                    isUnlocked = { gate.isUnlocked() }
-                )
+                        isUnlocked = { gate.isUnlocked() }
+                    )
+                }
             } catch (_: kotlinx.coroutines.CancellationException) {
                 throw kotlinx.coroutines.CancellationException()
             } catch (_: Exception) {
@@ -791,8 +937,12 @@ class VaultViewModel(
         viewModelScope.launch(Dispatchers.Default) {
             var done = false
             try {
-                val chatId = gate.vaultChatId() ?: fileService.ensureChatId(null)
-                done = chatId != null && fileService.deleteEntry(masterKey, chatId, entry)
+                done = if (gate.activeSession()?.decoy == true) {
+                    decoyService.deleteEntry(masterKey, entry)
+                } else {
+                    val chatId = gate.vaultChatId() ?: fileService.ensureChatId(null)
+                    chatId != null && fileService.deleteEntry(masterKey, chatId, entry)
+                }
             } catch (_: kotlinx.coroutines.CancellationException) {
                 throw kotlinx.coroutines.CancellationException()
             } catch (_: Exception) {
@@ -850,7 +1000,13 @@ class VaultViewModel(
                     openBusy = false,
                     renameEntryId = null,
                     renameInput = "",
-                    deleteEntryId = null
+                    deleteEntryId = null,
+                    isDecoy = false,
+                    showDecoySetup = false,
+                    decoyPinInput = "",
+                    decoyPinConfirm = "",
+                    decoyError = null,
+                    showRemoveDecoy = false
                 )
             } else {
                 state.copy(
@@ -872,7 +1028,13 @@ class VaultViewModel(
                     openBusy = false,
                     renameEntryId = null,
                     renameInput = "",
-                    deleteEntryId = null
+                    deleteEntryId = null,
+                    isDecoy = false,
+                    showDecoySetup = false,
+                    decoyPinInput = "",
+                    decoyPinConfirm = "",
+                    decoyError = null,
+                    showRemoveDecoy = false
                 )
             }
         }
@@ -918,6 +1080,8 @@ class VaultViewModel(
             }
             val recoveryReady = gate.recoveryReady()
             val biometricReady = gate.biometricReady()
+            val decoySession = gate.activeSession()?.decoy == true
+            val decoyPresent = gate.hasDecoyPin()
             withContext(Dispatchers.Main) {
                 _uiState.update { state ->
                     when {
@@ -926,6 +1090,8 @@ class VaultViewModel(
                             mode = VaultMode.UNLOCKED,
                             busy = false,
                             setupExists = true,
+                            isDecoy = decoySession,
+                            hasDecoy = decoyPresent,
                             recoveryReady = recoveryReady,
                             biometricReady = biometricReady,
                             lockedRemainingMs = 0L,
@@ -962,6 +1128,7 @@ class VaultViewModel(
                             mode = VaultMode.UNLOCK,
                             busy = false,
                             setupExists = true,
+                            isDecoy = false,
                             recoveryReady = recoveryReady,
                             biometricReady = biometricReady,
                             lockedRemainingMs = remaining,

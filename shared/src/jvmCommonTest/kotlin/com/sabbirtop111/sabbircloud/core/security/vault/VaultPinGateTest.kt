@@ -254,6 +254,73 @@ class VaultPinGateTest {
     }
 
     @Test
+    fun `decoy PIN unlocks a separate decoy session and real PIN still works`() {
+        val store = MemoryVaultStateStore()
+        val clock = FakeClock(wallMs = 1_700_000_000_000L, monoMs = 100_000L)
+        val gate = newGate(store, clock)
+        gate.setup("123456".toCharArray())
+
+        assertTrue(!gate.hasDecoyPin())
+        assertTrue(gate.setDecoyPin("654321".toCharArray()))
+        assertTrue(gate.hasDecoyPin())
+
+        // The decoy flag and slot survive a restart (same store, new gate).
+        val restarted = newGate(store, clock)
+        assertTrue(restarted.hasDecoyPin())
+
+        gate.lock()
+        val decoyUnlock = gate.unlock("654321".toCharArray()) as VaultUnlockResult.Success
+        assertTrue(decoyUnlock.session.decoy)
+
+        gate.lock()
+        val realUnlock = gate.unlock("123456".toCharArray()) as VaultUnlockResult.Success
+        assertTrue(!realUnlock.session.decoy)
+    }
+
+    @Test
+    fun `decoy PIN must differ from the real PIN`() {
+        val store = MemoryVaultStateStore()
+        val clock = FakeClock(wallMs = 1_700_000_000_000L, monoMs = 100_000L)
+        val gate = newGate(store, clock)
+        gate.setup("123456".toCharArray())
+
+        assertTrue(!gate.setDecoyPin("123456".toCharArray()))
+        assertTrue(!gate.hasDecoyPin())
+        assertTrue(gate.matchesRealPin("123456".toCharArray()))
+        assertTrue(!gate.matchesRealPin("654321".toCharArray()))
+    }
+
+    @Test
+    fun `clearing the decoy PIN revokes decoy access`() {
+        val store = MemoryVaultStateStore()
+        val clock = FakeClock(wallMs = 1_700_000_000_000L, monoMs = 100_000L)
+        val gate = newGate(store, clock)
+        gate.setup("123456".toCharArray())
+        gate.setDecoyPin("654321".toCharArray())
+
+        assertTrue(gate.clearDecoyPin())
+        assertTrue(!gate.hasDecoyPin())
+
+        gate.lock()
+        val result = gate.unlock("654321".toCharArray())
+        assertTrue(result is VaultUnlockResult.WrongPin)
+    }
+
+    @Test
+    fun `decoy cannot be changed from inside a decoy session`() {
+        val store = MemoryVaultStateStore()
+        val clock = FakeClock(wallMs = 1_700_000_000_000L, monoMs = 100_000L)
+        val gate = newGate(store, clock)
+        gate.setup("123456".toCharArray())
+        gate.setDecoyPin("654321".toCharArray())
+        gate.lock()
+        gate.unlock("654321".toCharArray())
+
+        assertTrue(!gate.setDecoyPin("111111".toCharArray()))
+        assertTrue(!gate.clearDecoyPin())
+    }
+
+    @Test
     fun `file state store round trips only the encrypted blob`() {
         val root = Files.createTempDirectory("vault-state-test").toFile()
         try {
