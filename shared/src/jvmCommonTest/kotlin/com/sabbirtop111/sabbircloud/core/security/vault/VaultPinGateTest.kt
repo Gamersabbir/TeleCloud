@@ -150,6 +150,32 @@ class VaultPinGateTest {
     }
 
     @Test
+    fun `status and remaining lockout reflect persisted state`() {
+        val store = MemoryVaultStateStore()
+        val clock = FakeClock(wallMs = 1_700_000_000_000L, monoMs = 100_000L)
+        val gate = newGate(store, clock)
+
+        assertEquals(VaultGateStatus.NOT_SET_UP, gate.status())
+        assertEquals(0L, gate.remainingLockMs())
+
+        gate.setup("123456".toCharArray())
+        assertEquals(VaultGateStatus.READY, gate.status())
+        assertEquals(0L, gate.remainingLockMs())
+
+        gate.unlock("000000".toCharArray())
+
+        val restartedGate = newGate(store, clock)
+        assertEquals(VaultGateStatus.READY, restartedGate.status())
+        assertEquals(5_000L, restartedGate.remainingLockMs())
+
+        clock.wallMs += 3_600_000L
+        assertEquals(5_000L, restartedGate.remainingLockMs())
+
+        clock.monoMs += 5_000L
+        assertEquals(0L, restartedGate.remainingLockMs())
+    }
+
+    @Test
     fun `file state store round trips only the encrypted blob`() {
         val root = Files.createTempDirectory("vault-state-test").toFile()
         try {

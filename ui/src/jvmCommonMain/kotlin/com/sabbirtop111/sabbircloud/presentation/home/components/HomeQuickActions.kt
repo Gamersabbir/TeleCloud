@@ -66,6 +66,7 @@ fun QuickActionsRow(
     onSyncNow: () -> Unit,
     onOpenTransfers: () -> Unit,
     onOpenVault: () -> Unit,
+    showVault: Boolean = true,
     modifier: Modifier = Modifier
 ) {
     Column(
@@ -110,14 +111,16 @@ fun QuickActionsRow(
                 },
                 onClick = onOpenTransfers
             )
-            QuickActionTile(
-                modifier = Modifier.weight(1f),
-                variant = BentoVariant.Dark,
-                icon = Icons.Filled.Lock,
-                label = stringResource(Res.string.home_bento_vault_title),
-                subtitle = stringResource(Res.string.home_bento_vault_sub),
-                onClick = onOpenVault
-            )
+            if (showVault) {
+                QuickActionTile(
+                    modifier = Modifier.weight(1f),
+                    variant = BentoVariant.Dark,
+                    icon = Icons.Filled.Lock,
+                    label = stringResource(Res.string.home_bento_vault_title),
+                    subtitle = stringResource(Res.string.home_bento_vault_sub),
+                    onClick = onOpenVault
+                )
+            }
         }
     }
 }

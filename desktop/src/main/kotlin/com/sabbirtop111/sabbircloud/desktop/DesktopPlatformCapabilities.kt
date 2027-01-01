@@ -34,4 +34,6 @@ class DesktopPlatformCapabilities(networkMonitor: DesktopNetworkMonitor) : Platf
     override val supportsInstalledApps: Boolean = false
 
     override val supportsDocumentScanner: Boolean = false
+
+    override val supportsSecretVault: Boolean = false
 }

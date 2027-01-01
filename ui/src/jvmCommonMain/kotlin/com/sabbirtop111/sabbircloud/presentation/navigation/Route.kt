@@ -93,4 +93,7 @@ sealed interface Route {
 
     @Serializable
     data object Apps : Route
+
+    @Serializable
+    data object Vault : Route
 }

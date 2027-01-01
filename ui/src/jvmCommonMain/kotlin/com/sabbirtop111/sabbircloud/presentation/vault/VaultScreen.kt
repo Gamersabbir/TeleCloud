@@ -1,0 +1,404 @@
+package com.sabbirtop111.sabbircloud.presentation.vault
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.sabbirtop111.sabbircloud.presentation.components.IconTooltip
+import com.sabbirtop111.sabbircloud.presentation.components.glass.GlassScaffold
+import com.sabbirtop111.sabbircloud.presentation.components.glass.GlassToolbarItem
+import com.sabbirtop111.sabbircloud.presentation.components.glass.GlassToolbarTitle
+import com.sabbirtop111.sabbircloud.presentation.components.liftedTopAppBarColors
+import com.sabbirtop111.sabbircloud.presentation.components.rememberToolbarLift
+import com.sabbirtop111.sabbircloud.resources.Res
+import com.sabbirtop111.sabbircloud.resources.common_back
+import com.sabbirtop111.sabbircloud.resources.home_bento_vault_title
+import com.sabbirtop111.sabbircloud.resources.vault_back_to_setup
+import com.sabbirtop111.sabbircloud.resources.vault_confirm_subtitle
+import com.sabbirtop111.sabbircloud.resources.vault_confirm_title
+import com.sabbirtop111.sabbircloud.resources.vault_continue
+import com.sabbirtop111.sabbircloud.resources.vault_empty_subtitle
+import com.sabbirtop111.sabbircloud.resources.vault_empty_title
+import com.sabbirtop111.sabbircloud.resources.vault_error_corrupt
+import com.sabbirtop111.sabbircloud.resources.vault_error_unavailable
+import com.sabbirtop111.sabbircloud.resources.vault_lock_action
+import com.sabbirtop111.sabbircloud.resources.vault_pin_mismatch
+import com.sabbirtop111.sabbircloud.resources.vault_pin_short
+import com.sabbirtop111.sabbircloud.resources.vault_pin_wrong
+import com.sabbirtop111.sabbircloud.resources.vault_setup_subtitle
+import com.sabbirtop111.sabbircloud.resources.vault_setup_title
+import com.sabbirtop111.sabbircloud.resources.vault_try_again_in
+import com.sabbirtop111.sabbircloud.resources.vault_unlock_action
+import com.sabbirtop111.sabbircloud.resources.vault_unlock_subtitle
+import com.sabbirtop111.sabbircloud.resources.vault_unlock_title
+import kotlinx.coroutines.delay
+import org.jetbrains.compose.resources.stringResource
+import org.koin.compose.viewmodel.koinViewModel
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun VaultScreen(
+    onBack: () -> Unit,
+    viewModel: VaultViewModel = koinViewModel()
+) {
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val lifecycleOwner = LocalLifecycleOwner.current
+    val lifted by rememberToolbarLift(rememberScrollState())
+
+    DisposableEffect(viewModel) {
+        viewModel.setScreenVisible(true)
+        onDispose {
+            viewModel.setScreenVisible(false)
+            viewModel.lock()
+        }
+    }
+
+    DisposableEffect(lifecycleOwner, viewModel) {
+        val observer = LifecycleEventObserver { _, event ->
+            when (event) {
+                Lifecycle.Event.ON_STOP -> viewModel.lock()
+                Lifecycle.Event.ON_START -> viewModel.refreshLockState()
+                else -> Unit
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+
+    LaunchedEffect(state.lockedRemainingMs > 0L) {
+        if (state.lockedRemainingMs > 0L) {
+            while (viewModel.uiState.value.lockedRemainingMs > 0L) {
+                delay(200L)
+                viewModel.tickCountdown(200L)
+            }
+        }
+    }
+
+    GlassScaffold(
+        snackbarHost = {},
+        topBar = {
+            TopAppBar(
+                colors = liftedTopAppBarColors(lifted),
+                title = {
+                    GlassToolbarTitle {
+                        Text(stringResource(Res.string.home_bento_vault_title))
+                    }
+                },
+                navigationIcon = {
+                    GlassToolbarItem {
+                        IconTooltip(label = stringResource(Res.string.common_back)) {
+                            IconButton(onClick = onBack) {
+                                Icon(
+                                    Icons.AutoMirrored.Filled.ArrowBack,
+                                    contentDescription = stringResource(Res.string.common_back)
+                                )
+                            }
+                        }
+                    }
+                }
+            )
+        }
+    ) { padding ->
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding),
+            contentAlignment = Alignment.Center
+        ) {
+            when {
+                state.loading -> CircularProgressIndicator()
+                state.mode == VaultMode.UNLOCKED -> VaultUnlockedContent(
+                    onLock = viewModel::lock
+                )
+                else -> VaultPinContent(
+                    state = state,
+                    onDigit = viewModel::onDigit,
+                    onBackspace = viewModel::onBackspace,
+                    onSubmit = viewModel::submit,
+                    onRestartSetup = viewModel::restartSetup
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun VaultUnlockedContent(onLock: () -> Unit) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 24.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        Icon(
+            imageVector = Icons.Filled.Lock,
+            contentDescription = null,
+            modifier = Modifier.size(56.dp),
+            tint = MaterialTheme.colorScheme.primary
+        )
+        Text(
+            text = stringResource(Res.string.vault_empty_title),
+            style = MaterialTheme.typography.titleLarge,
+            fontWeight = FontWeight.SemiBold,
+            textAlign = TextAlign.Center
+        )
+        Text(
+            text = stringResource(Res.string.vault_empty_subtitle),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center
+        )
+        Spacer(Modifier.height(8.dp))
+        Button(onClick = onLock) {
+            Text(stringResource(Res.string.vault_lock_action))
+        }
+    }
+}
+
+@Composable
+private fun VaultPinContent(
+    state: VaultUiState,
+    onDigit: (Int) -> Unit,
+    onBackspace: () -> Unit,
+    onSubmit: () -> Unit,
+    onRestartSetup: () -> Unit
+) {
+    val title = when (state.mode) {
+        VaultMode.SETUP_ENTER -> stringResource(Res.string.vault_setup_title)
+        VaultMode.SETUP_CONFIRM -> stringResource(Res.string.vault_confirm_title)
+        VaultMode.UNLOCK -> stringResource(Res.string.vault_unlock_title)
+        VaultMode.UNLOCKED -> stringResource(Res.string.vault_unlock_title)
+    }
+    val subtitle = when (state.mode) {
+        VaultMode.SETUP_ENTER -> stringResource(Res.string.vault_setup_subtitle)
+        VaultMode.SETUP_CONFIRM -> stringResource(Res.string.vault_confirm_subtitle)
+        VaultMode.UNLOCK -> stringResource(Res.string.vault_unlock_subtitle)
+        VaultMode.UNLOCKED -> stringResource(Res.string.vault_unlock_subtitle)
+    }
+    val actionLabel = when (state.mode) {
+        VaultMode.UNLOCK -> stringResource(Res.string.vault_unlock_action)
+        else -> stringResource(Res.string.vault_continue)
+    }
+    val errorText = when (state.error) {
+        VaultError.PIN_TOO_SHORT -> stringResource(Res.string.vault_pin_short)
+        VaultError.PIN_MISMATCH -> stringResource(Res.string.vault_pin_mismatch)
+        VaultError.WRONG_PIN -> stringResource(Res.string.vault_pin_wrong)
+        VaultError.CORRUPT -> stringResource(Res.string.vault_error_corrupt)
+        VaultError.UNAVAILABLE -> stringResource(Res.string.vault_error_unavailable)
+        null -> null
+    }
+
+    val locked = state.lockedRemainingMs > 0L
+    val padEnabled = !state.busy && !locked
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .widthIn(max = 420.dp)
+            .padding(horizontal = 24.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(14.dp)
+    ) {
+        Icon(
+            imageVector = Icons.Filled.Lock,
+            contentDescription = null,
+            modifier = Modifier.size(52.dp),
+            tint = MaterialTheme.colorScheme.primary
+        )
+        Text(
+            text = title,
+            style = MaterialTheme.typography.titleLarge,
+            fontWeight = FontWeight.SemiBold,
+            textAlign = TextAlign.Center
+        )
+        Text(
+            text = subtitle,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center
+        )
+
+        PinDots(pinLength = state.pin.length)
+
+        Box(modifier = Modifier.height(20.dp), contentAlignment = Alignment.Center) {
+            when {
+                locked -> Text(
+                    text = stringResource(
+                        Res.string.vault_try_again_in,
+                        formatRemaining(state.lockedRemainingMs)
+                    ),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.error,
+                    fontWeight = FontWeight.Medium
+                )
+                errorText != null -> Text(
+                    text = errorText,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.error,
+                    textAlign = TextAlign.Center
+                )
+            }
+        }
+
+        VaultPinPad(
+            enabled = padEnabled,
+            onDigit = onDigit,
+            onBackspace = onBackspace
+        )
+
+        Button(
+            onClick = onSubmit,
+            enabled = state.pin.length >= 6 && !state.busy && !locked,
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(52.dp)
+        ) {
+            if (state.busy) {
+                CircularProgressIndicator(modifier = Modifier.size(20.dp))
+            } else {
+                Text(actionLabel)
+            }
+        }
+
+        if (state.mode == VaultMode.SETUP_CONFIRM) {
+            TextButton(onClick = onRestartSetup, enabled = !state.busy) {
+                Text(stringResource(Res.string.vault_back_to_setup))
+            }
+        }
+    }
+}
+
+@Composable
+private fun PinDots(pinLength: Int) {
+    val total = maxOf(6, pinLength).coerceAtMost(12)
+    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        repeat(total) { index ->
+            val filled = index < pinLength
+            Box(
+                modifier = Modifier
+                    .size(14.dp)
+                    .clip(CircleShape)
+                    .background(
+                        if (filled) {
+                            MaterialTheme.colorScheme.primary
+                        } else {
+                            MaterialTheme.colorScheme.surfaceVariant
+                        }
+                    )
+            )
+        }
+    }
+}
+
+@Composable
+private fun VaultPinPad(
+    enabled: Boolean,
+    onDigit: (Int) -> Unit,
+    onBackspace: () -> Unit
+) {
+    val rows = listOf(
+        listOf(1, 2, 3),
+        listOf(4, 5, 6),
+        listOf(7, 8, 9),
+        listOf(-1, 0, -2)
+    )
+
+    Column(
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+        modifier = Modifier.alpha(if (enabled) 1f else 0.4f)
+    ) {
+        rows.forEach { row ->
+            Row(horizontalArrangement = Arrangement.spacedBy(18.dp)) {
+                row.forEach { key ->
+                    when {
+                        key >= 0 -> PinPadKey(
+                            label = key.toString(),
+                            enabled = enabled,
+                            onClick = { onDigit(key) }
+                        )
+                        key == -2 -> PinPadKey(
+                            label = "⌫",
+                            enabled = enabled,
+                            onClick = onBackspace
+                        )
+                        else -> Spacer(Modifier.size(72.dp))
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun PinPadKey(
+    label: String,
+    enabled: Boolean,
+    onClick: () -> Unit
+) {
+    Box(
+        modifier = Modifier
+            .size(72.dp)
+            .clip(CircleShape)
+            .background(MaterialTheme.colorScheme.surfaceVariant)
+            .clickable(role = Role.Button, enabled = enabled, onClick = onClick),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.titleLarge,
+            fontWeight = FontWeight.Medium
+        )
+    }
+}
+
+private fun formatRemaining(remainingMs: Long): String {
+    val totalSeconds = (remainingMs + 999L) / 1000L
+    val minutes = totalSeconds / 60L
+    val seconds = totalSeconds % 60L
+    return if (minutes > 0L) {
+        "$minutes:${seconds.toString().padStart(2, '0')}"
+    } else {
+        "${seconds}s"
+    }
+}

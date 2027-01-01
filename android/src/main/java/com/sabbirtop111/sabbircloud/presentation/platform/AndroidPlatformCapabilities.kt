@@ -37,4 +37,6 @@ class AndroidPlatformCapabilities(context: Context) : PlatformCapabilities {
     override val supportsInstalledApps: Boolean = true
 
     override val supportsDocumentScanner: Boolean = true
+
+    override val supportsSecretVault: Boolean = true
 }

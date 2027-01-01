@@ -162,6 +162,7 @@ fun HomeScreen(
     onOpenCategory: (FileCategory) -> Unit,
     onOpenBackupSettings: () -> Unit,
     onOpenSecuritySettings: () -> Unit,
+    onOpenVault: () -> Unit,
     onOpenSearch: (String) -> Unit,
     onOpenApps: () -> Unit,
     viewModel: HomeViewModel = koinViewModel()
@@ -547,7 +548,8 @@ fun HomeScreen(
                                 onUpload = onOpenAllFiles,
                                 onSyncNow = viewModel::syncNow,
                                 onOpenTransfers = onOpenTransfers,
-                                onOpenVault = onOpenSecuritySettings
+                                onOpenVault = onOpenVault,
+                                showVault = capabilities.supportsSecretVault
                             )
                         }
                     }
