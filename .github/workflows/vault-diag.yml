@@ -1,0 +1,38 @@
+name: Vault Diag
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [arena/c9f8ce60-telecloud]
+
+jobs:
+  diag:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: gradle/actions/setup-gradle@v6
+
+      - name: Run tests
+        run: |
+          set +e
+          ./gradlew :shared:desktopTest :ui:desktopTest :desktop:test testDebugUnitTest > "$RUNNER_TEMP/out.txt" 2>&1
+          code=$?
+          grep -E '^e: |FAILED|error:|What went wrong|Execution failed for task|AssertionError' "$RUNNER_TEMP/out.txt" | head -n 12 | while IFS= read -r line; do
+            clean=$(printf '%s' "$line" | cut -c1-400)
+            echo "::error title=Tests::$clean"
+          done
+          find . -path '*/build/test-results/*' -name '*.xml' -print0 2>/dev/null | xargs -0 grep -l '<failure' 2>/dev/null | head -n 4 | while IFS= read -r report; do
+            echo "::error title=FailureReport::$report"
+            grep -A6 '<failure' "$report" | head -n 8 | while IFS= read -r line; do
+              clean=$(printf '%s' "$line" | cut -c1-400)
+              echo "::error title=TestFailure::$clean"
+            done
+          done
+          echo "gradle exit=$code" >> "$GITHUB_STEP_SUMMARY"
+          exit $code
