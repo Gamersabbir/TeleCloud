@@ -32,6 +32,27 @@ fun ConnectionDot(
     }
 
     val pulsing = status != ConnectionIndicator.CONNECTED
+
+    Box(
+        modifier = modifier.size(DOT_AREA),
+        contentAlignment = Alignment.Center
+    ) {
+        if (pulsing) {
+            PulsingHalo(color)
+        }
+
+        Box(
+            modifier = Modifier
+                .size(DOT_SIZE)
+                .scale(if (pulsing) 0.85f else 1f)
+                .background(color, CircleShape)
+        )
+    }
+}
+
+/** Expanding halo; only composed while connecting/offline so a settled connection costs no frames. */
+@Composable
+private fun PulsingHalo(color: Color) {
     val transition = rememberInfiniteTransition(label = "connectionPulse")
     val pulse by transition.animateFloat(
         initialValue = 0f,
@@ -44,30 +65,16 @@ fun ConnectionDot(
     )
 
     Box(
-        modifier = modifier.size(DOT_AREA),
-        contentAlignment = Alignment.Center
-    ) {
-        if (pulsing) {
-            Box(
-                modifier = Modifier
-                    .size(DOT_SIZE)
-                    .graphicsLayer {
-                        val progress = pulse
-                        scaleX = 1f + progress * 1.6f
-                        scaleY = 1f + progress * 1.6f
-                        alpha = (1f - progress) * 0.5f
-                    }
-                    .background(color, CircleShape)
-            )
-        }
-
-        Box(
-            modifier = Modifier
-                .size(DOT_SIZE)
-                .scale(if (pulsing) 0.85f else 1f)
-                .background(color, CircleShape)
-        )
-    }
+        modifier = Modifier
+            .size(DOT_SIZE)
+            .graphicsLayer {
+                val progress = pulse
+                scaleX = 1f + progress * 1.6f
+                scaleY = 1f + progress * 1.6f
+                alpha = (1f - progress) * 0.5f
+            }
+            .background(color, CircleShape)
+    )
 }
 
 private val CONNECTED_COLOR = Color(0xFF4CAF50)

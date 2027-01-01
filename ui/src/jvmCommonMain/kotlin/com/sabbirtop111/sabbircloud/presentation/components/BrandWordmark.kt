@@ -1,11 +1,5 @@
 package com.sabbirtop111.sabbircloud.presentation.components
 
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -19,7 +13,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -46,20 +39,12 @@ fun BrandWordmark(
     fontSize: TextUnit = 15.sp
 ) {
     val scheme = MaterialTheme.colorScheme
-    val transition = rememberInfiniteTransition(label = "brandShimmer")
-    val phase by transition.animateFloat(
-        initialValue = 0f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 2_600, easing = LinearEasing),
-            repeatMode = RepeatMode.Restart
-        ),
-        label = "brandPhase"
-    )
+    // Static gradient: an infinite shimmer here redrew the toolbar every
+    // frame even while idle, which low-end phones read as high CPU load.
     val brush = Brush.linearGradient(
         colors = listOf(scheme.tertiary, scheme.primary, scheme.tertiary),
-        start = Offset(-400f + phase * 800f, 0f),
-        end = Offset(400f + phase * 800f, 0f)
+        start = Offset(-400f, 0f),
+        end = Offset(400f, 0f)
     )
     val badgeBrush = Brush.linearGradient(listOf(scheme.primary, scheme.tertiary))
     val badgeShape = RoundedCornerShape(28)
