@@ -911,6 +911,8 @@
     <string name="channels_updating_picture">ছবি আপডেট হচ্ছে…</string>
 
     <string name="settings">সেটিংস</string>
+    <string name="settings_search_hint">সেটিংস খুঁজুন</string>
+    <string name="settings_search_no_results">আপনার খোঁজের সাথে কোনো সেটিং মিলছে না</string>
     <string name="settings_section_about_subtitle">সংস্করণ, আপডেট চেকার, GitHub লিংক</string>
     <string name="settings_section_about_title">সাপোর্ট ও সম্পর্কে</string>
     <string name="settings_section_account_subtitle">প্রোফাইল, ইনডেক্সিং, কানেক্টেড ড্রাইভ, লগআউট</string>

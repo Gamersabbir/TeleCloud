@@ -674,6 +674,8 @@
 
     <!-- Settings home -->
     <string name="settings">Settings</string>
+    <string name="settings_search_hint">Search settings</string>
+    <string name="settings_search_no_results">No settings match your search</string>
     <string name="settings_section_about_subtitle">Version, update checker, GitHub links</string>
     <string name="settings_section_about_title">Support &amp; About</string>
     <string name="settings_section_account_subtitle">Profile, indexing, connected drives, logout</string>
