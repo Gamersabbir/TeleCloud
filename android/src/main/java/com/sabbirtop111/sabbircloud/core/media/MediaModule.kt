@@ -7,6 +7,8 @@ import coil3.gif.AnimatedImageDecoder
 import coil3.gif.GifDecoder
 import coil3.key.Keyer
 import coil3.request.Options
+import coil3.disk.DiskCache
+import coil3.memory.MemoryCache
 import coil3.request.crossfade
 import okio.Path.Companion.toOkioPath
 import org.koin.android.ext.koin.androidContext
@@ -33,13 +35,17 @@ val mediaModule = module {
             .crossfade(false)
             // Cap caches for low-RAM phones: Coil defaults (25% of heap,
             // 2% of storage) plus TDLib got flagged as high resource use.
-            .memoryCache {
-                maxSizePercent(0.15)
-            }
-            .diskCache {
-                directory(androidContext().cacheDir.resolve("coil_cache").toOkioPath())
-                maxSizeBytes(256L * 1024 * 1024)
-            }
+            .memoryCache(
+                MemoryCache.Builder(androidContext())
+                    .maxSizePercent(0.15)
+                    .build()
+            )
+            .diskCache(
+                DiskCache.Builder()
+                    .directory(androidContext().cacheDir.resolve("coil_cache").toOkioPath())
+                    .maxSizeBytes(256L * 1024 * 1024)
+                    .build()
+            )
             .build()
     }
 
