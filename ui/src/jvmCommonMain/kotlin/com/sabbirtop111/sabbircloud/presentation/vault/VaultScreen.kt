@@ -65,6 +65,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.text.AnnotatedString
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.sabbirtop111.sabbircloud.presentation.components.IconTooltip
 import com.sabbirtop111.sabbircloud.presentation.components.glass.GlassScaffold
@@ -101,6 +103,7 @@ import com.sabbirtop111.sabbircloud.resources.vault_decoy_setup_title
 import com.sabbirtop111.sabbircloud.resources.vault_decoy_setup_warning
 import com.sabbirtop111.sabbircloud.resources.vault_add_file
 import com.sabbirtop111.sabbircloud.resources.vault_add_title
+import com.sabbirtop111.sabbircloud.resources.vault_copy_phrase
 import com.sabbirtop111.sabbircloud.resources.vault_delete_action
 import com.sabbirtop111.sabbircloud.resources.vault_delete_confirm_message
 import com.sabbirtop111.sabbircloud.resources.vault_delete_confirm_title
@@ -236,8 +239,10 @@ fun VaultScreen(
                         viewModel.beginExternalFlow()
                         filePicker.pick { result ->
                             viewModel.endExternalFlow()
-                            if (result is PickResult.Picked) {
-                                viewModel.prepareAdd(result.path)
+                            when (result) {
+                                is PickResult.Picked -> viewModel.prepareAdd(result.path)
+                                PickResult.Unreadable -> viewModel.onPickUnreadable()
+                                PickResult.Canceled -> Unit
                             }
                         }
                     },
@@ -603,9 +608,18 @@ private fun VaultPhrasePanel(
             color = MaterialTheme.colorScheme.error,
             textAlign = TextAlign.Center
         )
+        val clipboard = LocalClipboardManager.current
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             TextButton(onClick = onCancelRecovery, enabled = !phraseBusy) {
                 Text(stringResource(Res.string.common_cancel))
+            }
+            OutlinedButton(
+                onClick = {
+                    clipboard.setText(AnnotatedString(phraseWords.joinToString(" ")))
+                },
+                enabled = !phraseBusy
+            ) {
+                Text(stringResource(Res.string.vault_copy_phrase))
             }
             Button(onClick = onConfirmRecovery, enabled = !phraseBusy) {
                 if (phraseBusy) {

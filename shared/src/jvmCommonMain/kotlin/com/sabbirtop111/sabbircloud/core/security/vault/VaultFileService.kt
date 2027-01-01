@@ -15,6 +15,7 @@ import java.io.FileOutputStream
 import java.security.SecureRandom
 import java.util.Base64
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.first
 
 /**
  * Real-vault file storage (step 4).
@@ -58,6 +59,18 @@ class VaultFileService(
     /** Existing vault channel id, or a freshly created "Secure Vault" channel. */
     suspend fun ensureChatId(knownChatId: Long?): Long? {
         if (knownChatId != null && knownChatId != 0L) return knownChatId
+
+        runCatching { channelRepository.refreshKnown() }
+        val known = try {
+            channelRepository.observeChannels().first()
+        } catch (_: Exception) {
+            emptyList()
+        }
+        known.firstOrNull {
+            it.label == VaultRecoveryService.VAULT_CHANNEL_TITLE ||
+                it.title.contains(VaultRecoveryService.VAULT_CHANNEL_TITLE)
+        }?.let { return it.chatId }
+
         return when (val created = channelRepository.create(VaultRecoveryService.VAULT_CHANNEL_TITLE)) {
             is AppResult.Success -> created.value.chatId
             is AppResult.Failure -> null

@@ -662,6 +662,10 @@ class VaultViewModel(
         }
     }
 
+    fun onPickUnreadable() {
+        _uiState.update { it.copy(filesError = true) }
+    }
+
     fun prepareAdd(path: String) {
         val file = File(path)
         if (!file.isFile) {
