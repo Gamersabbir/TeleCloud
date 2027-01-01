@@ -801,8 +801,8 @@ class VaultViewModel(
                 masterKey.fill(0)
             }
             withContext(Dispatchers.Main) {
+                val wasOpen = _uiState.value.openFileName == entry.fileName
                 _uiState.update { current ->
-                    val wasOpen = current.openFileName == entry.fileName
                     current.copy(
                         fileOpBusy = false,
                         filesError = !done && gate.isUnlocked(),
