@@ -29,3 +29,18 @@ jobs:
           done
           echo "gradle exit=$code" >> "$GITHUB_STEP_SUMMARY"
           exit $code
+
+      - name: Build FFmpeg audio decoder
+        uses: ./.github/actions/build-ffmpeg-decoder
+
+      - name: Assemble debug APKs
+        run: |
+          set +e
+          ./gradlew :android:assembleDebug -PwithFfmpegDecoder > "$RUNNER_TEMP/out.txt" 2>&1
+          code=$?
+          grep -E '^e: |FAILED|error:|What went wrong|Execution failed for task|Could not resolve|Could not find' "$RUNNER_TEMP/out.txt" | head -n 12 | while IFS= read -r line; do
+            clean=$(printf '%s' "$line" | cut -c1-400)
+            echo "::error title=AssembleDebug::$clean"
+          done
+          echo "gradle exit=$code" >> "$GITHUB_STEP_SUMMARY"
+          exit $code
