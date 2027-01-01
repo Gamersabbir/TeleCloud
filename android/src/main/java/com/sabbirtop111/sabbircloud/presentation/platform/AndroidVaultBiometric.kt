@@ -1,6 +1,5 @@
 package com.sabbirtop111.sabbircloud.presentation.platform
 
-import android.os.Build
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
 import androidx.biometric.BiometricManager
@@ -124,13 +123,9 @@ class AndroidVaultBiometric(
                     .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
                     .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
                     .setKeySize(256)
+                    // No validity duration is set: with user authentication required, the
+                    // default validity is per-use, so every unwrap needs a fresh prompt.
                     .setUserAuthenticationRequired(true)
-                    .setAuthenticationValidityDurationSeconds(-1)
-                    .apply {
-                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-                            setInvalidatedByBiometricEnrollment(true)
-                        }
-                    }
                     .build()
             )
             generator.generateKey()
