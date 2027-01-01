@@ -69,6 +69,18 @@
 -keep class com.sabbirtop111.sabbircloud.presentation.navigation.** { *; }
 -keep class com.sabbirtop111.sabbircloud.presentation.collection.** { *; }
 
+# R8 full mode strips the no-arg constructor of ComponentRegistrar
+# implementations (the firebase-components keep rule names no members), so
+# ML Kit's CommonComponentRegistrar is never instantiated reflectively at
+# startup, SharedPrefManager is missing from MlKitContext, and
+# GmsDocumentScanning.getClient() throws a NullPointerException (release only).
+-keep class * implements com.google.firebase.components.ComponentRegistrar {
+    public <init>();
+}
+-keep class com.google.mlkit.common.internal.CommonComponentRegistrar {
+    public <init>();
+}
+
 # ML Kit Document Scanner (Play services flavor)
 -keep class com.google.mlkit.vision.documentscanner.** { *; }
 -keep class com.google.android.gms.mlkit_document_scanner.** { *; }

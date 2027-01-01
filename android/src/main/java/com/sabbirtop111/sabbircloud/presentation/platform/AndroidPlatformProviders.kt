@@ -5,7 +5,6 @@ import com.google.mlkit.vision.documentscanner.GmsDocumentScannerOptions
 import com.google.mlkit.vision.documentscanner.GmsDocumentScanningResult
 import com.google.android.gms.common.GoogleApiAvailability
 import com.google.android.gms.common.ConnectionResult
-import com.google.mlkit.common.MlKitContext
 import android.net.Uri
 import android.app.Activity
 import android.content.Context
@@ -194,9 +193,6 @@ fun ProvidePlatformActions(content: @Composable () -> Unit) {
                 }
                 scanCallback.arm(onScanned)
                 try {
-                    // The bare getClient(options) overload needs an initialized ML Kit
-                    // context; without this it throws a NullPointerException.
-                    MlKitContext.initializeIfNeeded(context)
                     val scanClient = GmsDocumentScanning.getClient(
                         GmsDocumentScannerOptions.Builder()
                             .setScannerMode(GmsDocumentScannerOptions.SCANNER_MODE_FULL)
