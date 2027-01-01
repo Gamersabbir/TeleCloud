@@ -259,7 +259,7 @@ internal fun FilesContent(
             state = gridState,
             columns = GridCells.Fixed(columns),
             modifier = Modifier
-                .weight(1f)
+                .fillMaxSize()
                 .keyboardCollection(
                     keyboard,
                     itemCount,

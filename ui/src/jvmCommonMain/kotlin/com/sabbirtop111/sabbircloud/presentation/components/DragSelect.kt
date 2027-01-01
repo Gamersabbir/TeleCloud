@@ -49,7 +49,7 @@ fun rememberDragSelect(
                     offset.x <= item.offset.x + item.size.width &&
                     y >= item.offset.y &&
                     y <= item.offset.y + item.size.height
-        }?.let { (it - indexOffset).takeIf { index -> index >= 0 } }
+        }?.let { (it.index - indexOffset).takeIf { index -> index >= 0 } }
     },
     onStart = onStart,
     onRange = onRange,
