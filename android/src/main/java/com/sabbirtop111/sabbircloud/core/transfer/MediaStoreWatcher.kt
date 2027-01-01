@@ -31,6 +31,9 @@ class MediaStoreWatcher(
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private var pending: Job? = null
 
+    @Volatile
+    private var lastAutoScanAtMs = 0L
+
     private val observer = object : ContentObserver(Handler(Looper.getMainLooper())) {
         override fun onChange(selfChange: Boolean, uri: Uri?) {
             pending?.cancel()
@@ -53,6 +56,12 @@ class MediaStoreWatcher(
         val prefs = settingsRepository.preferences.first()
         if (!prefs.autoBackupEnabled || !prefs.instantBackupEnabled) return
 
+        // Other apps write media constantly (caches, downloads); throttle
+        // automatic scans so a busy MediaStore cannot keep the app scanning.
+        val now = System.currentTimeMillis()
+        if (now - lastAutoScanAtMs < MIN_SCAN_INTERVAL_MS) return
+        lastAutoScanAtMs = now
+
         SafeLog.d(TAG, "New media seen while running, scanning")
         backupRepository.value.startBackup(BackupTrigger.AUTOMATIC)
     }
@@ -62,6 +71,8 @@ class MediaStoreWatcher(
 
         /** One capture writes several rows, so let them settle before scanning. */
         const val SETTLE_MS = 2_000L
+
+        const val MIN_SCAN_INTERVAL_MS = 60_000L
 
         val WATCHED = listOf(
             MediaStore.Images.Media.EXTERNAL_CONTENT_URI,
