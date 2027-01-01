@@ -2,6 +2,7 @@ package com.sabbirtop111.sabbircloud.presentation.platform
 
 import com.google.mlkit.vision.documentscanner.GmsDocumentScanning
 import com.google.mlkit.vision.documentscanner.GmsDocumentScannerOptions
+import com.google.mlkit.vision.documentscanner.GmsDocumentScanningResult
 import com.google.android.gms.common.GoogleApiAvailability
 import com.google.android.gms.common.ConnectionResult
 import android.net.Uri
@@ -175,8 +176,13 @@ fun ProvidePlatformActions(content: @Composable () -> Unit) {
         )
     }
     val scanLauncher = rememberLauncherForActivityResult(
-        scanClient.createStartScanContract()
-    ) { output ->
+        ActivityResultContracts.StartIntentSenderForResult()
+    ) { result ->
+        val output = if (result.resultCode == Activity.RESULT_OK) {
+            result.data?.let(GmsDocumentScanningResult::fromActivityResultIntent)
+        } else {
+            null
+        }
         scanCallback.fire(output?.pdf?.uri?.let { copyScannedPdf(context, it) })
     }
     val documentScanner = remember(context) {
@@ -190,7 +196,14 @@ fun ProvidePlatformActions(content: @Composable () -> Unit) {
                 }
                 scanCallback.arm(onScanned)
                 try {
-                    scanLauncher.launch(null)
+                    scanClient.getStartScanIntent(activity)
+                        .addOnSuccessListener { intentSender ->
+                            scanLauncher.launch(IntentSenderRequest.Builder(intentSender).build())
+                        }
+                        .addOnFailureListener {
+                            scanCallback.arm {}
+                            onUnavailable()
+                        }
                 } catch (error: Exception) {
                     scanCallback.arm {}
                     onUnavailable()
