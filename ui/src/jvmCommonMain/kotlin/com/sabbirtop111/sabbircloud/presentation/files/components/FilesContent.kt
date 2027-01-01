@@ -489,7 +489,7 @@ private fun FilesRootHeader(
             ).mapNotNull { byCategory[it] }
             val restCount = restSlices.sumOf { it.fileCount }
 
-            val cards = remember(storageByCategory, onOpenCategory, onOpenGallery) { buildList {
+            val cards = buildList {
                 byCategory[FileCategory.DOCUMENT]?.let { slice ->
                     add(
                         BentoCardData(
@@ -539,7 +539,6 @@ private fun FilesRootHeader(
                             onClick = { onOpenCategory(FileCategory.OTHER) }
                         )
                     )
-                }
                 }
             }
 
