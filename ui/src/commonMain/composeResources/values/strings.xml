@@ -346,6 +346,8 @@
     <!-- Files -->
     <string name="files">Files</string>
     <string name="files_add_files">Upload files</string>
+    <string name="files_scan_document">Scan document</string>
+    <string name="files_scan_unavailable">Document scanning needs Google Play services on this device</string>
     <string name="files_add_folder">Upload folder</string>
     <string name="files_archive">Archive</string>
     <string name="files_back_import_appear">Files you back up or import appear here.</string>

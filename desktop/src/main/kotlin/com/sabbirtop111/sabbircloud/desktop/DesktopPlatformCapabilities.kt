@@ -32,4 +32,6 @@ class DesktopPlatformCapabilities(networkMonitor: DesktopNetworkMonitor) : Platf
     override val usesPointerSelection: Boolean = true
 
     override val supportsInstalledApps: Boolean = false
+
+    override val supportsDocumentScanner: Boolean = false
 }

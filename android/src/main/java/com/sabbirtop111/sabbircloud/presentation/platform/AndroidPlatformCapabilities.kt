@@ -35,4 +35,6 @@ class AndroidPlatformCapabilities(context: Context) : PlatformCapabilities {
     override val supportsPullToRefresh: Boolean = !usesRemoteControl
 
     override val supportsInstalledApps: Boolean = true
+
+    override val supportsDocumentScanner: Boolean = true
 }

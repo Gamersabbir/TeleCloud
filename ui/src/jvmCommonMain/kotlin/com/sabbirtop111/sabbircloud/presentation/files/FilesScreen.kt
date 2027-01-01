@@ -1,5 +1,10 @@
 package com.sabbirtop111.sabbircloud.presentation.files
 
+import androidx.compose.runtime.rememberCoroutineScope
+import com.sabbirtop111.sabbircloud.resources.files_scan_unavailable
+import com.sabbirtop111.sabbircloud.resources.files_scan_document
+import androidx.compose.material.icons.filled.DocumentScanner
+import com.sabbirtop111.sabbircloud.presentation.platform.LocalDocumentScanner
 import com.sabbirtop111.sabbircloud.presentation.navigation.TopLevelDestination
 import com.sabbirtop111.sabbircloud.presentation.navigation.TabRefreshBus
 import com.sabbirtop111.sabbircloud.presentation.files.components.UploadIsland
@@ -266,6 +271,26 @@ fun FilesScreen(
         uploadPicker.pick { references ->
             if (references.isNotEmpty()) viewModel.importAndUpload(references)
         }
+    }
+
+    val documentScanner = LocalDocumentScanner.current
+    val capabilities = LocalPlatformCapabilities.current
+    val scanScope = rememberCoroutineScope()
+    val scanUnavailableMessage = stringResource(Res.string.files_scan_unavailable)
+    var pendingScan by remember { mutableStateOf<String?>(null) }
+    var scanDefaultName by remember { mutableStateOf("") }
+    val onScan = {
+        documentScanner.scan(
+            onScanned = { reference ->
+                if (reference != null) {
+                    pendingScan = reference
+                    scanDefaultName = defaultScanName()
+                }
+            },
+            onUnavailable = {
+                scanScope.launch { snackbarHostState.showSnackbar(scanUnavailableMessage) }
+            }
+        )
     }
 
     val folderUploadPicker = LocalFolderPicker.current
@@ -547,6 +572,10 @@ fun FilesScreen(
             icon = Icons.Filled.Upload
         ) { onPickUploads() },
         MenuAction(
+            label = stringResource(Res.string.files_scan_document),
+            icon = Icons.Filled.DocumentScanner
+        ) { onScan() }.takeIf { capabilities.supportsDocumentScanner },
+        MenuAction(
             label = stringResource(Res.string.files_add_folder),
             icon = Icons.Filled.DriveFolderUpload
         ) { onPickUploadFolder() },
@@ -648,6 +677,8 @@ fun FilesScreen(
         fabBinding.visible = fabVisible && !selectionHidesFab
         fabBinding.lift = snackbarHeight + barLift
         fabBinding.onAddFiles = onPickUploads
+        fabBinding.onScanDocument =
+            if (capabilities.supportsDocumentScanner) onScan else null
         fabBinding.onAddFolder = onPickUploadFolder
         fabBinding.onNewNote = { onNewNote(state.folderId) }
     }
@@ -1154,6 +1185,20 @@ fun FilesScreen(
         )
     }
 
+    pendingScan?.let { reference ->
+        RenameDialog(
+            title = stringResource(Res.string.files_scan_document),
+            initialValue = scanDefaultName,
+            confirmLabel = stringResource(Res.string.common_upload),
+            onConfirm = { name ->
+                pendingScan = null
+                val prepared = documentScanner.prepareImport(reference, name)
+                viewModel.importAndUpload(listOf(prepared))
+            },
+            onDismiss = { pendingScan = null }
+        )
+    }
+
     if (showCreateFolder) {
         RenameDialog(
             title = stringResource(Res.string.files_new_folder),
@@ -1284,3 +1329,16 @@ private const val FOCUS_PAGE_LIMIT = 15
 private const val FOCUS_WINDOW = 60
 private const val FOCUS_PAGE_WAIT_MS = 5_000L
 private const val FOCUS_HIGHLIGHT_MS = 1_800L
+
+
+private fun defaultScanName(): String {
+    val calendar = java.util.Calendar.getInstance()
+    fun pad(value: Int): String = value.toString().padStart(2, '0')
+    val date = "${calendar.get(java.util.Calendar.YEAR)}" +
+        pad(calendar.get(java.util.Calendar.MONTH) + 1) +
+        pad(calendar.get(java.util.Calendar.DAY_OF_MONTH))
+    val time = pad(calendar.get(java.util.Calendar.HOUR_OF_DAY)) +
+        pad(calendar.get(java.util.Calendar.MINUTE)) +
+        pad(calendar.get(java.util.Calendar.SECOND))
+    return "Scan_${date}_$time.pdf"
+}

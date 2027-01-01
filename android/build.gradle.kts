@@ -122,6 +122,7 @@ androidComponents {
 dependencies {
     implementation(project(":shared"))
     implementation(project(":ui"))
+    implementation(libs.mlkit.document.scanner)
 
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)

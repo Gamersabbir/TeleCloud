@@ -317,6 +317,8 @@
     <string name="search_section_folders">ফোল্ডার</string>
     <string name="files">ফাইল</string>
     <string name="files_add_files">ফাইল আপলোড করুন</string>
+    <string name="files_scan_document">ডকুমেন্ট স্ক্যান করুন</string>
+    <string name="files_scan_unavailable">এই ডিভাইসে ডকুমেন্ট স্ক্যান করতে Google Play services দরকার</string>
     <string name="files_add_folder">ফোল্ডার আপলোড করুন</string>
     <string name="files_archive">আর্কাইভ</string>
     <string name="files_back_import_appear">আপনি যে ফাইল ব্যাকআপ বা ইমপোর্ট করবেন সেগুলো এখানে দেখাবে।</string>

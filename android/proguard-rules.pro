@@ -68,3 +68,10 @@
 }
 -keep class com.sabbirtop111.sabbircloud.presentation.navigation.** { *; }
 -keep class com.sabbirtop111.sabbircloud.presentation.collection.** { *; }
+
+# ML Kit Document Scanner (Play services flavor)
+-keep class com.google.mlkit.vision.documentscanner.** { *; }
+-keep class com.google.android.gms.mlkit_document_scanner.** { *; }
+-keep class com.google.android.gms.internal.mlkit_document_scanner.** { *; }
+-keep class com.google.android.gms.internal.mlkit_common.** { *; }
+-dontwarn com.google.mlkit.vision.documentscanner.**
