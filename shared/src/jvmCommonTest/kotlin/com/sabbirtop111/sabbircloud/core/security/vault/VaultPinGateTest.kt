@@ -78,10 +78,10 @@ class VaultPinGateTest {
         gate.unlock("000000".toCharArray())
 
         clock.monoMs = 0L
+        clock.wallMs += 3_600_000L
         val lockedAfterReset = gate.unlock("123456".toCharArray()) as VaultUnlockResult.Locked
         assertEquals(5_000L, lockedAfterReset.retryAfterMs)
 
-        clock.wallMs += 3_600_000L
         val stillLocked = gate.unlock("123456".toCharArray()) as VaultUnlockResult.Locked
         assertEquals(5_000L, stillLocked.retryAfterMs)
 

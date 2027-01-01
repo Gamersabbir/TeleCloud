@@ -69,6 +69,7 @@ class VaultKeyring(
             buffer.putLong(state.lockDeadlineWallMs)
             buffer.putLong(state.lockStartMonoMs)
             buffer.putLong(state.lockDeadlineMonoMs)
+            buffer.putLong(state.remainingAtLastRefreshMs)
             return credentialCipher.encrypt(plaintext)
         } finally {
             plaintext.fill(0)
@@ -163,7 +164,8 @@ class VaultKeyring(
             lockStartWallMs = buffer.long,
             lockDeadlineWallMs = buffer.long,
             lockStartMonoMs = buffer.long,
-            lockDeadlineMonoMs = buffer.long
+            lockDeadlineMonoMs = buffer.long,
+            remainingAtLastRefreshMs = buffer.long
         )
     }
 
@@ -171,7 +173,7 @@ class VaultKeyring(
         const val MASTER_KEY_SIZE = 32
         const val SLOT_COUNT = 4
         const val SLOT_SIZE = 80
-        const val STATE_SIZE = 370
+        const val STATE_SIZE = 378
 
         private const val REAL_PIN_SLOT = 0
         private const val SALT_SIZE = 16

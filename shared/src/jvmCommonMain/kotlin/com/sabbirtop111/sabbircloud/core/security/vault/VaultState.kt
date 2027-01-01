@@ -100,7 +100,8 @@ class VaultState(
     var lockStartWallMs: Long = 0L,
     var lockDeadlineWallMs: Long = 0L,
     var lockStartMonoMs: Long = 0L,
-    var lockDeadlineMonoMs: Long = 0L
+    var lockDeadlineMonoMs: Long = 0L,
+    var remainingAtLastRefreshMs: Long = 0L
 ) {
 
     fun resetBackoff() {
@@ -109,6 +110,7 @@ class VaultState(
         lockDeadlineWallMs = 0L
         lockStartMonoMs = 0L
         lockDeadlineMonoMs = 0L
+        remainingAtLastRefreshMs = 0L
     }
 }
 
@@ -136,7 +138,8 @@ object VaultBackoff {
      * Within one boot the monotonic deadline is authoritative, so moving the wall clock forward
      * or backward cannot shorten the wait. The wall clock is tracked as a high-water mark: it
      * never moves backward for backoff purposes. If the monotonic epoch has reset (reboot), the
-     * remaining wall-clock time is re-anchored onto the new monotonic epoch.
+     * last persisted remaining time is re-anchored onto the new monotonic epoch; wall-clock
+     * elapsed time across the reboot is not trusted as a shortcut.
      */
     fun refresh(state: VaultState, clock: VaultClock): Pair<Long, Boolean> {
         val wallNow = clock.wallTimeMs()
@@ -152,18 +155,24 @@ object VaultBackoff {
         if (state.failCount <= 0) return 0L to changed
 
         if (monoNow < state.lockStartMonoMs) {
-            val remainingWall = state.lockDeadlineWallMs - effectiveWall
-            if (remainingWall <= 0L) return 0L to changed
+            val remaining = state.remainingAtLastRefreshMs.takeIf { it > 0L }
+                ?: (state.lockDeadlineWallMs - effectiveWall)
+            if (remaining <= 0L) return 0L to changed
 
             state.lockStartWallMs = effectiveWall
-            state.lockDeadlineWallMs = effectiveWall + remainingWall
+            state.lockDeadlineWallMs = effectiveWall + remaining
             state.lockStartMonoMs = monoNow
-            state.lockDeadlineMonoMs = monoNow + remainingWall
-            return remainingWall to true
+            state.lockDeadlineMonoMs = monoNow + remaining
+            state.remainingAtLastRefreshMs = remaining
+            return remaining to true
         }
 
-        val remainingMono = state.lockDeadlineMonoMs - monoNow
-        return remainingMono.coerceAtLeast(0L) to changed
+        val remainingMono = (state.lockDeadlineMonoMs - monoNow).coerceAtLeast(0L)
+        if (remainingMono != state.remainingAtLastRefreshMs) {
+            state.remainingAtLastRefreshMs = remainingMono
+            changed = true
+        }
+        return remainingMono to changed
     }
 
     fun recordFailure(state: VaultState, clock: VaultClock): Long {
@@ -177,6 +186,7 @@ object VaultBackoff {
         state.lockDeadlineWallMs = effectiveWall + delay
         state.lockStartMonoMs = monoNow
         state.lockDeadlineMonoMs = monoNow + delay
+        state.remainingAtLastRefreshMs = delay
         return delay
     }
 }
