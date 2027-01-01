@@ -212,7 +212,6 @@ class VaultViewModel(
                                     error = null
                                 )
                             }
-                            loadFiles()
                             VaultSetupResult.AlreadySetUp -> _uiState.update {
                                 it.copy(
                                     mode = VaultMode.UNLOCK,
@@ -227,6 +226,7 @@ class VaultViewModel(
                                 it.copy(busy = false, error = VaultError.UNAVAILABLE)
                             }
                         }
+                        if (result is VaultSetupResult.Success) loadFiles()
                     }
                 }
             }
@@ -247,7 +247,6 @@ class VaultViewModel(
                                     error = null
                                 )
                             }
-                            loadFiles()
                             is VaultUnlockResult.WrongPin -> _uiState.update {
                                 it.copy(
                                     busy = false,
@@ -281,6 +280,7 @@ class VaultViewModel(
                                 it.copy(busy = false, error = VaultError.UNAVAILABLE)
                             }
                         }
+                        if (result is VaultUnlockResult.Success) loadFiles()
                     }
                 }
             }
@@ -487,7 +487,6 @@ class VaultViewModel(
                                 error = null
                             )
                         }
-                        loadFiles()
                         is VaultUnlockResult.Locked -> _uiState.update {
                             it.copy(
                                 busy = false,
@@ -497,6 +496,7 @@ class VaultViewModel(
                         }
                         else -> _uiState.update { it.copy(busy = false) }
                     }
+                    if (result is VaultUnlockResult.Success) loadFiles()
                 }
             }
         }

@@ -935,6 +935,7 @@ private fun VaultPinContent(
         VaultError.UNAVAILABLE -> stringResource(Res.string.vault_error_unavailable)
         VaultError.RESTORE_INVALID -> stringResource(Res.string.vault_restore_invalid)
         VaultError.RESTORE_NOT_FOUND -> stringResource(Res.string.vault_restore_not_found)
+        VaultError.FILE_OP_FAILED -> stringResource(Res.string.vault_file_error)
         null -> null
     }
 
