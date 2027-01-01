@@ -1195,7 +1195,8 @@ fun FilesScreen(
                 val prepared = documentScanner.prepareImport(reference, name)
                 viewModel.importAndUpload(listOf(prepared))
             },
-            onDismiss = { pendingScan = null }
+            onDismiss = { pendingScan = null },
+            allowUnchanged = true
         )
     }
 
