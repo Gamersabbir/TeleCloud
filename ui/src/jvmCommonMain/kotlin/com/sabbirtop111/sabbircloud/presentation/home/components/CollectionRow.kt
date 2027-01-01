@@ -1,5 +1,9 @@
 package com.sabbirtop111.sabbircloud.presentation.home.components
 
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -26,11 +30,11 @@ import androidx.compose.ui.unit.dp
 @Composable
 internal fun CollectionRow(
     icon: ImageVector,
+    tileColor: Color,
     title: String,
     subtitle: String,
     onClick: () -> Unit
 ) {
-    val tint = MaterialTheme.colorScheme.primary
 
     Row(
         modifier = Modifier
@@ -42,13 +46,18 @@ internal fun CollectionRow(
         Box(
             modifier = Modifier
                 .size(ICON_TILE)
-                .background(tint.copy(alpha = TILE_ALPHA), MaterialTheme.shapes.medium),
+                .clip(RoundedCornerShape(14.dp))
+                .background(
+                    Brush.verticalGradient(
+                        listOf(tileColor, tileColor.copy(alpha = 0.84f))
+                    )
+                ),
             contentAlignment = Alignment.Center
         ) {
             Icon(
                 imageVector = icon,
                 contentDescription = null,
-                tint = tint,
+                tint = Color.White,
                 modifier = Modifier.size(ICON_SIZE)
             )
         }
@@ -79,7 +88,5 @@ internal fun CollectionRow(
     }
 }
 
-private val ICON_TILE = 40.dp
-private val ICON_SIZE = 22.dp
-
-private const val TILE_ALPHA = 0.16f
+private val ICON_TILE = 44.dp
+private val ICON_SIZE = 23.dp
