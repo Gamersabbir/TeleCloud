@@ -74,6 +74,7 @@ import com.sabbirtop111.sabbircloud.resources.common_category_documents
 import com.sabbirtop111.sabbircloud.resources.common_category_other
 import com.sabbirtop111.sabbircloud.resources.common_category_photos
 import com.sabbirtop111.sabbircloud.resources.common_category_videos
+import com.sabbirtop111.sabbircloud.resources.file_count
 import com.sabbirtop111.sabbircloud.resources.home_search_all
 import com.sabbirtop111.sabbircloud.resources.home_search_clear
 import com.sabbirtop111.sabbircloud.resources.home_search_filters
