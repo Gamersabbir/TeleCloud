@@ -167,15 +167,6 @@ fun ProvidePlatformActions(content: @Composable () -> Unit) {
     }
 
     val scanCallback = remember { CallbackHolder<String?>() }
-    val scanClient = remember(context) {
-        GmsDocumentScanning.getClient(
-            GmsDocumentScannerOptions.Builder()
-                .setScannerMode(GmsDocumentScannerOptions.SCANNER_MODE_FULL)
-                .setGalleryImportAllowed(true)
-                .setResultFormats(GmsDocumentScannerOptions.RESULT_FORMAT_PDF)
-                .build()
-        )
-    }
     val scanLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.StartIntentSenderForResult()
     ) { result ->
@@ -202,6 +193,13 @@ fun ProvidePlatformActions(content: @Composable () -> Unit) {
                 }
                 scanCallback.arm(onScanned)
                 try {
+                    val scanClient = GmsDocumentScanning.getClient(
+                        GmsDocumentScannerOptions.Builder()
+                            .setScannerMode(GmsDocumentScannerOptions.SCANNER_MODE_FULL)
+                            .setGalleryImportAllowed(true)
+                            .setResultFormats(GmsDocumentScannerOptions.RESULT_FORMAT_PDF)
+                            .build()
+                    )
                     scanClient.getStartScanIntent(hostActivity)
                         .addOnSuccessListener { intentSender ->
                             scanLauncher.launch(IntentSenderRequest.Builder(intentSender).build())
