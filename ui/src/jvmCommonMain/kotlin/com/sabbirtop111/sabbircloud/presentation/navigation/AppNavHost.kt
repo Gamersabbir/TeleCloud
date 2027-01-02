@@ -41,7 +41,6 @@ import com.sabbirtop111.sabbircloud.presentation.settings.SettingsSectionType
 import com.sabbirtop111.sabbircloud.presentation.transfers.TransfersScreen
 import com.sabbirtop111.sabbircloud.presentation.trash.TrashScreen
 import com.sabbirtop111.sabbircloud.presentation.apps.AppsScreen
-import com.sabbirtop111.sabbircloud.presentation.vault.VaultScreen
 import com.sabbirtop111.sabbircloud.presentation.storage.LargestFilesScreen
 import com.sabbirtop111.sabbircloud.presentation.storage.DuplicatesScreen
 import com.sabbirtop111.sabbircloud.presentation.navigation.components.UnderBottomBar
@@ -151,7 +150,6 @@ fun AppNavHost(
                             Route.SettingsSection(SettingsSectionType.SECURITY.name)
                         )
                     },
-                    onOpenVault = { navController.navigateOnce(Route.Vault) },
                     onOpenSearch = { query ->
                         navController.navigateOnce(
                             Route.Search(query = query.takeIf { it.isNotBlank() })
@@ -196,7 +194,6 @@ fun AppNavHost(
                     },
                     onOpenCategory = { navController.navigateOnce(Route.Search(it.name)) },
                     onOpenLocalStorage = { navController.navigateOnce(Route.LocalStorage) },
-                    onOpenVault = { navController.navigateOnce(Route.Trash) },
                     onOpenGallery = { navController.navigateOnce(Route.Gallery) }
                 )
             }
@@ -299,10 +296,6 @@ fun AppNavHost(
 
         composable<Route.Apps> {
             AppsScreen(onBack = { navController.popBackStackOnce() })
-        }
-
-        composable<Route.Vault> {
-            VaultScreen(onBack = { navController.popBackStackOnce() })
         }
 
         composable<Route.Settings> {

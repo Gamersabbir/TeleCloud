@@ -117,7 +117,7 @@ fun ProvidePlatformActions(content: @Composable () -> Unit) {
                 fileCallback.fire(PickResult.Picked(path))
             } else {
                 // Cloud/other providers have no real path: copy the content to cache so
-                // callers (e.g. vault add) always get a readable local file.
+                // callers (e.g. uploads) always get a readable local file.
                 thread {
                     val copy = copyPickedDocument(context, uri)
                     fileCallback.fire(
@@ -275,10 +275,6 @@ fun ProvidePlatformActions(content: @Composable () -> Unit) {
         }
     }
 
-    val vaultBiometric = remember(activity) {
-        AndroidVaultBiometric(activity as? FragmentActivity)
-    }
-
     val deviceOwnerGate = remember(activity) {
         DeviceOwnerGate { title, subtitle, onDenied, onConfirmed ->
             requireDeviceOwner(
@@ -319,7 +315,6 @@ fun ProvidePlatformActions(content: @Composable () -> Unit) {
         LocalImagePicker provides imagePicker,
         LocalMultiFilePicker provides multiFilePicker,
         LocalDocumentScanner provides documentScanner,
-        LocalVaultBiometric provides vaultBiometric,
         LocalFileSharer provides fileSharer,
         LocalAppCloser provides appCloser,
         LocalImageClipboard provides imageClipboard,

@@ -18,7 +18,6 @@ import com.sabbirtop111.sabbircloud.presentation.settings.SettingsViewModel
 import com.sabbirtop111.sabbircloud.presentation.transfers.TransfersViewModel
 import com.sabbirtop111.sabbircloud.presentation.trash.TrashViewModel
 import com.sabbirtop111.sabbircloud.presentation.apps.AppsViewModel
-import com.sabbirtop111.sabbircloud.presentation.vault.VaultViewModel
 import com.sabbirtop111.sabbircloud.presentation.storage.LargestFilesViewModel
 import com.sabbirtop111.sabbircloud.presentation.storage.DuplicatesViewModel
 import org.koin.core.module.dsl.singleOf
@@ -47,7 +46,6 @@ val sharedUiModule = module {
     viewModelOf(::TransfersViewModel)
     viewModelOf(::TrashViewModel)
     viewModelOf(::AppsViewModel)
-    viewModelOf(::VaultViewModel)
     viewModelOf(::LargestFilesViewModel)
     viewModelOf(::DuplicatesViewModel)
 }
