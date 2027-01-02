@@ -190,7 +190,6 @@ class CollectionSectionsTest {
         override val supportsAutoBackup = false
         override val supportsInstalledApps = false
         override val supportsDocumentScanner = false
-        override val supportsSecretVault = false
         override val supportsBackupConditions = false
         override val supportsNotificationSettings = false
         override val detectsMeteredNetworks = false

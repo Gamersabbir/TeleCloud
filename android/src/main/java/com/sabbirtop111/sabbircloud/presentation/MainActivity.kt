@@ -35,7 +35,6 @@ import com.sabbirtop111.sabbircloud.core.common.SafeLog
 import com.sabbirtop111.sabbircloud.core.common.NotificationTarget
 import com.sabbirtop111.sabbircloud.core.files.PendingShare
 import com.sabbirtop111.sabbircloud.core.media.PipController
-import com.sabbirtop111.sabbircloud.core.security.vault.VaultPinGate
 import com.sabbirtop111.sabbircloud.domain.repository.SettingsRepository
 import com.sabbirtop111.sabbircloud.domain.model.BackupTrigger
 import com.sabbirtop111.sabbircloud.domain.repository.BackupRepository
@@ -48,7 +47,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -60,8 +58,6 @@ class MainActivity : FragmentActivity() {
     private val settingsRepository: SettingsRepository by inject()
     private val backupRepository: BackupRepository by inject()
     private val pipController: PipController by inject()
-    private val vaultPinGate: VaultPinGate by inject()
-
     /**
      * The launch theme can only name a static color, so the window is repainted with the theme's
      * color to hide the seam.
@@ -80,12 +76,8 @@ class MainActivity : FragmentActivity() {
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 try {
-                    combine(
-                        settingsRepository.preferences
-                            .map { it.appLockEnabled || it.blockScreenCapture }
-                            .distinctUntilChanged(),
-                        vaultPinGate.screenVisible
-                    ) { prefLocked, vaultVisible -> prefLocked || vaultVisible }
+                    settingsRepository.preferences
+                        .map { it.appLockEnabled || it.blockScreenCapture }
                         .distinctUntilChanged()
                         .collect { locked ->
                             if (locked) {

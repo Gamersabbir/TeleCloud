@@ -92,7 +92,6 @@ import com.sabbirtop111.sabbircloud.resources.nav_files
 import com.sabbirtop111.sabbircloud.resources.file_count
 import com.sabbirtop111.sabbircloud.resources.folder_count
 import com.sabbirtop111.sabbircloud.resources.files_browse_type
-import com.sabbirtop111.sabbircloud.resources.files_segment_vault
 import com.sabbirtop111.sabbircloud.resources.files_segment_telegram
 import com.sabbirtop111.sabbircloud.resources.files_segment_local
 import com.sabbirtop111.sabbircloud.resources.files_media_videos
@@ -122,7 +121,6 @@ internal fun FilesContent(
     storageByCategory: List<StorageSlice>,
     onOpenCategory: (FileCategory) -> Unit,
     onOpenLocalStorage: () -> Unit,
-    onOpenVault: () -> Unit,
     onOpenGallery: () -> Unit,
     viewModel: FilesViewModel
 ) {
@@ -294,7 +292,6 @@ internal fun FilesContent(
                         onOpenFolder = onOpenFolder,
                         onOpenCategory = onOpenCategory,
                         onOpenLocalStorage = onOpenLocalStorage,
-                        onOpenVault = onOpenVault,
                         onOpenGallery = onOpenGallery,
                         modifier = Modifier.fillMaxWidth()
                     )
@@ -433,7 +430,6 @@ private fun FilesRootHeader(
     onOpenFolder: (String) -> Unit,
     onOpenCategory: (FileCategory) -> Unit,
     onOpenLocalStorage: () -> Unit,
-    onOpenVault: () -> Unit,
     onOpenGallery: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -441,7 +437,7 @@ private fun FilesRootHeader(
         modifier = modifier.fillMaxWidth()
     ) {
         // Source segmented control (mockup): Telegram Drive is this screen;
-        // the other two open their real screens.
+        // the other one opens its real screen.
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -461,12 +457,6 @@ private fun FilesRootHeader(
                 label = stringResource(Res.string.files_segment_local),
                 selected = false,
                 onClick = onOpenLocalStorage
-            )
-            SegmentChip(
-                modifier = Modifier.weight(1f),
-                label = stringResource(Res.string.files_segment_vault),
-                selected = false,
-                onClick = onOpenVault
             )
         }
 

@@ -50,8 +50,6 @@ import com.sabbirtop111.sabbircloud.resources.home_bento_sync_sub
 import com.sabbirtop111.sabbircloud.resources.home_bento_sync_title
 import com.sabbirtop111.sabbircloud.resources.home_bento_upload_sub
 import com.sabbirtop111.sabbircloud.resources.home_bento_upload_title
-import com.sabbirtop111.sabbircloud.resources.home_bento_vault_sub
-import com.sabbirtop111.sabbircloud.resources.home_bento_vault_title
 import com.sabbirtop111.sabbircloud.resources.home_stat_backed_up
 import com.sabbirtop111.sabbircloud.resources.home_stat_cloud_size
 import com.sabbirtop111.sabbircloud.resources.home_welcome_title
@@ -65,8 +63,6 @@ fun QuickActionsRow(
     onUpload: () -> Unit,
     onSyncNow: () -> Unit,
     onOpenTransfers: () -> Unit,
-    onOpenVault: () -> Unit,
-    showVault: Boolean = true,
     modifier: Modifier = Modifier
 ) {
     Column(
@@ -111,16 +107,6 @@ fun QuickActionsRow(
                 },
                 onClick = onOpenTransfers
             )
-            if (showVault) {
-                QuickActionTile(
-                    modifier = Modifier.weight(1f),
-                    variant = BentoVariant.Dark,
-                    icon = Icons.Filled.Lock,
-                    label = stringResource(Res.string.home_bento_vault_title),
-                    subtitle = stringResource(Res.string.home_bento_vault_sub),
-                    onClick = onOpenVault
-                )
-            }
         }
     }
 }

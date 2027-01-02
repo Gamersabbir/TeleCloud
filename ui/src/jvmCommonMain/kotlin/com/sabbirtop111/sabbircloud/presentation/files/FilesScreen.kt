@@ -239,7 +239,6 @@ fun FilesScreen(
     onReplaceFolder: (String) -> Unit,
     onOpenCategory: (FileCategory) -> Unit,
     onOpenLocalStorage: () -> Unit,
-    onOpenVault: () -> Unit,
     onOpenGallery: () -> Unit,
     viewModel: FilesViewModel = koinViewModel()
 ) {
@@ -959,7 +958,6 @@ fun FilesScreen(
                                     storageByCategory = storageByCategory,
                                     onOpenCategory = onOpenCategory,
                                     onOpenLocalStorage = onOpenLocalStorage,
-                                    onOpenVault = onOpenVault,
                                     onOpenGallery = onOpenGallery,
                                     viewModel = viewModel
                                 )
